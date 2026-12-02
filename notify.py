@@ -158,6 +158,26 @@ def main():
             events.append({"k": str(e["k"]), "type": "radar", "title": str(e.get("title") or "")[:90], "body": str(e.get("body") or "")[:230], "tag": str(e["k"]), "url": "/"})
         except Exception:
             continue
+    # 6) couverture à envisager (phase 6) : seulement pour les actifs que l'appareil déclare détenir (prefs.held, symboles sans montants)
+    for a in (F.get("danger") or []):
+        try:
+            if not isinstance(a, dict) or not a.get("active") or now * 1000 - float(a.get("first") or 0) > 3 * 3600 * 1000:
+                continue
+            asset = str(a.get("asset") or "").upper()
+            events.append({"k": "hedge:" + str(a.get("id")), "type": "hedge", "asset": asset, "title": "Couverture à envisager sur un actif que tu détiens",
+                           "body": "Raison : alerte grave. Ouvre le dashboard pour le détail.", "tag": "hedge:" + asset, "url": "/"})
+        except Exception:
+            continue
+    for r in (((F.get("radar") or {}).get("rows")) or []):
+        try:
+            ev = r.get("ev") or {}
+            if ev.get("earn_h") is not None and 0 <= ev["earn_h"] <= 48:
+                asset = str(r.get("c") or "").split(":")[-1].upper()
+                events.append({"k": "hedge:earn:" + asset + ":" + str(ev.get("earn_t")), "type": "hedge", "asset": asset,
+                               "title": "Couverture à envisager sur un actif que tu détiens", "body": "Raison : résultats de l’entreprise dans moins de 48 h.",
+                               "tag": "hedge:" + asset, "url": "/"})
+        except Exception:
+            continue
     for e in events:  # anti-spoil : aucun prix ni pourcentage dans le texte d'une notification
         e["title"], e["body"] = nonum(e["title"]), nonum(e["body"])
     new = [e for e in events if e["k"] not in sent]
@@ -173,6 +193,8 @@ def main():
     for s in subs:
         p = s.get("prefs") or {}
         mine = [e for e in new if e["type"] == "danger" and p.get("danger", True)]  # alerte grave : même la nuit
+        held = {str(x).upper() for x in (p.get("held") or [])}
+        mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or not quiet(p, h))]
         if not quiet(p, h):
             mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
                      (e["type"] == "heat" and p.get("heat", True) and e["n"] >= int(p.get("heatMin", 3)))]

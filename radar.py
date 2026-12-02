@@ -68,11 +68,13 @@ def paris(ms=None):
 
 
 def R(v):
+    """Résultat moyen en dollars pour 25 $ risqués par trade (réglage par défaut de la page), au lieu de « R »."""
     if v is None:
         return "—"
-    if abs(v) < 0.005:
-        return "0,00 R"
-    return ("+" if v > 0 else "−") + f"{abs(v):.2f}".replace(".", ",") + " R"
+    d = v * 25
+    if abs(d) < 0.005:
+        return "0,00 $"
+    return ("+" if d > 0 else "−") + f"{abs(d):.2f}".replace(".", ",") + " $"
 
 
 def pc(v):
@@ -224,7 +226,7 @@ def judge(c, P, L, ev):
     if not fav:
         if g:
             word = "défavorable" if str(g.get("verdict", "")).startswith("défavorable") else "rien de prouvé"
-            o["why"] = f"{o['setup']} : {R(g.get('net'))} par trade sur {g.get('n')} cas, frais compris ({word})."
+            o["why"] = f"{o['setup']} : {R(g.get('net'))} par trade (pour 25 $ risqués) sur {g.get('n')} cas, frais compris ({word})."
         else:
             o["why"] = f"{o['setup'] or 'Ce setup'} : moins de {L.get('min', 30)} cas mesurés, rien de prouvé."
         return o
@@ -239,7 +241,7 @@ def judge(c, P, L, ev):
                  "delay": tm.get("fill"), "n": tm.get("n")}
     pr = paris()
     closed = pr.weekday() >= 5 or pr.hour >= 20
-    base = f"{o['setup']} : {R(g.get('net'))} par trade sur {g.get('n')} cas, frais compris"
+    base = f"{o['setup']} : {R(g.get('net'))} par trade (pour 25 $ risqués) sur {g.get('n')} cas, frais compris"
     if closed:
         o["state"], o["why"] = "attendre", base + ". Pas d’entrée après 20 h ni le week-end."
     elif lo - tol <= p <= hi + tol:
