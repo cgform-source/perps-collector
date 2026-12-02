@@ -4,7 +4,7 @@
    Sert à la « méthode 2 » de la page (l'avis des réseaux lu par FinTwitBERT au lieu des seules étiquettes StockTwits).
 2. Changements de rythme (bibliothèque ruptures) sur les bougies 1 h : feed["regime"].
 3. Second avis Chronos (modèle de prévision d'Amazon, version tiny) : pour chaque actif et chaque horizon, il simule
-   des trajectoires et on applique exactement la même règle que les verdicts (percée, rejet, rebond, cassure, sur place).
+   des trajectoires et on applique exactement la même règle que les verdicts (percée, rejet, rebond, cassure, dans sa zone).
    - feed["chronos"] : son avis actuel, par actif et par horizon ;
    - il donne aussi son avis sur les projections figées récentes (journal du collecteur et projections figées à la main),
      calculé uniquement avec les bougies d'AVANT le moment figé (aucun regard vers le futur).
