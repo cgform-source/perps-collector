@@ -1,0 +1,26 @@
+name: Recherche (export de bougies, hors production)
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Exporter les bougies
+        run: timeout 2100 python research_export.py
+      - name: Publier sur la branche research-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir /tmp/rd && cp research/*.gz /tmp/rd/
+          git checkout --orphan research-data
+          git rm -rfq --cached . && git clean -fdxq
+          cp /tmp/rd/*.gz . && git add *.gz
+          git commit -qm "export $(date -u +%F_%H%M)"
+          git push -f origin research-data
