@@ -1,0 +1,44 @@
+{
+ "at": 1796222546768,
+ "fee_side": 0.0008,
+ "min_n": 30,
+ "raisons": {
+  "clôture 4 h sous un support majeur": {
+   "n": 823,
+   "protect": 0.287,
+   "protect_ci": [
+    0.257,
+    0.319
+   ],
+   "avg": -1.12,
+   "avg_ci": [
+    -2.17,
+    -0.0
+   ],
+   "med_h": 32,
+   "verdict": "indéterminé"
+  },
+  "alerte grave active": {
+   "n": 4,
+   "protect": 0.5,
+   "protect_ci": [
+    0.15,
+    0.85
+   ],
+   "avg": 6.44,
+   "avg_ci": null,
+   "med_h": 45,
+   "verdict": "indéterminé"
+  },
+  "résultats dans moins de 48 h": {
+   "n": 0,
+   "verdict": "non mesuré",
+   "note": "pas d'historique fiable des dates de résultats"
+  }
+ },
+ "notes": [
+  "Effet en dollars pour 1 000 $ détenus, couverture de la moitié par un short du perp, frais d'entrée et de sortie compris.",
+  "Funding non compté : faible sur ces durées, il peut jouer dans les deux sens.",
+  "« A protégé » = le short a rapporté plus que ses frais pendant la durée de la raison."
+ ]
+}
