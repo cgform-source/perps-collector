@@ -186,8 +186,10 @@ def compare_methods(fin):
             if t["better"] and len(man) >= 300:
                 cal["map"], cal["how"] = calib.va_fit([a for a, _ in pairs], [b for _, b in pairs])
     if cal:
-        out.append({"id": "cal", "name": "Méthode 1 corrigée (Venn-ABERS)", "n": len(man), "brier_test": cal.get("brier_cal"),
-                    "brier_ref": cal.get("brier_raw"), "vs": {"n": cal.get("n_test"), "diff": round(cal["brier_cal"] - cal["brier_raw"], 4), "ci": cal.get("ci"), "better": bool(cal.get("map"))}})
+        # notes ramenées à l'échelle des autres méthodes (somme sur les 5 issues = 5 fois la moyenne par issue)
+        out.append({"id": "cal", "name": "Méthode 1 corrigée (Venn-ABERS)", "n": len(man), "brier_test": round(5 * cal["brier_cal"], 4),
+                    "brier_ref": round(5 * cal["brier_raw"], 4), "vs": {"n": (cal.get("n_test") or 0) // 5, "diff": round(5 * (cal["brier_cal"] - cal["brier_raw"]), 4),
+                                                                      "ci": [round(5 * x, 4) for x in (cal.get("ci") or [0, 0])], "better": bool(cal.get("map"))}})
     best, propose = 0.0, None
     for m in out:
         v = m.get("vs") or {}
