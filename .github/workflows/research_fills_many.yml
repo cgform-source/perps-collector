@@ -1,0 +1,71 @@
+name: Recherche C10 (ordres de nombreux portefeuilles, en parallèle, hors production)
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: "Groupe de research_wallets.json"
+        required: true
+      tag:
+        description: "Suffixe des fichiers"
+        required: true
+      days:
+        description: "Jours d'historique"
+        required: false
+        default: "90"
+permissions:
+  contents: write
+jobs:
+  fills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Récupérer les ordres (une part de la liste)
+        env:
+          RGROUP: ${{ inputs.group }}
+          RTAG: ${{ inputs.tag }}
+          RDAYS: ${{ inputs.days }}
+          RPAGES: "1"
+          RNOC: "1"
+          RNSHARDS: "6"
+          RSHARD: ${{ matrix.shard }}
+        run: timeout 2100 python research_fills.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: research/*.gz
+          retention-days: 2
+  publish:
+    needs: fills
+    if: always()
+    runs-on: ubuntu-latest
+    concurrency:
+      group: research-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/parts
+      - name: Publier sur research-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir -p /tmp/rd && find /tmp/parts -name 'fills_*.json.gz' -exec cp {} /tmp/rd/ \;
+          ls /tmp/rd
+          if git fetch -q origin research-data; then
+            git checkout -q -B research-data FETCH_HEAD
+          else
+            git checkout --orphan research-data
+            git rm -rfq --cached . && git clean -fdxq
+          fi
+          cp /tmp/rd/*.gz . && git add *.gz
+          git commit -qm "ordres $(date -u +%F_%H%M)" || exit 0
+          git push -q origin research-data

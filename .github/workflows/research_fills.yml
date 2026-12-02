@@ -10,6 +10,18 @@ on:
         description: "Suffixe des fichiers"
         required: false
         default: "h"
+      days:
+        description: "Jours d'historique (vide = depuis mars 2025)"
+        required: false
+        default: ""
+      pages:
+        description: "Pages de 2 000 ordres au plus par portefeuille"
+        required: false
+        default: "8"
+      nocandles:
+        description: "1 = pas de bougies"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -28,6 +40,9 @@ jobs:
         env:
           RGROUP: ${{ inputs.group }}
           RTAG: ${{ inputs.tag }}
+          RDAYS: ${{ inputs.days }}
+          RPAGES: ${{ inputs.pages }}
+          RNOC: ${{ inputs.nocandles }}
         run: timeout 2100 python research_fills.py
       - name: Publier sur research-data (jamais sur main)
         run: |

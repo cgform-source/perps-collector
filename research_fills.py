@@ -7,18 +7,29 @@ import trader
 KEY = os.environ.get("RGROUP", "_humains_historique")
 TAG = os.environ.get("RTAG", "h")
 ADDR = json.load(open("research_wallets.json"))[KEY]
-START = 1740787200000  # 1er mars 2025
+NSH, SH = int(os.environ.get("RNSHARDS") or 1), int(os.environ.get("RSHARD") or 0)
+ADDR = ADDR[SH::NSH]
+if NSH > 1:
+    TAG = "%s_%d" % (TAG, SH)
+START = int(time.time() * 1000) - int(os.environ["RDAYS"]) * 86400000 if os.environ.get("RDAYS") else 1740787200000  # 1er mars 2025 par défaut
+PAGES = int(os.environ.get("RPAGES") or 8)
 T0 = time.time()
 os.makedirs("research", exist_ok=True)
 out, coins = {}, set()
 for a in ADDR:
+    if time.time() - T0 > 1900:
+        break
     fills, t = [], START
-    for _ in range(8):
-        try:
-            d = trader.post({"type": "userFillsByTime", "user": a, "startTime": t, "aggregateByTime": True}, timeout=30)
-        except Exception as e:
-            print("  échec", a[:10], type(e).__name__, flush=True)
-            time.sleep(5)
+    for _ in range(PAGES):
+        d = None
+        for k in range(3):
+            try:
+                d = trader.post({"type": "userFillsByTime", "user": a, "startTime": t, "aggregateByTime": True}, timeout=30)
+                break
+            except Exception as e:
+                print("  échec", a[:10], type(e).__name__, flush=True)
+                time.sleep(12 * (k + 1))
+        if d is None:
             break
         if not d:
             break
@@ -28,17 +39,19 @@ for a in ADDR:
         if len(d) < 2000:
             break
         t = int(d[-1]["time"]) + 1
-        time.sleep(1)
+        time.sleep(0.6 + 5 * len(d) / 2000)
     fills.sort()
     out[a] = fills
     coins |= {f[1] for f in fills if not f[1].startswith("@")}
     print(a[:10], len(fills), "fills", flush=True)
-    time.sleep(1)
+    time.sleep(0.6 + 5 * min(len(fills), 2000) / 2000)
+if time.time() - T0 > 1900:
+    print("arrêt : temps écoulé")
 with gzip.open("research/fills_%s.json.gz" % TAG, "wt") as f:
     json.dump(out, f, separators=(",", ":"))
 STEP = {"1h": 3600000, "1d": 86400000}
 C = {"1h": {}, "1d": {}}
-for c in sorted(coins):
+for c in ([] if os.environ.get("RNOC") else sorted(coins)):
     if time.time() - T0 > 1500:
         break
     for iv, n in (("1d", 700), ("1h", 5000)):
