@@ -35,6 +35,18 @@ def budget(s):
     return time.time() - T0 < s
 
 
+def sb_all(path, cap):
+    """Lecture par pages de 1000 (limite du serveur)."""
+    out, off = [], 0
+    while off < cap:
+        part = sb("GET", path + "&limit=1000&offset=%d" % off) or []
+        out += part
+        if len(part) < 1000:
+            break
+        off += 1000
+    return out
+
+
 def sb(method, path, body=None):
     req = urllib.request.Request(SBU + path, data=None if body is None else json.dumps(body).encode(), method=method,
                                  headers={"apikey": SBK, "Authorization": "Bearer " + SBK, "User-Agent": "perps-collector",
@@ -156,6 +168,57 @@ def mstats(rows, key):
     return {"n": n, "hit": hit, "ci": wilson(hit, n), "brier": round(sum(bri(r[key], r["o"]) for r in R_) / n, 4)}
 
 
+HZL = ("1h", "eod", "3j")
+
+
+def by_top(fin):
+    """« Quand on annonce X en premier, ça arrive combien de fois ? » par méthode et par horizon."""
+    out = {}
+    for mid, src, key in (("m1", "toi", "m1"), ("col", "auto", "col"), ("chr", None, "chr")):
+        for hz in HZL:
+            rows = [r for r in fin if r.get(key) and r["hz"] == hz and (src is None or r["src"] == src)]
+            if not rows:
+                continue
+            g = {}
+            for r in rows:
+                d = r[key]
+                top = max(d, key=d.get)
+                x = g.setdefault(top, {"n": 0, "hit": 0, "p": 0.0, "o": {}})
+                x["n"] += 1
+                x["hit"] += 1 if r["o"] == top else 0
+                x["p"] += d[top]
+                x["o"][r["o"]] = x["o"].get(r["o"], 0) + 1
+            out.setdefault(mid, {})[hz] = {k: {"n": v["n"], "hit": v["hit"], "ci": wilson(v["hit"], v["n"]), "p": round(v["p"] / v["n"], 3), "o": v["o"]}
+                                          for k, v in sorted(g.items(), key=lambda kv: -kv[1]["n"])}
+    return out
+
+
+def duel_chr(fin):
+    """Méthode affichée (1 pour tes figées, collecteur pour les siennes) contre Chronos, cas par cas : qui donnait le plus
+    de chances à ce qui est arrivé ? Et un mélange 50/50 des deux, en challenger."""
+    out = {}
+    for src, key, name in (("toi", "m1", "Méthode 1"), ("auto", "col", "Collecteur")):
+        R_ = [r for r in fin if r["src"] == src and r.get(key) and r.get("chr")]
+        if not R_:
+            continue
+        d = {"name": name, "n": len(R_), "chr": 0, "ref": 0, "eq": 0, "byhz": {}}
+        for r in R_:
+            a, b = r[key].get(r["o"], 0), r["chr"].get(r["o"], 0)
+            w = "chr" if b > a + .02 else "ref" if a > b + .02 else "eq"
+            d[w] += 1
+            h = d["byhz"].setdefault(r["hz"], {"n": 0, "chr": 0, "ref": 0, "eq": 0})
+            h["n"] += 1
+            h[w] += 1
+        mix = [{k: (r[key][k] + r["chr"][k]) / 2 for k in K5} for r in R_]
+        d["mix"] = {"n": len(R_), "hit": sum(1 for m, r in zip(mix, R_) if max(m, key=m.get) == r["o"]),
+                    "brier": round(sum(bri(m, r["o"]) for m, r in zip(mix, R_)) / len(R_), 4)}
+        if len(R_) >= 10:
+            import calib
+            d["mix"]["vs"] = calib.paired([bri(r[key], r["o"]) for r in R_], [bri(m, r["o"]) for m, r in zip(mix, R_)])
+        out[key] = d
+    return out
+
+
 def compare_methods(fin):
     """Toutes les méthodes notées sur les mêmes verdicts. Une méthode n'est proposée que si elle fait mieux que la
     méthode 1 sur les mêmes cas, avec un intervalle de confiance entièrement du bon côté (et assez de cas)."""
@@ -191,7 +254,7 @@ def compare_methods(fin):
                     "brier_ref": round(5 * cal["brier_raw"], 4), "vs": {"n": (cal.get("n_test") or 0) // 5, "diff": round(5 * (cal["brier_cal"] - cal["brier_raw"]), 4),
                                                                       "ci": [round(5 * x, 4) for x in (cal.get("ci") or [0, 0])], "better": bool(cal.get("map"))}})
     best, propose = 0.0, None
-    for m in out:
+    for m in [m for m in out if m["id"] in ("m2", "chr", "cal")]:
         v = m.get("vs") or {}
         need = 300 if m["id"] == "cal" else 100
         if v.get("better") and (m["id"] == "cal" or v.get("n", 0) >= need) and (v.get("diff") or 0) < best:
@@ -228,7 +291,7 @@ def norm_manual_L(r):
     rest = max(0.0, 1 - sum(pr.values()))
     for k in miss:
         pr[k] = rest / len(miss) if miss else 0
-    return {"id": r["id"], "src": "toi", "c": r["coin"], "t": r["at"], "end": r["end_t"], "px": r["px"], "up": r["up"], "dn": r["dn"],
+    return {"id": r["id"], "src": "toi" if r.get("owner") != "collecteur" else "auto", "c": r["coin"], "t": r["at"], "end": r["end_t"], "px": r["px"], "up": r["up"], "dn": r["dn"],
             "rh": r.get("rh"), "sl": r.get("sl"), "pr": pr, "hz": r["hz"], "f": (r.get("scen") or {}).get("f") or {},
             "o": r.get("verdict"), "ctx": r.get("ctx")}
 
@@ -250,20 +313,21 @@ def main():
     # projections figées à la main
     man = []
     try:
-        man = sb("GET", "scen_freeze?owner=eq.analyserxxx&order=at.desc&limit=2000") or []
+        man = sb_all("scen_freeze?owner=eq.analyserxxx&order=at.desc", 3000)
+        man += sb_all("scen_freeze?owner=eq.collecteur&at=gt.%d&order=at.desc" % (NOW - 45 * 86400000), 8000)
     except Exception as ex:
         errs["supabase"] = str(ex)[:100]
     M0 = sorted([norm_manual(r) for r in man if r.get("up") is not None and r.get("dn") is not None], key=lambda e: e["t"])
     M, last = [], {}
     for e in M0:  # doublons (même actif, même horizon, figés à moins de 15 min d'écart) : on garde le premier
-        k = (e["c"], e["hz"])
+        k = (e["c"], e["hz"], e["src"])
         if k in last and e["t"] - last[k] < 15 * 60e3:
             continue
         last[k] = e["t"]
         M.append(e)
     solved = 0
     for e in M:
-        if e["o"] or e["end"] > NOW - 5 * 60e3 or not budget(150):
+        if e["o"] or e["end"] > NOW - 5 * 60e3 or not budget(200):
             continue
         iv, ivms = IV.get(e["hz"], IV["3j"])
         try:
@@ -296,7 +360,7 @@ def main():
         try:
             r["ctx"] = context(r, F, alerts)
             ctx_new += 1
-            if r["src"] == "toi":
+            if r.get("id") is not None:  # figée (à la main ou par le collecteur) : explication gardée dans la table
                 sb("PATCH", "scen_freeze?id=eq.%d" % r["id"], {"ctx": r["ctx"]})
             else:
                 for x in log:
@@ -349,13 +413,15 @@ def main():
         a["n"] += 1
         a["hit"] += 1 if max(r["pr"], key=r["pr"].get) == r["o"] else 0
     methods, cal, propose = compare_methods(fin)
+    tops = by_top(fin)
+    duel = duel_chr(fin)
     pend_auto = sum(1 for r in log if "o" not in r)
     pend_man = sum(1 for e in M if not e["o"])
     out = {"at": NOW, "n": n, "hit": hit, "ci": wilson(hit, n), "brier": round(sum(br) / n, 3) if n else None,
            "brier0": round(sum(br0) / n, 3) if n else None, "buckets": buckets, "byhz": byhz, "fac": fac, "tags": tags,
            "misses": misses, "assets": sorted(assets.values(), key=lambda a: -a["n"])[:60],
            "man": {"n": sum(1 for r in fin if r["src"] == "toi"), "pend": pend_man}, "pend": pend_auto + pend_man,
-           "solved": solved, "ctx_new": ctx_new, "errors": errs, "methods": methods, "cal": cal, "propose": propose,
+           "solved": solved, "ctx_new": ctx_new, "errors": errs, "methods": methods, "cal": cal, "propose": propose, "tops": tops, "duel": duel,
            "note": "Mesure seulement : aucune règle n'est modifiée. Les explications des ratés sont des coïncidences, pas des preuves."}
     F = json.load(open(FEED))
     F["proba"] = out

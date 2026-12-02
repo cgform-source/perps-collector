@@ -284,7 +284,7 @@ def chronos(F, K, coins):
     # c) projections figées à la main ces 6 dernières heures
     man = []
     try:
-        man = sb("GET", "scen_freeze?owner=eq.analyserxxx&at=gt.%d&order=at.desc&limit=600" % (NOW - 6 * H)) or []
+        man = sb("GET", "scen_freeze?owner=in.(analyserxxx,collecteur)&at=gt.%d&order=at.desc&limit=900" % (NOW - 6 * H)) or []
     except Exception as ex:
         log("supabase", str(ex)[:80])
     seen = set()
