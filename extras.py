@@ -182,18 +182,22 @@ def pmk(S, out, coins):
             old = [x for x in h if 40 * 60e3 <= NOW - x[0] <= 100 * 60e3]
             if old:
                 r["p1h"] = min(old, key=lambda x: abs(NOW - x[0] - 36e5))[1]
-            if r["kind"] == "yes" and r["q"] not in trc and budget(390):
+        if keep:
+            by[sym] = keep
+        time.sleep(0.25)
+    # traductions à la fin (les recherches passent d'abord), cache dans l'état
+    T1 = time.time()
+    for L in by.values():
+        for r in L:
+            if r["kind"] == "yes" and r["q"] not in trc and time.time() - T1 < 60:
                 try:
                     jj = jget("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q=" + urllib.parse.quote(r["q"]), timeout=8)
                     trc[r["q"]] = "".join(seg[0] for seg in jj[0] if seg and seg[0])
-                    time.sleep(0.2)
+                    time.sleep(0.15)
                 except Exception:
                     pass
             if trc.get(r["q"]):
                 r["q_fr"] = trc[r["q"]]
-        if keep:
-            by[sym] = keep
-        time.sleep(0.25)
     live = {r["id"] for L in by.values() for r in L}
     S["pm_hist"] = {k: v for k, v in hist.items() if k in live}
     out["pmk"] = {"at": NOW, "by": by, "n": len(seen),
