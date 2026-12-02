@@ -874,7 +874,7 @@ def inject(F, S, pub):
                 "o_fr": nonum(f"Détection automatique du dashboard · info publiée à {hm(p['first'])}, repérée à {hm(p['det'])} · {p['cat_fr']} · sources : {', '.join(p['srcs'][:6])}"),
                 "tag": "bull" if p["dir"] > 0 else "bear", "alert": 3}
         # 2) en tête des tweets de l'actif (ou de tous les actifs pour une alerte de marché)
-        syms = [p["asset"]] if p["asset"] != "MARCHÉ" else sorted({c.split(":")[-1].upper() for c in by} | set(tick.keys()))
+        syms = [p["asset"]] if p["asset"] != "MARCHÉ" else (sorted({c.split(":")[-1].upper() for c in concern(p, by)}) or sorted({c.split(":")[-1].upper() for c in by} | set(tick.keys())))
         for s in syms:
             if not isinstance(tick.get(s), list):
                 tick[s] = []
@@ -891,6 +891,16 @@ def inject(F, S, pub):
                               "src": "Alerte du dashboard", "lang": "French", "danger": 3})
         # 4) verdict et graphique de l'actif
         coins = [p["coin"]] if p.get("coin") else ([c for c in by] if p["asset"] == "MARCHÉ" else [])
+        if not p.get("coin") and p["asset"] == "MARCHÉ":
+            # alerte « marché entier » : ALERTE GRAVE seulement pour les actifs du secteur touché, simple « À SURVEILLER » pour les autres
+            hit = concern(p, by)
+            for c in coins:
+                if c not in hit and isinstance(by.get(c), dict):
+                    P = by[c]
+                    if not isinstance(P.get("risk"), list):
+                        P["risk"] = []
+                    P["risk"].append(nonum(f"À SURVEILLER ({hm(p['first'])}) : {p['line']} (alerte de marché, cet actif n'est pas directement concerné)"))
+            coins = [c for c in coins if c in hit]
         for c in coins:
             P = by.get(c)
             if not isinstance(P, dict):
@@ -918,6 +928,31 @@ def inject(F, S, pub):
             if not isinstance(P.get("risk"), list):
                 P["risk"] = []
             P["risk"].append(nonum(f"À SURVEILLER ({hm(p['first'])}) : {p['line']}"))
+
+
+SECT = [
+    (r"p[ée]trol|\boil\b|raffin|refiner|opep|opec|ormuz|hormuz|brent|baril|crude|iran|pipeline|gazoduc", {"CL", "BRENTOIL", "WTI", "NATGAS", "HO", "USO", "XLE", "XOM", "CVX", "OXY"}),
+    (r"guerre|\bwar\b|missile|riposte|frappe|strike|attaqu|attack|nucl[ée]air|nuclear|invasion", {"GOLD", "SILVER", "CL", "BRENTOIL", "WTI", "LMT", "RTX", "NOC"}),
+    (r"crypto|bitcoin|\bbtc\b|stablecoin|ethereum|binance|coinbase", None),
+    (r"puce|semi-?conduct|\bchips?\b|export.*chine|nvidia|tsmc", {"NVDA", "AMD", "AVGO", "INTC", "MU", "QCOM", "ARM", "ASML", "AMAT", "LRCX", "TSM", "MRVL", "SKHX", "SKHY", "SMSN", "SNDK", "SMH", "SOXL"}),
+    (r"\bfed\b|taux|rate hike|rate cut|inflation|\bcpi\b|powell|r[ée]cession|krach|crash|faillite bancaire|bank run|tarif|douane|tariff", "ALL"),
+]
+
+
+def concern(p, by):
+    """Actifs vraiment concernés par une alerte « marché entier » (mots-clés par secteur). Rien de reconnu : aucun."""
+    txt = " ".join(str(p.get(k) or "") for k in ("head", "head_en", "line", "cat_fr")).lower()
+    hit = set()
+    for rx, S in SECT:
+        if not re.search(rx, txt):
+            continue
+        if S == "ALL":
+            return set(by)
+        if S is None:
+            hit |= {c for c in by if ":" not in c}
+        else:
+            hit |= {c for c in by if c.split(":")[-1].upper() in S}
+    return hit
 
 
 def main():
