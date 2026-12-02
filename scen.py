@@ -132,7 +132,8 @@ def build(P, coin, danger, now, end):
     tot = sum(pr.values()) or 1
     pr = {k: round(v / tot, 3) for k, v in pr.items()}
     return {"c": coin, "t": now, "end": end, "px": px, "up": round(up, 6), "dn": round(dn, 6),
-            "rh": round(R1["hi"], 6) if R1 else None, "sl": round(S1["lo"], 6) if S1 else None, "pr": pr, "sig": round(sig, 6)}
+            "rh": round(R1["hi"], 6) if R1 else None, "sl": round(S1["lo"], 6) if S1 else None, "pr": pr, "sig": round(sig, 6),
+            "f": {k: round(v, 3) for k, v in f.items()} | {"dR": round(dR / sig, 3), "dS": round(dS / sig, 3)}}
 
 
 
@@ -262,7 +263,53 @@ def calib(log):
                   "arrive": round(hit / n, 3) if n else None, "ci": wilson(hit, n)})
     out["buckets"] = B
     out["range"] = rng(log)
+    try:
+        out["river"] = river_test(log)
+    except Exception as e:
+        out["river"] = {"erreur": str(e)[:100]}
     return out
+
+
+def river_test(log):
+    """Auto-apprentissage en challenger (bibliothèque river) : un modèle apprend, annonce après annonce et dans l'ordre du
+    temps, si le prix touche d'abord le haut ou le bas, à partir des mêmes facteurs que le moteur. On compare sa justesse
+    à celle du moteur sur les mêmes cas (prédire puis apprendre : il ne voit jamais la réponse avant de prédire).
+    Un détecteur de dérive (ADWIN) signale quand le marché change de comportement. Rien n'est remplacé en production."""
+    try:
+        from river import compose, linear_model, preprocessing, drift, optim
+    except Exception:
+        import subprocess, sys
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "river"], timeout=240)
+        from river import compose, linear_model, preprocessing, drift, optim
+    R = sorted([r for r in log if r.get("o") in ("bo", "rej", "bnc", "bd") and r.get("f")], key=lambda r: r["end"])
+    m = compose.Pipeline(preprocessing.StandardScaler(), linear_model.LogisticRegression(optimizer=optim.SGD(.05)))
+    ad = drift.ADWIN()
+    ll_e = ll_r = 0.0
+    ok_e = ok_r = 0
+    drifts = []
+    for r in R:
+        x = {k: float(v) for k, v in r["f"].items() if isinstance(v, (int, float))}
+        y = r["o"] in ("bo", "rej")
+        pe = (r["pr"].get("bo", 0) + r["pr"].get("rej", 0)) / max(1e-6, 1 - r["pr"].get("rng", 0))
+        pe = min(.99, max(.01, pe))
+        pr_ = m.predict_proba_one(x).get(True, .5)
+        pr_ = min(.99, max(.01, pr_))
+        ll_e += -math.log(pe if y else 1 - pe)
+        ll_r += -math.log(pr_ if y else 1 - pr_)
+        ok_e += (pe >= .5) == y
+        ok_r += (pr_ >= .5) == y
+        ad.update(int((pr_ >= .5) != y))
+        if ad.drift_detected:
+            drifts.append(r["end"])
+        m.learn_one(x, y)
+    n = len(R)
+    if not n:
+        return {"n": 0}
+    lr = m["LogisticRegression"]
+    w = {k: round(float(v), 3) for k, v in lr.weights.items()}
+    return {"n": n, "acc_moteur": round(ok_e / n, 3), "acc_river": round(ok_r / n, 3), "ci_moteur": wilson(ok_e, n), "ci_river": wilson(ok_r, n),
+            "logloss_moteur": round(ll_e / n, 4), "logloss_river": round(ll_r / n, 4), "poids": w, "derives": len(drifts), "derniere_derive": drifts[-1] if drifts else None,
+            "verdict": "indéterminé" if n < 100 else ("river meilleur" if ll_r < ll_e * .97 else "moteur meilleur ou égal")}
 
 
 def rng(log):

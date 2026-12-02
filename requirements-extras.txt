@@ -1,0 +1,7 @@
+arch
+river
+vaderSentiment
+trafilatura
+gnews
+pyod
+trendln

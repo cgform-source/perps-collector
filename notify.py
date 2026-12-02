@@ -45,14 +45,16 @@ def quiet(p, h):
 
 
 def main():
-    if not PRIV:
-        print("notify: pas de secret VAPID_PRIVATE, rien à envoyer")
+    TG_T, TG_C = os.environ.get("TELEGRAM_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT", "").strip()
+    if not PRIV and not TG_T:
+        print("notify: ni VAPID_PRIVATE ni TELEGRAM_TOKEN, rien à envoyer")
         return
-    try:
-        from pywebpush import webpush, WebPushException
-    except ImportError:
-        print("notify: pywebpush absent")
-        return
+    webpush = WebPushException = None
+    if PRIV:
+        try:
+            from pywebpush import webpush, WebPushException
+        except ImportError:
+            print("notify: pywebpush absent")
     F = json.load(open("data/feed.json"))
     try:
         S = json.load(open(STATE))
@@ -68,7 +70,8 @@ def main():
     except Exception as e:
         print("notify: lecture des abonnements impossible", e)
         return
-    subs = [s for s in subs if (s.get("prefs") or {}).get("on")]
+    all_prefs = [(s.get("prefs") or {}) for s in subs]
+    subs = [s for s in subs if (s.get("prefs") or {}).get("on")] if (PRIV and webpush) else []
     try:
         vip = {h.lower() for h in ((sb("influ_prefs?id=eq.analyserxxx&select=vip") or [{}])[0].get("vip") or [])}
     except Exception:
@@ -227,8 +230,28 @@ def main():
                     break
             except Exception as ex:
                 print("notify: erreur", type(ex).__name__)
+    # Telegram (secours gratuit) : mêmes règles que l'appareil iPad (préférences enregistrées), sinon règles par défaut
+    if TG_T and TG_C:
+        p = next((q for q in all_prefs if q), {})
+        mine = [e for e in new if e["type"] == "danger" and p.get("danger", True)]
+        held = {str(x).upper() for x in (p.get("held") or [])}
+        mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or not quiet(p, h))]
+        if not quiet(p, h):
+            mine += [e for e in new if e["type"] in ("radar", "trig", "vip") and p.get(e["type"], True)]
+        masked = {str(x).upper() for x in (p.get("mask") or [])}
+        for e in mine[:MAXN]:
+            title, body = e["title"], e["body"]
+            hay = (str(e.get("k") or "") + " " + str(e.get("T") or "") + " " + title).upper()
+            if masked and any(re.search(r"(?<![A-Z0-9])\$?" + re.escape(m) + r"(?![A-Z0-9])", hay) for m in masked):
+                title, body = "Un actif masqué a bougé", "Ouvre le dashboard pour voir lequel (anti-spoil par actif)."
+            try:
+                data = urllib.parse.urlencode({"chat_id": TG_C, "text": title + "\n" + body, "disable_web_page_preview": "true"}).encode()
+                urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{TG_T}/sendMessage", data=data), timeout=15).read()
+                count += 1
+            except Exception as ex:
+                print("notify: telegram en échec", type(ex).__name__)
     json.dump(S, open(STATE, "w"))
-    print(f"notify: {len(new)} nouveaux évènements, {count} notifications envoyées à {len(subs)} appareil(s)")
+    print(f"notify: {len(new)} nouveaux évènements, {count} notifications envoyées ({len(subs)} appareil(s){', Telegram' if TG_T and TG_C else ''})")
 
 
 if __name__ == "__main__":
