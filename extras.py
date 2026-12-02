@@ -89,7 +89,23 @@ def predict(S, out):
     except Exception as e:
         out.setdefault("errors", {})["kalshi"] = str(e)[:100]
     rows.sort(key=lambda r: -r["vol24"])
-    out["predict"] = {"at": NOW, "rows": rows[:40],
+    rows = rows[:40]
+    # questions traduites en français (Google, cache dans l'état ; en cas d'échec la question reste en anglais)
+    trc = S.setdefault("q_fr", {})
+    for r in rows:
+        q = r["q"]
+        if q not in trc and budget(400):
+            try:
+                j = jget("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q=" + urllib.parse.quote(q), timeout=8)
+                trc[q] = "".join(seg[0] for seg in j[0] if seg and seg[0])
+                time.sleep(0.3)
+            except Exception:
+                break
+        if trc.get(q):
+            r["q_fr"] = trc[q]
+    if len(trc) > 400:
+        S["q_fr"] = {r["q"]: trc[r["q"]] for r in rows if r["q"] in trc}
+    out["predict"] = {"at": NOW, "rows": rows,
                       "note": "Probabilités publiques des marchés de prédiction (paris d'argent réel), en lecture seule. Affichées à titre d'information, pas encore utilisées dans les scénarios."}
 
 
