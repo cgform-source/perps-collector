@@ -276,7 +276,7 @@ def chronos(F, K, coins):
     L = json.load(open(LOG)) if os.path.exists(LOG) else {"log": []}
     log_ = L.get("log") or []
     for i, r in enumerate(log_):
-        if "pr_c" in r or NOW - r["t"] > 6 * H or r["end"] <= NOW:
+        if "pr_c" in r or "%s|%d|%s" % (r["c"], r["t"], r.get("hz")) in (K.get("chr_log") or {}) or NOW - r["t"] > 6 * H or r["end"] <= NOW:
             continue
         hz = {"fin de journée": "eod", "3 jours": "3j"}.get(r.get("hz"))
         if hz:
@@ -306,13 +306,15 @@ def chronos(F, K, coins):
             live.setdefault(c, {})[hz] = p
     K["chronos"] = {"at": NOW, "model": "chronos-t5-tiny", "ns": NS, "by": live,
                     "note": "Second avis du modèle Chronos (Amazon) : trajectoires simulées, même règle que les verdicts. Mesuré dans l'onglet Probabilités."}
+    # avis sur le journal du collecteur : gardés dans ml_keep.json (scen_log.json appartient à la collecte)
+    cl = K.get("chr_log") or {}
     n_log = 0
     for k, p in res.items():
         if k.startswith("log|"):
-            log_[int(k.split("|")[1])]["pr_c"] = p
+            r = log_[int(k.split("|")[1])]
+            cl["%s|%d|%s" % (r["c"], r["t"], r.get("hz"))] = p
             n_log += 1
-    if n_log:
-        json.dump({"log": log_}, open(LOG, "w"), ensure_ascii=False, separators=(",", ":"))
+    K["chr_log"] = {k: v for k, v in cl.items() if NOW - int(k.split("|")[1]) < 21 * 86400000}
     n_man = 0
     for cs in cases:
         if cs["key"].startswith("man|") and cs["key"] in res:

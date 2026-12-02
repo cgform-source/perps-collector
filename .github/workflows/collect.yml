@@ -82,21 +82,9 @@ jobs:
       - name: Scénarios du graphique (journal et justesse)
         continue-on-error: true
         run: timeout 420 python scen.py || echo "scénarios indisponibles"
-      - name: Cache des modèles (Hugging Face)
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/huggingface
-          key: hf-models-v1
-      - name: Modèles gratuits (FinTwitBERT, ruptures, Chronos), une fois par heure
+      - name: Résultats des modèles gratuits (calculés à part, chaque heure)
         continue-on-error: true
-        run: |
-          if python ml.py --need; then
-            timeout 420 pip install -q torch --index-url https://download.pytorch.org/whl/cpu || echo "torch indisponible"
-            timeout 300 pip install -q transformers "chronos-forecasting>=1.4" || echo "modèles : installation partielle"
-            FORCE_ML=1 timeout 720 python ml.py || echo "modèles indisponibles"
-          else
-            timeout 60 python ml.py || echo "résultats des modèles non remis"
-          fi
+        run: timeout 60 python ml.py || echo "résultats des modèles non remis"
       - name: Probabilités (projections figées, verdicts et ratés expliqués)
         continue-on-error: true
         run: timeout 300 python proba.py || echo "probabilités indisponibles"
@@ -116,7 +104,7 @@ jobs:
         run: |
           git config user.name "collecteur"
           git config user.email "collecteur@users.noreply.github.com"
-          for f in data/feed.json data/x_guest.json data/notify_state.json data/following.json data/first_calls.json data/tr_cache.json data/analyst.json data/proj_open.json data/danger_state.json data/radar_state.json data/scen_log.json data/demarre_log.json data/extras_state.json data/extras_keep.json data/signals_state.json data/ml_keep.json config.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/feed.json data/x_guest.json data/notify_state.json data/following.json data/first_calls.json data/tr_cache.json data/analyst.json data/proj_open.json data/danger_state.json data/radar_state.json data/scen_log.json data/demarre_log.json data/extras_state.json data/extras_keep.json data/signals_state.json config.json; do [ -f "$f" ] && git add "$f"; done
           [ -d data/perf ] && git add data/perf || true
           [ -d data/proj ] && git add data/proj || true
           git commit -m "collecte $(date -u +%F_%H%M)" || echo "rien de nouveau"

@@ -280,7 +280,12 @@ def main():
         if "o" not in r:
             continue
         A.append(r)
-    allr = [dict(r, src="auto", hz=HZ_AUTO.get(r.get("hz"), r.get("hz")), chr=norm_dist(r.get("pr_c"))) for r in A] + [e for e in M if e["o"]]
+    try:
+        CL = json.load(open(os.path.join(D, "ml_keep.json"))).get("chr_log") or {}
+    except Exception:
+        CL = {}
+    allr = [dict(r, src="auto", hz=HZ_AUTO.get(r.get("hz"), r.get("hz")),
+                 chr=norm_dist(r.get("pr_c") or CL.get("%s|%s|%s" % (r.get("c"), r.get("t"), r.get("hz_raw", r.get("hz")))))) for r in A] + [e for e in M if e["o"]]
     fin = [r for r in allr if r.get("o") and r["o"] != "amb"]
     # contexte des ratés (calculé une fois, gardé)
     ctx_new = 0

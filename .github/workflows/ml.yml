@@ -1,0 +1,38 @@
+name: Modèles gratuits (FinTwitBERT, ruptures, Chronos)
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "41 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: ml
+  cancel-in-progress: false
+jobs:
+  ml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache des modèles (Hugging Face)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-v1
+      - name: Installer les modèles (versions CPU, gratuites)
+        run: |
+          timeout 600 pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          timeout 400 pip install -q transformers "chronos-forecasting>=1.4" -r requirements-extras.txt
+      - name: Calculer (ton des posts, changements de rythme, avis Chronos)
+        run: FORCE_ML=1 timeout 900 python ml.py
+      - name: Enregistrer le résultat (ml_keep.json seulement)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          git checkout -- data/feed.json 2>/dev/null || true
+          git add data/ml_keep.json
+          git commit -m "modèles $(date -u +%F_%H%M)" || echo "rien"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
