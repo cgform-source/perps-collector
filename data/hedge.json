@@ -1,22 +1,22 @@
 {
- "at": 1796223270606,
+ "at": 1796224799820,
  "fee_side": 0.0008,
  "min_n": 30,
  "raisons": {
   "clôture 4 h sous un support majeur": {
-   "n": 823,
+   "n": 821,
    "protect": 0.287,
    "protect_ci": [
-    0.257,
+    0.258,
     0.319
    ],
-   "avg": -1.14,
+   "avg": -1.11,
    "avg_ci": [
-    -2.19,
-    -0.03
+    -2.25,
+    0.13
    ],
    "med_h": 32,
-   "verdict": "a coûté en moyenne"
+   "verdict": "indéterminé"
   },
   "alerte grave active": {
    "n": 4,
@@ -25,16 +25,50 @@
     0.15,
     0.85
    ],
-   "avg": 3.87,
+   "avg": 6.84,
    "avg_ci": null,
-   "med_h": 45,
+   "med_h": 46,
    "verdict": "indéterminé"
   },
   "résultats dans moins de 48 h": {
    "n": 0,
    "verdict": "non mesuré",
    "note": "pas d'historique fiable des dates de résultats"
+  },
+  "clôture 4 h sous un support majeur, couverture par le S&P 500": {
+   "n": 633,
+   "protect": 0.398,
+   "protect_ci": [
+    0.361,
+    0.437
+   ],
+   "avg": 0.36,
+   "avg_ci": [
+    -0.45,
+    1.23
+   ],
+   "med_h": 32,
+   "verdict": "indéterminé"
   }
+ },
+ "betas": {
+  "xyz:NVDA": 2.91,
+  "xyz:AAPL": 0.56,
+  "xyz:MSFT": 1.03,
+  "xyz:AMZN": 1.44,
+  "xyz:GOOGL": 1.53,
+  "xyz:META": 1.52,
+  "xyz:TSLA": 1.78,
+  "xyz:AMD": 3.36,
+  "xyz:PLTR": 2.18,
+  "xyz:COIN": 2.32,
+  "xyz:MSTR": 2.98,
+  "xyz:NFLX": 0.57,
+  "xyz:HOOD": 2.67,
+  "xyz:ORCL": 2.34,
+  "xyz:AVGO": 2.02,
+  "xyz:MU": 3.5,
+  "xyz:INTC": 3.05
  },
  "notes": [
   "Effet en dollars pour 1 000 $ détenus, couverture de la moitié par un short du perp, frais d'entrée et de sortie compris.",
