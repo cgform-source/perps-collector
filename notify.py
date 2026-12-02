@@ -8,7 +8,7 @@ La clé privée VAPID est un secret GitHub : VAPID_PRIVATE. Sans elle, rien n'es
 Le texte d'une notification ne contient jamais de prix (anti-spoil).
 Alertes graves (danger.py) : envoyées même pendant les heures calmes, car une info dangereuse n'attend pas le matin.
 """
-import json, os, sys, time, datetime, urllib.request, urllib.parse
+import json, os, re, sys, time, datetime, urllib.request, urllib.parse
 try:
     from danger import nonum  # retire prix et pourcentages d'un texte (anti-spoil)
 except Exception:
@@ -182,9 +182,15 @@ def main():
             key = e.get("T") or e["k"]
             if key not in best or e.get("n", 0) > best[key].get("n", 0):
                 best[key] = e
+        masked = {str(x).upper() for x in (p.get("mask") or [])}
         for e in sorted(best.values(), key=lambda e: 0 if e["type"] == "danger" else 1)[:MAXN]:
             try:
-                webpush(subscription_info=s["sub"], data=json.dumps({k: e[k] for k in ("title", "body", "tag", "url")}),
+                msg = {k: e[k] for k in ("title", "body", "tag", "url")}
+                ek = str(e.get("k") or "")
+                hay = (ek + " " + str(e.get("T") or "") + " " + str(e.get("title") or "")).upper()
+                if masked and any(re.search(r"(?<![A-Z0-9])\$?" + re.escape(m) + r"(?![A-Z0-9])", hay) for m in masked):
+                    msg["title"], msg["body"] = "Un actif masqué a bougé", "Ouvre le dashboard pour voir lequel (anti-spoil par actif)."
+                webpush(subscription_info=s["sub"], data=json.dumps(msg),
                         vapid_private_key=PRIV, vapid_claims={"sub": "mailto:collecteur@users.noreply.github.com"},
                         ttl=4 * 3600 if e["type"] == "danger" else 3600)
                 count += 1
