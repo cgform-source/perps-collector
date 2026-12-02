@@ -116,6 +116,90 @@ GN = {"NVDA": "Nvidia", "AAPL": "Apple", "MSFT": "Microsoft", "AMZN": "Amazon", 
       "NBIS": "Nebius", "SNDK": "SanDisk", "BABA": "Alibaba", "SKHX": "SK Hynix", "SMSN": "Samsung Electronics"}
 
 
+# ---------------------------------------------------------------- paris par actif (Polymarket, recherche par nom)
+PM_NAMES = dict(GN, BTC="Bitcoin", ETH="Ethereum", SOL="Solana", HYPE="Hyperliquid", XRP="XRP", DOGE="Dogecoin",
+                GOLD="Gold", SILVER="Silver", CL="Crude Oil", TSLA="Tesla", SPY="S&P 500")
+
+
+def pmk(S, out, coins):
+    """Pour chaque actif analysé : les paris Polymarket ouverts qui le citent (hausse/baisse du jour, seuils de prix, résultats).
+    Lecture seule. Garde un historique court pour donner la probabilité d'il y a environ 1 h."""
+    hist = S.setdefault("pm_hist", {})
+    trc = S.setdefault("q_fr", {})
+    by = {}
+    seen = set()
+    for c in coins:
+        sym = c.split(":")[-1].upper()
+        name = PM_NAMES.get(sym)
+        if not name or sym in seen or not budget(380):
+            continue
+        seen.add(sym)
+        rx = re.compile(r"\b(" + re.escape(name.split()[0].lower()) + r"|" + re.escape(sym.lower()) + r")\b")
+        try:
+            j = jget("https://gamma-api.polymarket.com/public-search?q=" + urllib.parse.quote(name) + "&limit_per_type=20&events_status=active", timeout=12)
+        except Exception as e:
+            out.setdefault("errors", {})["pmk:" + sym] = str(e)[:80]
+            continue
+        rows = []
+        for ev in (j.get("events") or []) if isinstance(j, dict) else []:
+            for m in ev.get("markets") or []:
+                try:
+                    if m.get("closed") or m.get("active") is False:
+                        continue
+                    q = str(m.get("question") or ev.get("title") or "")
+                    if not rx.search(q.lower()):
+                        continue
+                    end = m.get("endDate") or ev.get("endDate")
+                    if end:
+                        import calendar
+                        te = calendar.timegm(time.strptime((end + "T23:59:59")[:19] if len(end) == 10 else end[:19], "%Y-%m-%dT%H:%M:%S")) * 1000
+                        if te < NOW:
+                            continue
+                    oc = json.loads(m.get("outcomes") or "[]")
+                    pr = [float(x) for x in json.loads(m.get("outcomePrices") or "[]")]
+                    if len(oc) != 2 or len(pr) != 2:
+                        continue
+                    if "Up" in oc:
+                        kind, p = "updown", pr[oc.index("Up")]
+                    elif "Yes" in oc:
+                        kind, p = "yes", pr[oc.index("Yes")]
+                    else:
+                        continue
+                    if kind == "yes" and not (0.03 <= p <= 0.97):
+                        continue
+                    mid = str(m.get("id") or m.get("slug"))
+                    rows.append({"id": mid, "q": q[:160], "kind": kind, "p": round(p, 3), "vol24": round(float(m.get("volume24hr") or 0)),
+                                 "end": end, "url": "https://polymarket.com/market/" + str(m.get("slug") or "")})
+                except Exception:
+                    continue
+        ups = sorted([r for r in rows if r["kind"] == "updown"], key=lambda r: r["end"] or "")[:1]
+        oth = sorted([r for r in rows if r["kind"] == "yes"], key=lambda r: -r["vol24"])[:3]
+        keep = ups + oth
+        for r in keep:
+            h = hist.setdefault(r["id"], [])
+            h.append([NOW, r["p"]])
+            del h[:-12]
+            old = [x for x in h if 40 * 60e3 <= NOW - x[0] <= 100 * 60e3]
+            if old:
+                r["p1h"] = min(old, key=lambda x: abs(NOW - x[0] - 36e5))[1]
+            if r["kind"] == "yes" and r["q"] not in trc and budget(390):
+                try:
+                    jj = jget("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q=" + urllib.parse.quote(r["q"]), timeout=8)
+                    trc[r["q"]] = "".join(seg[0] for seg in jj[0] if seg and seg[0])
+                    time.sleep(0.2)
+                except Exception:
+                    pass
+            if trc.get(r["q"]):
+                r["q_fr"] = trc[r["q"]]
+        if keep:
+            by[sym] = keep
+        time.sleep(0.25)
+    live = {r["id"] for L in by.values() for r in L}
+    S["pm_hist"] = {k: v for k, v in hist.items() if k in live}
+    out["pmk"] = {"at": NOW, "by": by, "n": len(seen),
+                  "note": "Paris Polymarket (argent réel) qui citent l'actif. Information seulement, pas utilisée dans les scénarios."}
+
+
 def gnews(S, out):
     try:
         from gnews import GNews
@@ -278,12 +362,12 @@ def main():
     S = json.load(open(STATE)) if os.path.exists(STATE) else {}
     # collect.py réécrit feed.json à chaque passage : on garde une copie des résultats pour les passages où l'étape ne tourne pas
     KEEP = json.load(open(KEEPF)) if os.path.exists(KEEPF) else {}
-    old = {k: F.get(k) or KEEP.get(k) for k in ("predict", "gnews", "alert_text", "anom", "trendl")}
+    old = {k: F.get(k) or KEEP.get(k) for k in ("predict", "gnews", "alert_text", "anom", "trendl", "pmk")}
     out = {k: v for k, v in old.items() if v}
     out["errors"] = {}
     coins = list(((F.get("proj") or {}).get("by") or {}).keys())
     steps = [("predict", .9, lambda: predict(S, out)), ("alert_text", .2, lambda: alert_text(S, out, F)), ("anom_v2", .9, lambda: anomalies(S, out, coins)),
-             ("gnews", 2, lambda: gnews(S, out)), ("trendl_v2", 6, lambda: trendlines(S, out, coins))]
+             ("gnews", 2, lambda: gnews(S, out)), ("trendl_v2", 6, lambda: trendlines(S, out, coins)), ("pmk", .45, lambda: pmk(S, out, coins))]
     for k, every, fn in steps:
         if (not due(S, k, every) and out.get(k.split("_")[0])) or not budget(420):
             continue
@@ -294,7 +378,7 @@ def main():
             out["errors"][k] = str(e)[:100]
     json.dump(S, open(STATE, "w"), ensure_ascii=False, separators=(",", ":"))
     F = json.load(open(FEED))
-    for k in ("predict", "gnews", "alert_text", "anom", "trendl"):
+    for k in ("predict", "gnews", "alert_text", "anom", "trendl", "pmk"):
         if out.get(k):
             F[k] = out[k]
             KEEP[k] = out[k]
@@ -303,7 +387,7 @@ def main():
     json.dump(KEEP, open(KEEPF, "w"), ensure_ascii=False, separators=(",", ":"))
     F["extras_errors"] = out["errors"]
     json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
-    print("extras :", {k: bool(out.get(k)) for k in ("predict", "gnews", "alert_text", "anom", "trendl")}, "erreurs", len(out["errors"]))
+    print("extras :", {k: bool(out.get(k)) for k in ("predict", "gnews", "alert_text", "anom", "trendl", "pmk")}, "erreurs", len(out["errors"]))
 
 
 if __name__ == "__main__":
