@@ -82,6 +82,9 @@ jobs:
       - name: Scénarios du graphique (journal et justesse)
         continue-on-error: true
         run: timeout 420 python scen.py || echo "scénarios indisponibles"
+      - name: Probabilités (projections figées, verdicts et ratés expliqués)
+        continue-on-error: true
+        run: timeout 300 python proba.py || echo "probabilités indisponibles"
       - name: Signaux du point (seuils, bougies 1 h des actifs suivis)
         continue-on-error: true
         run: timeout 120 python signals.py || echo "signaux indisponibles"
