@@ -1,5 +1,5 @@
 {
- "at": 1796224871823,
+ "at": 1796225552034,
  "fee_side": 0.0008,
  "min_n": 30,
  "raisons": {
@@ -10,7 +10,7 @@
     0.258,
     0.319
    ],
-   "avg": -1.11,
+   "avg": -1.1,
    "avg_ci": [
     -2.25,
     0.13
@@ -25,7 +25,7 @@
     0.15,
     0.85
    ],
-   "avg": 7.25,
+   "avg": 8.16,
    "avg_ci": null,
    "med_h": 46,
    "verdict": "indéterminé"
@@ -68,7 +68,7 @@
   "xyz:ORCL": 2.34,
   "xyz:AVGO": 2.03,
   "xyz:MU": 3.5,
-  "xyz:INTC": 3.05
+  "xyz:INTC": 3.06
  },
  "notes": [
   "Effet en dollars pour 1 000 $ détenus, couverture de la moitié par un short du perp, frais d'entrée et de sortie compris.",
