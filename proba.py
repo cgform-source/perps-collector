@@ -169,14 +169,68 @@ def mstats(rows, key):
 
 
 HZL = ("1h", "eod", "3j")
+SWITCH = 1796256000000  # 3 déc. 2026, 0 h UTC
+
+
+def ref_of(r):
+    """Méthode affichée : méthode 1 pour tes figées, version du collecteur pour les siennes."""
+    return r.get("m1") or r.get("col")
+
+
+def methods_hz(fin):
+    """Par horizon : méthode affichée, Chronos et mélange 50/50, sur les mêmes cas. Une méthode n'est proposée pour un
+    horizon que si elle bat la méthode affichée sur au moins 100 cas, marge d'erreur entièrement du bon côté."""
+    import calib
+    out, prop = {}, {}
+    for hz in HZL:
+        R_ = [r for r in fin if r["hz"] == hz and ref_of(r) and r.get("chr")]
+        if not R_:
+            continue
+        d = {"n": len(R_), "chr": 0, "ref": 0, "eq": 0}
+        mix = []
+        for r in R_:
+            a, b = ref_of(r).get(r["o"], 0), r["chr"].get(r["o"], 0)
+            d["chr" if b > a + .02 else "ref" if a > b + .02 else "eq"] += 1
+            mix.append({k: (ref_of(r)[k] + r["chr"][k]) / 2 for k in K5})
+        best, pick = 0.0, None
+        for mid, P_ in (("ref", [ref_of(r) for r in R_]), ("chr", [r["chr"] for r in R_]), ("mix", mix)):
+            hit = sum(1 for q, r in zip(P_, R_) if max(q, key=q.get) == r["o"])
+            x = {"n": len(R_), "hit": hit, "ci": wilson(hit, len(R_)), "brier": round(sum(bri(q, r["o"]) for q, r in zip(P_, R_)) / len(R_), 4)}
+            if mid != "ref" and len(R_) >= 10:
+                x["vs"] = calib.paired([bri(ref_of(r), r["o"]) for r in R_], [bri(q, r["o"]) for q, r in zip(P_, R_)])
+                v = x["vs"]
+                if v.get("better") and v.get("n", 0) >= 100 and (v.get("diff") or 0) < best:
+                    best, pick = v["diff"], mid
+            d[mid + "_s"] = x
+        out[hz] = d
+        if pick:
+            prop[hz] = pick
+    return out, prop
+
+
+def cases(fin, per=150):
+    """Cas par cas, les plus récents d'abord : ce qu'annonçaient la méthode affichée et Chronos, ce qui est arrivé."""
+    out = {}
+    for hz in HZL:
+        R_ = sorted([r for r in fin if r["hz"] == hz and ref_of(r) and r.get("chr")], key=lambda r: -r["t"])[:per]
+        L_ = []
+        for r in R_:
+            a, b = ref_of(r), r["chr"]
+            ka, kb = max(a, key=a.get), max(b, key=b.get)
+            pa, pb = a.get(r["o"], 0), b.get(r["o"], 0)
+            w = "faux" if ka != r["o"] and kb != r["o"] else "chr" if pb > pa + .02 else "ref" if pa > pb + .02 else "eq"
+            L_.append({"c": r["c"], "t": r["t"], "s": r["src"], "a": [ka, round(a[ka] * 100), round(pa * 100)],
+                       "b": [kb, round(b[kb] * 100), round(pb * 100)], "o": r["o"], "w": w})
+        out[hz] = L_
+    return out
 
 
 def by_top(fin):
     """« Quand on annonce X en premier, ça arrive combien de fois ? » par méthode et par horizon."""
     out = {}
-    for mid, src, key in (("m1", "toi", "m1"), ("col", "auto", "col"), ("chr", None, "chr")):
+    for mid, src, key in (("m1", "toi", "m1"), ("col", "auto", "col"), ("chr", None, "chr"), ("aff", None, "aff")):
         for hz in HZL:
-            rows = [r for r in fin if r.get(key) and r["hz"] == hz and (src is None or r["src"] == src)]
+            rows = [dict(r, aff=ref_of(r)) for r in fin if (ref_of(r) if key == "aff" else r.get(key)) and r["hz"] == hz and (src is None or r["src"] == src)]
             if not rows:
                 continue
             g = {}
@@ -341,7 +395,8 @@ def main():
     # journal automatique
     A = []
     for r in log:
-        if "o" not in r:
+        # depuis le 3 déc., les figées automatiques fin de journée / 3 jours vont dans Supabase : on ne compte plus le journal après cette date (pas de doublon)
+        if "o" not in r or r.get("t", 0) >= SWITCH:
             continue
         A.append(r)
     try:
@@ -415,13 +470,15 @@ def main():
     methods, cal, propose = compare_methods(fin)
     tops = by_top(fin)
     duel = duel_chr(fin)
+    mhz, prop_hz = methods_hz(fin)
+    cas = cases(fin)
     pend_auto = sum(1 for r in log if "o" not in r)
     pend_man = sum(1 for e in M if not e["o"])
     out = {"at": NOW, "n": n, "hit": hit, "ci": wilson(hit, n), "brier": round(sum(br) / n, 3) if n else None,
            "brier0": round(sum(br0) / n, 3) if n else None, "buckets": buckets, "byhz": byhz, "fac": fac, "tags": tags,
            "misses": misses, "assets": sorted(assets.values(), key=lambda a: -a["n"])[:60],
            "man": {"n": sum(1 for r in fin if r["src"] == "toi"), "pend": pend_man}, "pend": pend_auto + pend_man,
-           "solved": solved, "ctx_new": ctx_new, "errors": errs, "methods": methods, "cal": cal, "propose": propose, "tops": tops, "duel": duel,
+           "solved": solved, "ctx_new": ctx_new, "errors": errs, "methods": methods, "cal": cal, "propose": propose, "tops": tops, "duel": duel, "mhz": mhz, "prop_hz": prop_hz, "cases": cas,
            "note": "Mesure seulement : aucune règle n'est modifiée. Les explications des ratés sont des coïncidences, pas des preuves."}
     F = json.load(open(FEED))
     F["proba"] = out

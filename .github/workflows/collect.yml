@@ -82,7 +82,7 @@ jobs:
       - name: Scénarios du graphique (journal et justesse)
         continue-on-error: true
         run: timeout 420 python scen.py || echo "scénarios indisponibles"
-      - name: Figeage 1 h automatique (toutes les 3 heures, mesure seulement)
+      - name: Figeage automatique (1 h toutes les 3 h, fin de journée 9 h / 15 h 30 / 19 h, 3 jours chaque jour)
         continue-on-error: true
         run: timeout 120 python auto1h.py || echo "figeage automatique indisponible"
       - name: Résultats des modèles gratuits (calculés à part, chaque heure)
