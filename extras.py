@@ -14,6 +14,7 @@ import hashlib, json, math, os, re, time, urllib.request, urllib.parse
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 FEED, STATE = os.path.join(D, "feed.json"), os.path.join(D, "extras_state.json")
+KEEPF = os.path.join(D, "extras_keep.json")
 NOW = int(time.time() * 1000)
 T0 = time.time()
 UA = {"User-Agent": "Mozilla/5.0 (perps-collector)"}
@@ -259,14 +260,16 @@ def trendlines(S, out, coins):
 def main():
     F = json.load(open(FEED))
     S = json.load(open(STATE)) if os.path.exists(STATE) else {}
-    old = {k: F.get(k) for k in ("predict", "gnews", "alert_text", "anom", "trendl")}
+    # collect.py réécrit feed.json à chaque passage : on garde une copie des résultats pour les passages où l'étape ne tourne pas
+    KEEP = json.load(open(KEEPF)) if os.path.exists(KEEPF) else {}
+    old = {k: F.get(k) or KEEP.get(k) for k in ("predict", "gnews", "alert_text", "anom", "trendl")}
     out = {k: v for k, v in old.items() if v}
     out["errors"] = {}
     coins = list(((F.get("proj") or {}).get("by") or {}).keys())
     steps = [("predict", .9, lambda: predict(S, out)), ("alert_text", .2, lambda: alert_text(S, out, F)), ("anom_v2", .9, lambda: anomalies(S, out, coins)),
              ("gnews", 2, lambda: gnews(S, out)), ("trendl_v2", 6, lambda: trendlines(S, out, coins))]
     for k, every, fn in steps:
-        if not due(S, k, every) or not budget(420):
+        if (not due(S, k, every) and out.get(k.split("_")[0])) or not budget(420):
             continue
         try:
             fn()
@@ -278,6 +281,10 @@ def main():
     for k in ("predict", "gnews", "alert_text", "anom", "trendl"):
         if out.get(k):
             F[k] = out[k]
+            KEEP[k] = out[k]
+    if KEEP.get("sec") and not F.get("sec"):
+        F["sec"] = KEEP["sec"]
+    json.dump(KEEP, open(KEEPF, "w"), ensure_ascii=False, separators=(",", ":"))
     F["extras_errors"] = out["errors"]
     json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
     print("extras :", {k: bool(out.get(k)) for k in ("predict", "gnews", "alert_text", "anom", "trendl")}, "erreurs", len(out["errors"]))

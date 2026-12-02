@@ -26,11 +26,23 @@ def get(u):
         return json.loads(r.read())
 
 
+def keep(v):
+    p = os.path.join(D, "extras_keep.json")
+    K = json.load(open(p)) if os.path.exists(p) else {}
+    K["sec"] = v
+    json.dump(K, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
+
+
 def main():
     F = json.load(open(FEED))
-    old = F.get("sec") or {}
+    KEEPF = os.path.join(D, "extras_keep.json")
+    KEEP = json.load(open(KEEPF)) if os.path.exists(KEEPF) else {}
+    old = F.get("sec") or KEEP.get("sec") or {}
     if old.get("at") and NOW - old["at"] < 2 * 3600e3:
         print("sec : à jour")
+        if not F.get("sec"):
+            F["sec"] = old
+            json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
         return
     cik, last = None, None
     for ua in ("PerpsCollector collecteur@users.noreply.github.com", "perps-collector/1.0 (contact: collecteur@users.noreply.github.com)"):
@@ -53,6 +65,7 @@ def main():
         F = json.load(open(FEED))
         F["sec"] = {"at": NOW, "by": (old.get("by") or {}), "errors": {"liste": str(last)[:80]}, "blocked": True}
         json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
+        keep(F["sec"])
         return
     by, errs = {}, {}
     for t in TICK:
@@ -92,6 +105,7 @@ def main():
     F = json.load(open(FEED))
     F["sec"] = {"at": NOW, "by": by, "errors": errs}
     json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
+    keep(F["sec"])
     print("sec :", len(by), "actions avec des documents récents,", len(errs), "erreurs")
 
 
