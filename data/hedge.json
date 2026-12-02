@@ -1,5 +1,5 @@
 {
- "at": 1796222546768,
+ "at": 1796223270606,
  "fee_side": 0.0008,
  "min_n": 30,
  "raisons": {
@@ -10,13 +10,13 @@
     0.257,
     0.319
    ],
-   "avg": -1.12,
+   "avg": -1.14,
    "avg_ci": [
-    -2.17,
-    -0.0
+    -2.19,
+    -0.03
    ],
    "med_h": 32,
-   "verdict": "indéterminé"
+   "verdict": "a coûté en moyenne"
   },
   "alerte grave active": {
    "n": 4,
@@ -25,7 +25,7 @@
     0.15,
     0.85
    ],
-   "avg": 6.44,
+   "avg": 3.87,
    "avg_ci": null,
    "med_h": 45,
    "verdict": "indéterminé"
