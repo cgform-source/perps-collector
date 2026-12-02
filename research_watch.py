@@ -5,7 +5,7 @@ Lit et écrit research/watch_state.json et research/watch_log.jsonl.gz (branche 
 import gzip, json, os, sys, time
 import trader
 
-GROUPS = json.load(open("research_wallets.json"))
+GROUPS = {k: v for k, v in json.load(open("research_wallets.json")).items() if not k.startswith("_")}
 DEXES = ["", "xyz"]
 os.makedirs("research", exist_ok=True)
 SP, LP = "research/watch_state.json", "research/watch_log.jsonl.gz"

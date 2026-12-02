@@ -1,0 +1,45 @@
+name: Recherche C10 (ordres des portefeuilles suivis, hors production)
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: "Groupe de research_wallets.json"
+        required: false
+        default: "_humains_historique"
+      tag:
+        description: "Suffixe des fichiers"
+        required: false
+        default: "h"
+permissions:
+  contents: write
+concurrency:
+  group: research-data
+  cancel-in-progress: false
+jobs:
+  fills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Récupérer les ordres et les bougies
+        env:
+          RGROUP: ${{ inputs.group }}
+          RTAG: ${{ inputs.tag }}
+        run: timeout 2100 python research_fills.py
+      - name: Publier sur research-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir /tmp/rd && cp research/*.gz /tmp/rd/
+          if git fetch -q origin research-data; then
+            git checkout -q -B research-data FETCH_HEAD
+          else
+            git checkout --orphan research-data
+            git rm -rfq --cached . && git clean -fdxq
+          fi
+          cp /tmp/rd/*.gz . && git add *.gz
+          git commit -qm "ordres $(date -u +%F_%H%M)" || exit 0
+          git push -q origin research-data
