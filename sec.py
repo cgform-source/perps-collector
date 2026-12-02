@@ -32,11 +32,27 @@ def main():
     if old.get("at") and NOW - old["at"] < 2 * 3600e3:
         print("sec : à jour")
         return
-    try:
-        T = get("https://www.sec.gov/files/company_tickers.json")
-        cik = {v["ticker"].upper(): int(v["cik_str"]) for v in T.values()}
-    except Exception as e:
-        print("sec : liste indisponible", e)
+    cik, last = None, None
+    for ua in ("PerpsCollector collecteur@users.noreply.github.com", "perps-collector/1.0 (contact: collecteur@users.noreply.github.com)"):
+        UA["User-Agent"] = ua
+        for u in ("https://www.sec.gov/files/company_tickers.json", "https://www.sec.gov/files/company_tickers_exchange.json"):
+            try:
+                T = get(u)
+                if "data" in T:
+                    cik = {r[2].upper(): int(r[0]) for r in T["data"]}
+                else:
+                    cik = {v["ticker"].upper(): int(v["cik_str"]) for v in T.values()}
+                break
+            except Exception as e:
+                last = e
+                time.sleep(1)
+        if cik:
+            break
+    if not cik:
+        print("sec : liste indisponible", last)
+        F = json.load(open(FEED))
+        F["sec"] = {"at": NOW, "by": (old.get("by") or {}), "errors": {"liste": str(last)[:80]}, "blocked": True}
+        json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
         return
     by, errs = {}, {}
     for t in TICK:
