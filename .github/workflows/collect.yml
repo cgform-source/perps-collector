@@ -65,6 +65,12 @@ jobs:
       - name: Ça démarre (tokens qui accélèrent)
         continue-on-error: true
         run: timeout 60 python demarre.py || echo "ça démarre indisponible"
+      - name: Documents officiels SEC (8-K, dirigeants)
+        continue-on-error: true
+        run: timeout 120 python sec.py || echo "sec indisponible"
+      - name: Ton des posts (VADER, challenger)
+        continue-on-error: true
+        run: timeout 240 python vader.py || echo "vader indisponible"
       - name: Scénarios du graphique (journal et justesse)
         continue-on-error: true
         run: timeout 420 python scen.py || echo "scénarios indisponibles"
