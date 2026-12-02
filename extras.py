@@ -263,8 +263,8 @@ def main():
     out = {k: v for k, v in old.items() if v}
     out["errors"] = {}
     coins = list(((F.get("proj") or {}).get("by") or {}).keys())
-    steps = [("predict", .9, lambda: predict(S, out)), ("alert_text", .2, lambda: alert_text(S, out, F)), ("anom", .9, lambda: anomalies(S, out, coins)),
-             ("gnews", 2, lambda: gnews(S, out)), ("trendl", 6, lambda: trendlines(S, out, coins))]
+    steps = [("predict", .9, lambda: predict(S, out)), ("alert_text", .2, lambda: alert_text(S, out, F)), ("anom_v2", .9, lambda: anomalies(S, out, coins)),
+             ("gnews", 2, lambda: gnews(S, out)), ("trendl_v2", 6, lambda: trendlines(S, out, coins))]
     for k, every, fn in steps:
         if not due(S, k, every) or not budget(420):
             continue
