@@ -7,8 +7,8 @@ Sources, toutes gratuites et sans clé :
   - data/feed.json : projections du moteur (proj.py) et alertes graves (danger.py) ;
   - data/lab.json : mesures du laboratoire (frais compris, intervalles de confiance) ;
   - Nasdaq : calendrier des résultats trimestriels (Yahoo refuse souvent les serveurs GitHub) ;
-  - Stooq : dernière clôture des actions, pour l'écart perp / clôture (risque de gap) ;
-  - OKX et Bybit : funding des cryptos, comparé à celui d'Hyperliquid.
+  - Nasdaq : dernière clôture des actions, pour l'écart perp / clôture (risque de gap) ;
+  - OKX : funding des cryptos, comparé à celui d'Hyperliquid (Bybit et Binance refusent les serveurs GitHub).
 
 Écrit feed["radar"] (rangées, briefing, notifications) et data/radar_state.json.
 Le texte des notifications ne contient jamais de prix (anti-spoil). Aucun ordre n'est passé.
@@ -126,30 +126,31 @@ def earnings(stocks, cache):
 
 
 def closes(stocks, cache):
-    """Dernière clôture officielle (Stooq), rafraîchie toutes les 30 min."""
+    """Dernière clôture officielle (Nasdaq, historique quotidien), rafraîchie toutes les 30 min."""
     old = cache.get("close") or {}
     if old.get("at") and NOW - old["at"] < 30 * 60e3:
         return old.get("by") or {}
     by = dict(old.get("by") or {})
     n = 0
+    d1 = paris().date()
+    d0 = d1 - dt.timedelta(days=10)
     for s in sorted(stocks):
         try:
-            t = get(f"https://stooq.com/q/l/?s={s.lower()}.us&f=sd2t2c&h&e=csv", timeout=10, raw=True)
-            ln = [x for x in t.strip().splitlines() if x and not x.lower().startswith("symbol")]
-            if ln:
-                p = ln[0].split(",")
-                if len(p) >= 4 and p[3] not in ("N/D", ""):
-                    by[s] = {"c": float(p[3]), "d": p[1]}
-                    n += 1
+            j = get(f"https://api.nasdaq.com/api/quote/{s}/historical?assetclass=stocks&fromdate={d0}&todate={d1}&limit=3", timeout=12)
+            rows = ((((j or {}).get("data") or {}).get("tradesTable") or {}).get("rows")) or []
+            if rows:
+                c = float(str(rows[0].get("close") or "").replace("$", "").replace(",", ""))
+                by[s] = {"c": c, "d": rows[0].get("date")}
+                n += 1
         except Exception as e:
             ERR["clôtures"] = f"{s}: {type(e).__name__} {getattr(e, 'code', '')}"[:90]
-        time.sleep(0.3)
+        time.sleep(0.35)
     cache["close"] = {"at": NOW if n else NOW - 20 * 60e3, "by": by}
     return by
 
 
 def funding(cryptos, cache):
-    """Funding OKX et Bybit (8 h) converti en %/an, rafraîchi toutes les 30 min."""
+    """Funding OKX (8 h) converti en %/an, rafraîchi toutes les 30 min."""
     old = cache.get("fund") or {}
     if old.get("at") and NOW - old["at"] < 30 * 60e3:
         return old.get("by") or {}
@@ -163,13 +164,6 @@ def funding(cryptos, cache):
                 r["okx"] = round(float(d["fundingRate"]) * 3 * 365 * 100, 1)
         except Exception as e:
             ERR["funding okx"] = f"{c}: {type(e).__name__} {getattr(e, 'code', '')}"[:90]
-        try:
-            j = get(f"https://api.bybit.com/v5/market/tickers?category=linear&symbol={c}USDT", timeout=10)
-            d = ((j.get("result") or {}).get("list") or [{}])[0]
-            if d.get("fundingRate") not in (None, ""):
-                r["bybit"] = round(float(d["fundingRate"]) * 3 * 365 * 100, 1)
-        except Exception as e:
-            ERR["funding bybit"] = f"{c}: {type(e).__name__} {getattr(e, 'code', '')}"[:90]
         if r:
             by[c] = r
         time.sleep(0.25)
