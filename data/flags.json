@@ -3,7 +3,8 @@
     "all": true,
     "verdict": true,
     "chart": true,
-    "checklist": true
+    "checklist": true,
+    "radar": true
   },
-  "note": "Interrupteurs du dashboard (phase 1). Mettre false pour revenir à l'affichage du 27 novembre, sans nouvel upload."
+  "note": "Interrupteurs du dashboard (phases 1 et 2). Mettre false pour revenir en arrière, sans nouvel upload."
 }
