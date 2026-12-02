@@ -530,7 +530,7 @@ def tokens():
             sym_ = (p["baseToken"].get("symbol") or "").upper()
             info = p.get("info") or {}
             out[sym_] = {"name": p["baseToken"].get("name"), "price": float(p.get("priceUsd") or 0) or None, "mcap": p.get("marketCap") or p.get("fdv"),
-                         "ch24": (p.get("priceChange") or {}).get("h24"), "liq": (p.get("liquidity") or {}).get("usd"), "vol24": (p.get("volume") or {}).get("h24"),
+                         "ch24": (p.get("priceChange") or {}).get("h24"), "liq": (p.get("liquidity") or {}).get("usd"), "vol24": (p.get("volume") or {}).get("h24"), "vol1": (p.get("volume") or {}).get("h1"), "vol6": (p.get("volume") or {}).get("h6"), "ch1": (p.get("priceChange") or {}).get("h1"),
                          "logo": info.get("imageUrl"), "banner": info.get("header"), "url": p.get("url"), "chain": p.get("chainId"), "pair": p.get("pairAddress"), "ca": a, "byca": 1,
                          "x": next((s.get("url") for s in info.get("socials", []) if s.get("type") == "twitter"), None), "age": p.get("pairCreatedAt")}
             for t in tw:
@@ -551,7 +551,7 @@ def tokens():
             p = max(ps, key=lambda p: (p.get("liquidity") or {}).get("usd") or 0)
             info = p.get("info") or {}
             out[k] = {"name": p["baseToken"].get("name"), "price": float(p.get("priceUsd") or 0) or None, "mcap": p.get("marketCap") or p.get("fdv"),
-                      "ch24": (p.get("priceChange") or {}).get("h24"), "liq": (p.get("liquidity") or {}).get("usd"), "vol24": (p.get("volume") or {}).get("h24"),
+                      "ch24": (p.get("priceChange") or {}).get("h24"), "liq": (p.get("liquidity") or {}).get("usd"), "vol24": (p.get("volume") or {}).get("h24"), "vol1": (p.get("volume") or {}).get("h1"), "vol6": (p.get("volume") or {}).get("h6"), "ch1": (p.get("priceChange") or {}).get("h1"),
                       "logo": info.get("imageUrl"), "banner": info.get("header"), "url": p.get("url"), "chain": p.get("chainId"),
                       "x": next((s.get("url") for s in info.get("socials", []) if s.get("type") == "twitter"), None),
                       "pair": p.get("pairAddress")}
