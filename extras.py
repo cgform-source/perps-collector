@@ -141,13 +141,17 @@ def alert_text(S, out, F):
         return
     cache = S.setdefault("art", {})
     res = (out.get("alert_text") or {}).get("by") or {}
+    try:  # toutes les sources de chaque alerte sont dans l'état du détecteur (le flux public n'en garde qu'une)
+        full = {str(x.get("id")): x.get("urls") or [] for x in (json.load(open(os.path.join(D, "danger_state.json"))).get("alerts") or [])}
+    except Exception:
+        full = {}
     for a in F.get("danger") or []:
         if not budget(260):
             break
         if not isinstance(a, dict) or not a.get("active"):
             continue
         aid = str(a.get("id"))
-        urls = [u for u in (a.get("urls") or [a.get("url")] or []) if u and not SOCIAL.search(u)][:4]
+        urls = [u for u in (full.get(aid) or a.get("urls") or [a.get("url")] or []) if u and not SOCIAL.search(u)][:4]
         asset = str(a.get("asset") or "").upper()
         keys = NAMES.get(asset, [asset.lower()])
         reads = []
@@ -184,7 +188,7 @@ def anomalies(S, out, coins):
         if not budget(330):
             break
         try:
-            cs = hl({"type": "candleSnapshot", "req": {"coin": c, "interval": "1h", "startTime": NOW - 35 * 86400e3, "endTime": NOW}})
+            cs = hl({"type": "candleSnapshot", "req": {"coin": c, "interval": "1h", "startTime": int(NOW - 35 * 86400e3), "endTime": int(NOW)}})
             if len(cs) < 300:
                 continue
             o = np.array([float(k["o"]) for k in cs]); cl = np.array([float(k["c"]) for k in cs])
@@ -226,7 +230,7 @@ def trendlines(S, out, coins):
         if not budget(420):
             break
         try:
-            cs = hl({"type": "candleSnapshot", "req": {"coin": c, "interval": "4h", "startTime": NOW - 60 * 86400e3, "endTime": NOW}})
+            cs = hl({"type": "candleSnapshot", "req": {"coin": c, "interval": "4h", "startTime": int(NOW - 60 * 86400e3), "endTime": int(NOW)}})
             if len(cs) < 120:
                 continue
             t = [int(k["t"]) for k in cs]
