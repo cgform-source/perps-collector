@@ -1,0 +1,9 @@
+{
+  "v2": {
+    "all": true,
+    "verdict": true,
+    "chart": true,
+    "checklist": true
+  },
+  "note": "Interrupteurs du dashboard (phase 1). Mettre false pour revenir à l'affichage du 27 novembre, sans nouvel upload."
+}
