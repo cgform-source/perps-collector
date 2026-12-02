@@ -193,7 +193,7 @@ def session(coin, t):
 
 
 def day_close_ms(t):
-    """22 h à Paris le jour de t (Luc ferme avant la nuit). None si week-end ou entrée après 20 h."""
+    """22 h à Paris le jour de t (fermeture avant la nuit). None si week-end ou entrée après 20 h."""
     d = dt.datetime.fromtimestamp(t / 1000, PAR)
     if d.weekday() >= 5 or d.hour >= 20:
         return None
