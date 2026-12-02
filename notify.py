@@ -150,6 +150,14 @@ def main():
                                "body": str(e.get("body") or "")[:230], "tag": str(e["k"]), "url": "/"})
             except Exception:
                 continue
+    # 5) radar : un actif passe à « Entrer » (textes déjà sans prix) ; respecte les heures calmes
+    for e in (((F.get("radar") or {}).get("push")) or []):
+        try:
+            if now * 1000 - float(e.get("t") or 0) > 2 * 3600 * 1000:
+                continue
+            events.append({"k": str(e["k"]), "type": "radar", "title": str(e.get("title") or "")[:90], "body": str(e.get("body") or "")[:230], "tag": str(e["k"]), "url": "/"})
+        except Exception:
+            continue
     for e in events:  # anti-spoil : aucun prix ni pourcentage dans le texte d'une notification
         e["title"], e["body"] = nonum(e["title"]), nonum(e["body"])
     new = [e for e in events if e["k"] not in sent]
@@ -166,7 +174,7 @@ def main():
         p = s.get("prefs") or {}
         mine = [e for e in new if e["type"] == "danger" and p.get("danger", True)]  # alerte grave : même la nuit
         if not quiet(p, h):
-            mine += [e for e in new if (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
+            mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
                      (e["type"] == "heat" and p.get("heat", True) and e["n"] >= int(p.get("heatMin", 3)))]
         # pour un même token qui chauffe, une seule notification (le palier le plus haut)
         best = {}
