@@ -5,3 +5,6 @@ trafilatura
 gnews
 pyod
 trendln
+ruptures
+venn-abers
+scikit-learn

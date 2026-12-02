@@ -27,6 +27,7 @@ UA = {"User-Agent": "perps-collector", "Content-Type": "application/json"}
 K5 = ("rej", "bo", "bnc", "bd", "rng")
 IV = {"1h": ("5m", 300e3), "eod": ("15m", 900e3), "3j": ("1h", 3600e3)}
 HZ_AUTO = {"fin de journée": "eod", "3 jours": "3j", "1 h": "1h"}
+REG = []
 W = {"trend": 1.2, "mom": .5, "sent": .3, "news": .6, "book": .2, "crowd": -.3}
 
 
@@ -126,7 +127,11 @@ def context(e, F, alerts):
         lim = 2.5 if ref == "BTC" else 1.0
         if m is not None and abs(m) >= lim and (m > 0) == (od == "up"):
             return {"tag": "mkt", "txt": ("Tout le marché" if ref != "BTC" else "Le Bitcoin") + " a " + ("monté" if m > 0 else "baissé") + " de %.1f %% sur la période." % abs(m)}
-    # 3. niveau ou volatilité mal estimés
+    # 3. changement de rythme pendant la fenêtre (ml.py, bibliothèque ruptures)
+    for g in REG:
+        if g.get("c") == e["c"] and e["t"] <= g.get("t", 0) <= e["end"]:
+            return {"tag": "reg", "txt": "Changement de rythme à " + datetime.fromtimestamp(g["t"] / 1000, ZoneInfo("Europe/Paris")).strftime("%H:%M") + " : le marché est devenu %.1f fois plus %s pendant la fenêtre." % (g["ratio"] if g["ratio"] >= 1 else 1 / g["ratio"], "agité" if g["ratio"] >= 1 else "calme")}
+    # 4. niveau ou volatilité mal estimés
     if pd == "flat" and od != "flat":
         return {"tag": "vol", "txt": "On attendait un prix calme, il a bougé jusqu'à un niveau : la volatilité était sous-estimée."}
     if od == "flat" and pd != "flat":
@@ -138,7 +143,80 @@ def context(e, F, alerts):
     return {"tag": "none", "txt": "Rien de notable trouvé pendant la fenêtre : le prix est parti " + ("vers le haut" if od == "up" else "vers le bas") + " sans raison visible."}
 
 
+def bri(pr, o):
+    return sum((pr.get(k, 0) - (1 if o == k else 0)) ** 2 for k in K5)
+
+
+def mstats(rows, key):
+    R_ = [r for r in rows if r.get(key)]
+    n = len(R_)
+    if not n:
+        return {"n": 0}
+    hit = sum(1 for r in R_ if max(r[key], key=r[key].get) == r["o"])
+    return {"n": n, "hit": hit, "ci": wilson(hit, n), "brier": round(sum(bri(r[key], r["o"]) for r in R_) / n, 4)}
+
+
+def compare_methods(fin):
+    """Toutes les méthodes notées sur les mêmes verdicts. Une méthode n'est proposée que si elle fait mieux que la
+    méthode 1 sur les mêmes cas, avec un intervalle de confiance entièrement du bon côté (et assez de cas)."""
+    import calib
+    man = sorted([r for r in fin if r["src"] == "toi"], key=lambda r: r["t"])
+    auto = sorted([r for r in fin if r["src"] == "auto"], key=lambda r: r["t"])
+    for r in man:
+        r["m1"] = r["pr"]
+    for r in auto:
+        r["col"] = r["pr"]
+    out = []
+    for mid, name, rows, key in (("m1", "Méthode 1", man, "m1"), ("m2", "Méthode 2 (FinTwitBERT)", man, "m2"),
+                                 ("chr", "Chronos", man + auto, "chr"), ("col", "Collecteur (sans réseaux)", auto, "col")):
+        st = mstats(rows, key)
+        st.update(id=mid, name=name)
+        if mid in ("m2", "chr"):
+            P = [r for r in man if r.get(key) and r.get("m1")]
+            if len(P) >= 10:
+                st["vs"] = calib.paired([bri(r["m1"], r["o"]) for r in P], [bri(r[key], r["o"]) for r in P])
+        out.append(st)
+    # correction Venn-ABERS de la méthode 1, apprise sur les plus anciens, testée sur les plus récents
+    cal = None
+    pairs = [(r["m1"][k], 1 if r["o"] == k else 0) for r in man for k in K5]
+    if len(man) >= 60:
+        t = calib.split_test([a for a, _ in pairs], [b for _, b in pairs])
+        if t:
+            cal = dict(t, entries=len(man))
+            if t["better"] and len(man) >= 300:
+                cal["map"], cal["how"] = calib.va_fit([a for a, _ in pairs], [b for _, b in pairs])
+    if cal:
+        out.append({"id": "cal", "name": "Méthode 1 corrigée (Venn-ABERS)", "n": len(man), "brier_test": cal.get("brier_cal"),
+                    "brier_ref": cal.get("brier_raw"), "vs": {"n": cal.get("n_test"), "diff": round(cal["brier_cal"] - cal["brier_raw"], 4), "ci": cal.get("ci"), "better": bool(cal.get("map"))}})
+    best, propose = 0.0, None
+    for m in out:
+        v = m.get("vs") or {}
+        need = 300 if m["id"] == "cal" else 100
+        if v.get("better") and (m["id"] == "cal" or v.get("n", 0) >= need) and (v.get("diff") or 0) < best:
+            best, propose = v["diff"], m["id"]
+    return out, (cal if cal and cal.get("map") else None), propose
+
+
+def norm_dist(d):
+    if not isinstance(d, dict):
+        return None
+    pr = {k: max(0.0, float(d.get(k) or 0)) for k in K5}
+    t = sum(pr.values())
+    return {k: v / t for k, v in pr.items()} if t > 0 else None
+
+
 def norm_manual(r):
+    sc = r.get("scen") or {}
+    full = norm_dist(sc.get("full"))
+    alt = r.get("alt") or {}
+    base = norm_manual_L(r)
+    base["pr"] = full or base["pr"]
+    base["m2"] = norm_dist(alt.get("m2"))
+    base["chr"] = norm_dist(alt.get("chr"))
+    return base
+
+
+def norm_manual_L(r):
     L = (r.get("scen") or {}).get("L") or []
     pr = {k: 0.0 for k in K5}
     for x in L:
@@ -162,6 +240,10 @@ def main():
     except Exception:
         alerts = []
     alerts = alerts + [a for a in (F.get("danger") or []) if isinstance(a, dict)]
+    try:
+        REG.extend((json.load(open(os.path.join(D, "ml_keep.json"))).get("reg_log")) or [])
+    except Exception:
+        pass
     errs = {}
     # projections figées à la main
     man = []
@@ -196,7 +278,7 @@ def main():
         if "o" not in r:
             continue
         A.append(r)
-    allr = [dict(r, src="auto", hz=HZ_AUTO.get(r.get("hz"), r.get("hz"))) for r in A] + [e for e in M if e["o"]]
+    allr = [dict(r, src="auto", hz=HZ_AUTO.get(r.get("hz"), r.get("hz")), chr=norm_dist(r.get("pr_c"))) for r in A] + [e for e in M if e["o"]]
     fin = [r for r in allr if r.get("o") and r["o"] != "amb"]
     # contexte des ratés (calculé une fois, gardé)
     ctx_new = 0
@@ -259,13 +341,14 @@ def main():
         a = assets.setdefault(r["c"], {"c": r["c"], "n": 0, "hit": 0})
         a["n"] += 1
         a["hit"] += 1 if max(r["pr"], key=r["pr"].get) == r["o"] else 0
+    methods, cal, propose = compare_methods(fin)
     pend_auto = sum(1 for r in log if "o" not in r)
     pend_man = sum(1 for e in M if not e["o"])
     out = {"at": NOW, "n": n, "hit": hit, "ci": wilson(hit, n), "brier": round(sum(br) / n, 3) if n else None,
            "brier0": round(sum(br0) / n, 3) if n else None, "buckets": buckets, "byhz": byhz, "fac": fac, "tags": tags,
            "misses": misses, "assets": sorted(assets.values(), key=lambda a: -a["n"])[:60],
            "man": {"n": sum(1 for r in fin if r["src"] == "toi"), "pend": pend_man}, "pend": pend_auto + pend_man,
-           "solved": solved, "ctx_new": ctx_new, "errors": errs,
+           "solved": solved, "ctx_new": ctx_new, "errors": errs, "methods": methods, "cal": cal, "propose": propose,
            "note": "Mesure seulement : aucune règle n'est modifiée. Les explications des ratés sont des coïncidences, pas des preuves."}
     F = json.load(open(FEED))
     F["proba"] = out

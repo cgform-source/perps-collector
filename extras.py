@@ -121,6 +121,133 @@ PM_NAMES = dict(GN, BTC="Bitcoin", ETH="Ethereum", SOL="Solana", HYPE="Hyperliqu
                 GOLD="Gold", SILVER="Silver", CL="Crude Oil", TSLA="Tesla", SPY="S&P 500")
 
 
+KB = "https://api.elections.kalshi.com/trade-api/v2"
+
+
+def kalshi_by(S, by, coins):
+    """Kalshi en lecture seule : séries dont le titre cite l'actif, puis leurs marchés ouverts les plus actifs."""
+    sc = S.setdefault("kalshi_series", {})
+    if NOW - (sc.get("at") or 0) > 12 * H or not sc.get("L"):
+        L = []
+        for cat in ("Financials", "Crypto", "Companies", "Economics"):
+            try:
+                j = jget(KB + "/series?category=" + urllib.parse.quote(cat), timeout=15)
+                for x in j.get("series") or []:
+                    L.append({"t": x.get("ticker"), "ti": str(x.get("title") or "")[:140]})
+                time.sleep(0.2)
+            except Exception:
+                continue
+        if L:
+            S["kalshi_series"] = sc = {"at": NOW, "L": L}
+    series = sc.get("L") or []
+    seen = set()
+    for c in coins:
+        sym = c.split(":")[-1].upper()
+        name = PM_NAMES.get(sym)
+        if not name or sym in seen or not budget(395):
+            continue
+        seen.add(sym)
+        rx = re.compile(r"\b(" + re.escape(name.split()[0].lower()) + r"|" + re.escape(sym.lower()) + r")\b")
+        hits, ht = [], set()
+        for x in series:
+            if x.get("t") and x["t"] not in ht and rx.search(x["ti"].lower()):
+                ht.add(x["t"])
+                hits.append(x)
+        hits = hits[:4]
+        rows = []
+        for x in hits:
+            try:
+                j = jget(KB + "/events?status=open&with_nested_markets=true&limit=5&series_ticker=" + urllib.parse.quote(x["t"]), timeout=15)
+                time.sleep(0.2)
+            except Exception:
+                continue
+            for ev in j.get("events") or []:
+                for m in ev.get("markets") or []:
+                    def cents(k):
+                        v = m.get(k)
+                        if v is None:
+                            v = m.get(k + "_dollars")
+                            return float(v) if v not in (None, "") else None
+                        return float(v) / 100
+                    bid, ask, last = cents("yes_bid"), cents("yes_ask"), cents("last_price")
+                    p = (bid + ask) / 2 if bid and ask and ask > bid else last
+                    if p is None or not (0.08 <= p <= 0.92):
+                        continue
+                    vol = float(m.get("volume_24h") or m.get("volume_24h_fp") or 0)
+                    sub = str(m.get("yes_sub_title") or m.get("subtitle") or "")
+                    q = (str(ev.get("title") or x["ti"]) + (" : " + sub if sub else ""))[:160]
+                    rows.append({"id": "k:" + str(m.get("ticker")), "q": q, "kind": "yes", "p": round(p, 3), "vol24": round(vol),
+                                 "end": m.get("close_time"), "src": "Kalshi", "url": "https://kalshi.com/markets/" + str(x["t"]).lower()})
+        rows = list({r["id"]: r for r in rows}.values())
+        rows.sort(key=lambda r: -r["vol24"])
+        if rows:
+            by.setdefault(sym, []).extend(rows[:2])
+
+
+def pm_calib(S, by, out):
+    """Les paris Polymarket disent-ils vrai ? On note les probabilités vues (au plus 6 relevés par marché, à 1 h d'écart),
+    puis l'issue quand le marché est tranché. Dès 150 issues, on mesure si une correction Venn-ABERS fait mieux sur les
+    marchés les plus récents ; la page n'affiche le chiffre corrigé que si c'est prouvé."""
+    C = S.setdefault("pm_cal", {"open": {}, "done": []})
+    op = C["open"]
+    for L in by.values():
+        for r in L:
+            if r.get("src") != "Polymarket" or not r.get("id"):
+                continue
+            o = op.setdefault(r["id"], {"end": r.get("end"), "kind": r["kind"], "s": []})
+            if not o["s"] or NOW - o["s"][-1][0] >= H:
+                o["s"].append([NOW, r["p"]])
+                del o["s"][:-6]
+    import calendar
+    n_res = 0
+    for mid, o in list(op.items()):
+        try:
+            end = o.get("end")
+            te = calendar.timegm(time.strptime((end + "T23:59:59")[:19] if len(end) == 10 else end[:19], "%Y-%m-%dT%H:%M:%S")) * 1000 if end else 0
+        except Exception:
+            te = 0
+        if not te or te > NOW - 2 * H:
+            if te and NOW - te > 20 * 24 * H:
+                op.pop(mid, None)
+            continue
+        if n_res >= 25 or not budget(400):
+            break
+        n_res += 1
+        try:
+            m = jget("https://gamma-api.polymarket.com/markets/" + urllib.parse.quote(str(mid)), timeout=10)
+            if not m.get("closed"):
+                if NOW - te > 7 * 24 * H:
+                    op.pop(mid, None)
+                continue
+            oc = json.loads(m.get("outcomes") or "[]")
+            pr = [float(x) for x in json.loads(m.get("outcomePrices") or "[]")]
+            i = oc.index("Up") if "Up" in oc else oc.index("Yes") if "Yes" in oc else None
+            if i is None or len(pr) != len(oc) or max(pr) < .9:
+                op.pop(mid, None)
+                continue
+            y = 1 if pr[i] >= .9 else 0
+            for t, p in o["s"]:
+                if t < te:
+                    C["done"].append([round(p, 3), y, o["kind"]])
+            op.pop(mid, None)
+            time.sleep(0.15)
+        except Exception:
+            continue
+    C["done"] = C["done"][-3000:]
+    done = C["done"]
+    res = {"n": len(done), "need": 150}
+    if len(done) >= 150:
+        import calib
+        p = [d[0] for d in done]
+        y = [d[1] for d in done]
+        t = calib.split_test(p, y)
+        if t:
+            res.update(t)
+            if t["better"]:
+                res["map"], res["how"] = calib.va_fit(p, y)
+    out.setdefault("pmk_cal", res)
+
+
 def pmk(S, out, coins):
     """Pour chaque actif analysé : les paris Polymarket ouverts qui le citent (hausse/baisse du jour, seuils de prix, résultats).
     Lecture seule. Garde un historique court pour donner la probabilité d'il y a environ 1 h."""
@@ -168,7 +295,7 @@ def pmk(S, out, coins):
                     if kind == "yes" and not (0.03 <= p <= 0.97):
                         continue
                     mid = str(m.get("id") or m.get("slug"))
-                    rows.append({"id": mid, "q": q[:160], "kind": kind, "p": round(p, 3), "vol24": round(float(m.get("volume24hr") or 0)),
+                    rows.append({"id": mid, "src": "Polymarket", "q": q[:160], "kind": kind, "p": round(p, 3), "vol24": round(float(m.get("volume24hr") or 0)),
                                  "end": end, "url": "https://polymarket.com/market/" + str(m.get("slug") or "")})
                 except Exception:
                     continue
@@ -185,6 +312,11 @@ def pmk(S, out, coins):
         if keep:
             by[sym] = keep
         time.sleep(0.25)
+    # paris Kalshi qui citent l'actif (séries des catégories finance, crypto, entreprises)
+    try:
+        kalshi_by(S, by, coins)
+    except Exception as e:
+        out.setdefault("errors", {})["kalshi_actifs"] = str(e)[:100]
     # traductions à la fin (les recherches passent d'abord), cache dans l'état
     T1 = time.time()
     for L in by.values():
@@ -198,9 +330,13 @@ def pmk(S, out, coins):
                     pass
             if trc.get(r["q"]):
                 r["q_fr"] = trc[r["q"]]
+    try:
+        pm_calib(S, by, out)
+    except Exception as e:
+        out.setdefault("errors", {})["pm_calib"] = str(e)[:100]
     live = {r["id"] for L in by.values() for r in L}
     S["pm_hist"] = {k: v for k, v in hist.items() if k in live}
-    out["pmk"] = {"at": NOW, "by": by, "n": len(seen),
+    out["pmk"] = {"at": NOW, "by": by, "n": len(seen), "cal": out.pop("pmk_cal", None),
                   "note": "Paris Polymarket (argent réel) qui citent l'actif. Information seulement, pas utilisée dans les scénarios."}
 
 
