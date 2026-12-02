@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Outils de calcul
+        run: pip install -q numpy
       - name: Rejouer les signaux sur l'historique (aucun changement en production)
         run: timeout 2700 python replay.py
       - name: Enregistrer le résultat
