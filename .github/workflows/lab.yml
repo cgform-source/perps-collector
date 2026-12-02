@@ -16,10 +16,13 @@ jobs:
           python-version: "3.12"
       - name: Mesurer le moteur et les challengers (aucun changement en production)
         run: timeout 4800 python lab.py
+      - name: Couverture mesurée (phase 6, aucun changement en production)
+        continue-on-error: true
+        run: timeout 900 python hedge.py || echo "couverture indisponible"
       - name: Enregistrer le résultat
         run: |
           git config user.name "collecteur"
           git config user.email "collecteur@users.noreply.github.com"
-          git add data/lab.json
+          git add data/lab.json; [ -f data/hedge.json ] && git add data/hedge.json
           git commit -m "laboratoire $(date -u +%F_%H%M)" || echo "rien"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done

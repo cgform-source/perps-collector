@@ -132,8 +132,56 @@ def build(P, coin, danger, now, end):
     tot = sum(pr.values()) or 1
     pr = {k: round(v / tot, 3) for k, v in pr.items()}
     return {"c": coin, "t": now, "end": end, "px": px, "up": round(up, 6), "dn": round(dn, 6),
-            "rh": round(R1["hi"], 6) if R1 else None, "sl": round(S1["lo"], 6) if S1 else None, "pr": pr}
+            "rh": round(R1["hi"], 6) if R1 else None, "sl": round(S1["lo"], 6) if S1 else None, "pr": pr, "sig": round(sig, 6)}
 
+
+
+# ---------------- challenger : volatilité GARCH(1,1) (bibliothèque arch, installée seulement le jour où l'on note)
+_ARCH = None
+_FIT = {}
+
+
+def arch_mod():
+    global _ARCH
+    if _ARCH is None:
+        try:
+            import arch  # noqa
+            _ARCH = arch
+        except Exception:
+            import subprocess, sys
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "arch"], timeout=240)
+            try:
+                import arch  # noqa
+                _ARCH = arch
+            except Exception:
+                _ARCH = False
+    return _ARCH
+
+
+def sig_garch(coin, px, hours):
+    """Écart type attendu du prix sur l'horizon, selon un GARCH(1,1) ajusté sur 30 jours de bougies 1 h."""
+    A = arch_mod()
+    if not A:
+        return None
+    try:
+        res = _FIT.get(coin)
+        if res is None:
+            cs = candles(coin, NOW - 30 * 86400e3, NOW)
+            cl = [k[4] for k in cs if k[4] > 0]
+            if len(cl) < 300:
+                _FIT[coin] = False
+                return None
+            r = [100 * math.log(cl[i] / cl[i - 1]) for i in range(1, len(cl))]
+            res = A.arch_model(r, vol="GARCH", p=1, q=1, mean="Zero", rescale=False).fit(disp="off", show_warning=False)
+            _FIT[coin] = res
+            time.sleep(0.2)
+        if not res:
+            return None
+        h = max(1, int(round(hours)))
+        v = res.forecast(horizon=h, reindex=False).variance.values[-1]
+        return round(px * math.sqrt(float(sum(v))) / 100, 6)
+    except Exception:
+        return None
 
 def end_of(hz, now):
     if hz == "3 jours":
@@ -213,7 +261,22 @@ def calib(log):
         B.append({"lo": lo, "hi": lo + 20, "n": n, "annonce": round(sum(p for p, _ in pairs) / n, 3) if n else None,
                   "arrive": round(hit / n, 3) if n else None, "ci": wilson(hit, n)})
     out["buckets"] = B
+    out["range"] = rng(log)
     return out
+
+
+def rng(log):
+    """Challenger « fourchette » : part des cas où le prix final reste dans ±1 écart type (cible 68 %),
+    pour la formule actuelle (ATR) et pour GARCH ; plus le multiplicateur qui donnerait 80 % (méthode conforme)."""
+    R = [r for r in log if r.get("close") and r.get("sig")]
+    o = {"n": len(R), "cible": .68}
+    for key, name in (("sig", "atr"), ("sig_g", "garch")):
+        z = sorted(abs(r["close"] - r["px"]) / r[key] for r in R if r.get(key))
+        if not z:
+            continue
+        k = sum(1 for x in z if x <= 1)
+        o[name] = {"n": len(z), "dans_1": round(k / len(z), 3), "ci": wilson(k, len(z)), "k80": round(z[min(len(z) - 1, int(math.ceil(.8 * (len(z) + 1))) - 1)], 2)}
+    return o
 
 
 def main():
@@ -237,6 +300,11 @@ def main():
                     e = None
                 if e:
                     e.update(hz=hz, day=day)
+                    try:
+                        if not os.environ.get("SCEN_NO_GARCH"):
+                            e["sig_g"] = sig_garch(c, e["px"], (e["end"] - NOW) / 3600e3)
+                    except Exception:
+                        pass
                     log.append(e)
                     added += 1
     # résolution des horizons échus
@@ -252,6 +320,9 @@ def main():
                 o = outcome(r, cs)
                 if o:
                     r["o"] = o
+                    ins = [k for k in cs if k[0] < r["end"]]
+                    if ins:
+                        r["close"] = ins[-1][4]
                     solved += 1
             time.sleep(0.25)
         except Exception as ex:
