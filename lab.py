@@ -25,6 +25,8 @@ PAR = ZoneInfo("Europe/Paris")
 NY = ZoneInfo("America/New_York")
 FEE_RT = 0.0016            # aller-retour : 0,06 % de frais par côté + 0,02 % de glissement par côté (prudent)
 FEE_SENS = [0.0008, 0.0016, 0.0030]
+FEE_MAKER = 0.0002         # ordre limite (teneur de marché) : ~0,015 % chez Hyperliquid, arrondi à 0,02 % par côté, sans glissement
+FEE_TAKER = 0.0008         # ordre au marché ou stop : 0,06 % + 0,02 % de glissement par côté
 MIN_N = 30                 # sous ce nombre de trades, le verdict est « indéterminé (échantillon faible) »
 T0 = time.time()
 random.seed(7)
@@ -277,7 +279,9 @@ ENGINES = {"moteur actuel": {**BASE_PAR, **chosen},
            "challenger : score global (sans filtre de tendance lent)": {**BASE_PAR, **chosen, "mr": 0, "rej": 0}}
 
 RES = {}
+FAN_OUT = {}
 for ename, par in ENGINES.items():
+    FAN = {}
     trader.PARAM.clear(); trader.PARAM.update(par)
     trades, prof = [], {}
     for coin, (h1, d1) in DATA.items():
@@ -328,7 +332,25 @@ for ename, par in ENGINES.items():
             place = lambda dd: None if dd is None else "sur un niveau" if dd <= 0.35 else "près d'un niveau" if dd <= 1.0 else "au milieu"
             ex = {"setup": r.get("setup"), "conf": r.get("conf"), "loc1": place(d1_), "loc2": place(d2_), "vol": loc.get("vol")}
             hold = (r["end"] - r["fill_t"]) / H if r.get("end") else None
-            trades.append(mk(coin, lg, fill, r["sl"], r["fill_t"], r.get("r", 0), hold, ex))
+            out_ = "cible" if str(r.get("status", "")).startswith("cible") else "stop" if r.get("status") == "stop" else "autre"
+            trades.append(mk(coin, lg, fill, r["sl"], r["fill_t"], r.get("r", 0), hold, dict(ex, out=out_)))
+            # stops élargis : mêmes entrée et 1re cible, stop reculé de 0,5 ou 1 ATR 4 h, même horizon (R mesuré sur le nouveau risque)
+            tp_ = (r.get("tp") or [None])[0]
+            if tp_ is not None and a4:
+                for wn, wk in (("stop élargi +0,5 ATR 4 h", 0.5), ("stop élargi +1 ATR 4 h", 1.0)):
+                    slw = r["sl"] - wk * a4 if lg else r["sl"] + wk * a4
+                    rr, hld, oc = simulate(h1, i0, lg, fill, slw, tp_, max_bars=int(r.get("hz") or 96))
+                    if rr is not None:
+                        prof.setdefault(wn, []).append(mk(coin, lg, fill, slw, r["fill_t"], rr, hld, dict(ex, out="cible" if oc == "cible" else "stop" if oc == "stop" else "autre")))
+            # éventail : issue à 1 h, à 22 h (Paris) et à 3 jours, cible 1 R contre stop du moteur
+            risk_ = abs(fill - r["sl"]) or 1e-12
+            t1r = fill + (risk_ if lg else -risk_)
+            for hn, kw in (("1 h", {"max_bars": 1}), ("fin de journée", {"t_end": day_close_ms(r["fill_t"])}), ("3 jours", {"max_bars": 72})):
+                if "t_end" in kw and not kw["t_end"]:
+                    continue
+                _, _, oc = simulate(h1, i0, lg, fill, r["sl"], t1r, **kw)
+                if oc:
+                    FAN.setdefault(r.get("setup") or "?", {}).setdefault(hn, []).append("cible" if oc == "cible" else "stop" if oc == "stop" else "rien")
             for pn, (rr, hld) in profiles_for(h1, i0, lg, fill, r["sl"], r.get("tp"), r["fill_t"]).items():
                 prof.setdefault(pn, []).append(mk(coin, lg, fill, r["sl"], r["fill_t"], rr, hld, ex))
     # volatilité : tiers par actif (calme / normale / agitée)
@@ -345,7 +367,10 @@ for ename, par in ENGINES.items():
     allp = {"moteur (sorties actuelles, swing)": trades, **prof}
     RES[ename] = {
         "profils": {pn: summ(L) for pn, L in allp.items()},
-        "frais": {f"{fr * 100:.2f} % aller-retour": summ([dict(t, net=round(t["gross"] - fr * t["fee"] / FEE_RT, 3)) for t in trades]) for fr in FEE_SENS},
+        "frais": {**{f"{fr * 100:.2f} % aller-retour": summ([dict(t, net=round(t["gross"] - fr * t["fee"] / FEE_RT, 3)) for t in trades]) for fr in FEE_SENS},
+                  "ordres limites (entrée et cible en limite, stop au marché)": summ([dict(t, net=round(t["gross"] - (FEE_MAKER + (FEE_MAKER if t.get("out") == "cible" else FEE_TAKER)) * t["fee"] / FEE_RT, 3)) for t in trades])},
+        "limites_par_profil": {pn: summ([dict(t, net=round(t["gross"] - (FEE_MAKER + (FEE_MAKER if t.get("out") == "cible" else FEE_TAKER)) * t["fee"] / FEE_RT, 3)) for t in L])
+                               for pn, L in allp.items() if L and "out" in L[0]},
         "par_profil": {pn: {"sens": group(L, lambda t: t["side"]), "classe": group(L, lambda t: t["cls"]),
                             "classe_sens": group(L, lambda t: f'{t["cls"]} · {t["side"]}'),
                             "setup": group(L, lambda t: t.get("setup")), "seance": group(L, lambda t: t["sess"]),
@@ -355,6 +380,12 @@ for ename, par in ENGINES.items():
                        for pn, L in allp.items()},
     }
     print(ename, RES[ename]["profils"]["moteur (sorties actuelles, swing)"], f"{time.time() - T0:.0f}s", flush=True)
+    if ename == "moteur actuel":
+        for st_, H_ in FAN.items():
+            FAN_OUT[st_] = {}
+            for hn, L in H_.items():
+                n = len(L)
+                FAN_OUT[st_][hn] = {"n": n, **{k: {"p": round(L.count(k) / n, 3), "ci": wilson(L.count(k), n)} for k in ("cible", "stop", "rien")}} if n else {"n": 0}
 trader.PARAM.clear(); trader.PARAM.update(BASE_PAR)
 
 
@@ -454,10 +485,12 @@ LIVE_ST = {"total": summ(lt), "sens": group(lt, lambda t: t["side"]), "setup": g
 
 span = [min(v[0][0]["t"] for v in DATA.values()), max(v[0][-1]["t"] for v in DATA.values())] if DATA else [0, 0]
 OUT = {"at": int(time.time() * 1000), "from": span[0], "to": span[1], "coins": list(DATA), "step_h": STEP_H, "fee_rt": FEE_RT,
-       "min_n": MIN_N, "engines": RES, "levels": LEV, "control_middle": CTRL, "live": LIVE_ST,
+       "min_n": MIN_N, "engines": RES, "fan": FAN_OUT, "fee_limit": {"maker": FEE_MAKER, "taker": FEE_TAKER}, "levels": LEV, "control_middle": CTRL, "live": LIVE_ST,
        "notes": ["Résultats en R (1 R = la perte si le stop est touché).", "Frais : aller-retour 0,16 % du montant (0,06 % par côté + 0,02 % de glissement), convertis en R.",
                  "Intervalles à 95 % par tirage de jours entiers (les trades d'un même jour sont liés).",
                  "Profil journée : sortie au plus tard à 22 h (Paris), pas d'entrée après 20 h ni le week-end.",
-                 "Bougie qui touche le stop et la cible : le stop est compté (prudence)."]}
+                 "Bougie qui touche le stop et la cible : le stop est compté (prudence).",
+                 "Ordres limites : entrée et cible à 0,02 % par côté sans glissement, stop au marché (0,08 %) ; suppose l'ordre exécuté dès que le prix touche.",
+                 "Éventail : part des cas où la cible à 1 R, le stop ou rien n'est touché avant l'horizon (1 h, 22 h, 3 jours)."]}
 json.dump(OUT, open("data/lab.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("fini", f"{time.time() - T0:.0f}s")
