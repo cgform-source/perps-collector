@@ -391,10 +391,12 @@ trader.PARAM.clear(); trader.PARAM.update(BASE_PAR)
 
 # ---------------------------------------------------------------- 2) challenger « rebond sur niveau » (long ET short) + témoin « milieu »
 def level_strategy(which):
-    trs = {"journée, cible 1 R": [], "journée, cible 1,5 R": [], "2 jours, niveau suivant": []}
+    trs = {"journée, cible 1 R": [], "journée, cible 1,5 R": [], "2 jours, niveau suivant": [],
+           "limite sur le niveau, journée 1 R": [], "limite sur le niveau, journée 1,5 R": [], "limite sur le niveau, 2 jours niveau suivant": []}
     ctrl = []
     for coin, (h1, d1) in DATA.items():
         busy_until = 0
+        busy2 = 0
         cache = (None, None, None)
         for i in range(24 * 25, len(h1) - 2):
             k, kp = h1[i], h1[i - 1]
@@ -425,6 +427,33 @@ def level_strategy(which):
                 ent = (True, px, S - 0.5 * a4, R)
             elif R and k["h"] >= R - 0.15 * a4 and px < R and kp["c"] < R - 0.3 * a4 and px < k["o"]:
                 ent = (False, px, R + 0.5 * a4, S)
+            if k["t"] >= busy2:
+                lim = None
+                Rp = min([z["p"] for z in r_ or [] if z["p"] > kp["c"]] or [None]) if r_ else None
+                Sp = max([z["p"] for z in s_ or [] if z["p"] < kp["c"]] or [None]) if s_ else None
+                if Rp and kp["c"] < Rp - 0.3 * a4 and k["h"] >= Rp:
+                    lim = (False, Rp, Rp + 0.5 * a4, Sp)
+                elif Sp and kp["c"] > Sp + 0.3 * a4 and k["l"] <= Sp:
+                    lim = (True, Sp, Sp - 0.5 * a4, Rp)
+                if lim:
+                    lg2, f2, sl2, nx2 = lim
+                    rk2 = abs(f2 - sl2)
+                    s2 = 1 if lg2 else -1
+                    ex2 = {"setup": "limite sur " + ("support" if lg2 else "résistance")}
+                    ce2 = day_close_ms(k["t"])
+                    outs = []
+                    if ce2:
+                        for name, kk in (("limite sur le niveau, journée 1 R", 1.0), ("limite sur le niveau, journée 1,5 R", 1.5)):
+                            outs.append((name, simulate(h1, i, lg2, f2, sl2, f2 + s2 * kk * rk2, t_end=ce2)))
+                    tg2 = nx2 if nx2 and (nx2 - f2) * s2 >= 1.0 * rk2 else f2 + s2 * 2 * rk2
+                    outs.append(("limite sur le niveau, 2 jours niveau suivant", simulate(h1, i, lg2, f2, sl2, tg2, max_bars=48)))
+                    for name, (r2, h2, oc2) in outs:
+                        if r2 is None:
+                            continue
+                        t_ = mk(coin, lg2, f2, sl2, k["t"], r2, h2, dict(ex2, out="cible" if oc2 == "cible" else "stop" if oc2 == "stop" else "autre"))
+                        t_["net"] = round(t_["gross"] - (FEE_MAKER + (FEE_MAKER if t_["out"] == "cible" else FEE_TAKER)) * t_["fee"] / FEE_RT, 3)
+                        trs[name].append(t_)
+                    busy2 = k["t"] + 6 * H
             near = min([abs(px - p) for p in sp + rp] or [9e9]) / a4
             if ent is None and near > 1.0 and i % 12 == 0:  # témoin : entrées au milieu, dans les deux sens, même taille de stop
                 for lg in (True, False):
