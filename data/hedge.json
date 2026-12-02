@@ -1,5 +1,5 @@
 {
- "at": 1796224799820,
+ "at": 1796224871823,
  "fee_side": 0.0008,
  "min_n": 30,
  "raisons": {
@@ -25,7 +25,7 @@
     0.15,
     0.85
    ],
-   "avg": 6.84,
+   "avg": 7.25,
    "avg_ci": null,
    "med_h": 46,
    "verdict": "indéterminé"
@@ -37,10 +37,10 @@
   },
   "clôture 4 h sous un support majeur, couverture par le S&P 500": {
    "n": 633,
-   "protect": 0.398,
+   "protect": 0.397,
    "protect_ci": [
-    0.361,
-    0.437
+    0.359,
+    0.435
    ],
    "avg": 0.36,
    "avg_ci": [
@@ -54,7 +54,7 @@
  "betas": {
   "xyz:NVDA": 2.91,
   "xyz:AAPL": 0.56,
-  "xyz:MSFT": 1.03,
+  "xyz:MSFT": 1.04,
   "xyz:AMZN": 1.44,
   "xyz:GOOGL": 1.53,
   "xyz:META": 1.52,
@@ -66,7 +66,7 @@
   "xyz:NFLX": 0.57,
   "xyz:HOOD": 2.67,
   "xyz:ORCL": 2.34,
-  "xyz:AVGO": 2.02,
+  "xyz:AVGO": 2.03,
   "xyz:MU": 3.5,
   "xyz:INTC": 3.05
  },
