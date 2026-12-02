@@ -380,7 +380,7 @@ for ename, par in ENGINES.items():
                                for pn, L in allp.items() if L and "out" in L[0]},
         "par_profil": {pn: {"sens": group(L, lambda t: t["side"]), "classe": group(L, lambda t: t["cls"]),
                             "classe_sens": group(L, lambda t: f'{t["cls"]} · {t["side"]}'),
-                            "setup": group(L, lambda t: t.get("setup")), "seance": group(L, lambda t: t["sess"]), "volatilite": group(L, vol_of),
+                            "setup": group(L, lambda t: t.get("setup")), "seance": group(L, lambda t: t["sess"]), "volatilite_classe": group(L, vol_of),
                             "volatilite": group(L, lambda t: t.get("volr")),
                             "emplacement_v1": group(L, lambda t: t.get("loc1")), "emplacement_v2": group(L, lambda t: t.get("loc2")),
                             "actif": group(L, lambda t: t["coin"])}
@@ -489,7 +489,7 @@ def level_strategy(which):
                 trs["2 jours, niveau suivant"].append(mk(coin, lg, fill, sl, k["t"], r, hld, ex))
             busy_until = k["t"] + 6 * H
     out = {pn: {"total": summ(L), "sens": group(L, lambda t: t["side"]), "classe_sens": group(L, lambda t: f'{t["cls"]} · {t["side"]}'),
-                "seance": group(L, lambda t: t["sess"]), "volatilite": group(L, vol_of)} for pn, L in trs.items()}
+                "seance": group(L, lambda t: t["sess"]), "volatilite_classe": group(L, vol_of)} for pn, L in trs.items()}
     return out, ctrl
 
 
