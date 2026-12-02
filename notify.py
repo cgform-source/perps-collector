@@ -181,6 +181,15 @@ def main():
                                "tag": "hedge:" + asset, "url": "/"})
         except Exception:
             continue
+    # 7) signaux « Le point sur » (signals.py) : une bougie 1 h a clôturé au-delà d'un seuil, sur un actif suivi ; textes sans prix
+    for e in (((F.get("signals") or {}).get("push")) or []):
+        try:
+            if now * 1000 - float(e.get("t") or 0) > 2 * 3600 * 1000:
+                continue
+            events.append({"k": str(e["k"]), "type": "sig", "asset": str(e.get("asset") or ""), "title": str(e.get("title") or "")[:90],
+                           "body": str(e.get("body") or "")[:230], "tag": "sig:" + str(e.get("asset") or ""), "url": "/"})
+        except Exception:
+            continue
     for e in events:  # anti-spoil : aucun prix ni pourcentage dans le texte d'une notification
         e["title"], e["body"] = nonum(e["title"]), nonum(e["body"])
     new = [e for e in events if e["k"] not in sent]
@@ -199,7 +208,7 @@ def main():
         held = {str(x).upper() for x in (p.get("held") or [])}
         mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or not quiet(p, h))]
         if not quiet(p, h):
-            mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
+            mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "sig" and p.get("sig", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
                      (e["type"] == "heat" and p.get("heat", True) and e["n"] >= int(p.get("heatMin", 3)))]
         # pour un même token qui chauffe, une seule notification (le palier le plus haut)
         best = {}
@@ -237,7 +246,7 @@ def main():
         held = {str(x).upper() for x in (p.get("held") or [])}
         mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or not quiet(p, h))]
         if not quiet(p, h):
-            mine += [e for e in new if e["type"] in ("radar", "trig", "vip") and p.get(e["type"], True)]
+            mine += [e for e in new if e["type"] in ("radar", "sig", "trig", "vip") and p.get(e["type"], True)]
         masked = {str(x).upper() for x in (p.get("mask") or [])}
         for e in mine[:MAXN]:
             title, body = e["title"], e["body"]
