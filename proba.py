@@ -169,7 +169,14 @@ def main():
         man = sb("GET", "scen_freeze?owner=eq.analyserxxx&order=at.desc&limit=2000") or []
     except Exception as ex:
         errs["supabase"] = str(ex)[:100]
-    M = [norm_manual(r) for r in man if r.get("up") is not None and r.get("dn") is not None]
+    M0 = sorted([norm_manual(r) for r in man if r.get("up") is not None and r.get("dn") is not None], key=lambda e: e["t"])
+    M, last = [], {}
+    for e in M0:  # doublons (même actif, même horizon, figés à moins de 15 min d'écart) : on garde le premier
+        k = (e["c"], e["hz"])
+        if k in last and e["t"] - last[k] < 15 * 60e3:
+            continue
+        last[k] = e["t"]
+        M.append(e)
     solved = 0
     for e in M:
         if e["o"] or e["end"] > NOW - 5 * 60e3 or not budget(150):
