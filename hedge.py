@@ -124,6 +124,36 @@ def main():
             sup_ev.append({"c": c, "t": k["t"], "ret": ret, "eff": round(effect(ret), 2), "h": (c4[end]["t"] - k["t"]) // H + 4})
             cool = k["t"] + 72 * H
         print(c, len(h1), "événements", sum(1 for e in sup_ev if e["c"] == c), flush=True)
+    # couverture par l'indice (idée skfolio : bêta) : shorter le S&P 500 à hauteur de bêta × la moitié détenue
+    betas = {}
+    sp = data.get("xyz:SP500")
+    idx_ev = []
+    if sp:
+        spm = {k["t"]: k["c"] for k in sp}
+        for c, h1 in data.items():
+            if not c.startswith("xyz:") or c == "xyz:SP500":
+                continue
+            xs, ys = [], []
+            for i in range(max(1, len(h1) - 720), len(h1)):
+                a0, a1 = spm.get(h1[i - 1]["t"]), spm.get(h1[i]["t"])
+                if a0 and a1:
+                    xs.append(a1 / a0 - 1); ys.append(h1[i]["c"] / h1[i - 1]["c"] - 1)
+            if len(xs) > 200:
+                mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+                vx = sum((x - mx) ** 2 for x in xs)
+                if vx > 0:
+                    betas[c] = round(sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / vx, 2)
+        for e in sup_ev:
+            b_ = betas.get(e["c"])
+            if b_ is None:
+                continue
+            t0, t1 = e["t"], e["t"] + e["h"] * H
+            p0 = next((k["c"] for k in sp if k["t"] >= t0), None)
+            p1 = next((k["c"] for k in reversed(sp) if k["t"] <= t1), None)
+            if p0 and p1:
+                r_sp = p1 / p0 - 1
+                eff = -0.5 * 1000 * b_ * r_sp - 500 * abs(b_) * FEE_TAKER * 2
+                idx_ev.append({"c": e["c"], "t": t0, "ret": r_sp, "eff": round(eff, 2), "h": e["h"]})
     try:
         A = json.load(open(DANGER)).get("alerts") or []
     except Exception:
@@ -142,7 +172,9 @@ def main():
         dang_ev.append({"c": c, "t": t0, "ret": ret, "eff": round(effect(ret), 2), "h": j - i0})
     out = {"at": int(time.time() * 1000), "fee_side": FEE_TAKER, "min_n": MIN_N,
            "raisons": {"clôture 4 h sous un support majeur": summ(sup_ev), "alerte grave active": summ(dang_ev),
-                       "résultats dans moins de 48 h": {"n": 0, "verdict": "non mesuré", "note": "pas d'historique fiable des dates de résultats"}},
+                       "résultats dans moins de 48 h": {"n": 0, "verdict": "non mesuré", "note": "pas d'historique fiable des dates de résultats"},
+                       "clôture 4 h sous un support majeur, couverture par le S&P 500": summ(idx_ev)},
+           "betas": betas,
            "notes": ["Effet en dollars pour 1 000 $ détenus, couverture de la moitié par un short du perp, frais d'entrée et de sortie compris.",
                      "Funding non compté : faible sur ces durées, il peut jouer dans les deux sens.",
                      "« A protégé » = le short a rapporté plus que ses frais pendant la durée de la raison."]}
