@@ -1,6 +1,15 @@
 name: Recherche (export de bougies, hors production)
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      coins:
+        description: "Liste de marchés (vide = liste par défaut)"
+        required: false
+        default: ""
+      tag:
+        description: "Suffixe des fichiers (vide = remplace l'export par défaut)"
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -13,14 +22,21 @@ jobs:
         with:
           python-version: "3.12"
       - name: Exporter les bougies
+        env:
+          RCOINS: ${{ inputs.coins }}
+          RTAG: ${{ inputs.tag }}
         run: timeout 2100 python research_export.py
       - name: Publier sur la branche research-data (jamais sur main)
         run: |
           git config user.name "collecteur"
           git config user.email "collecteur@users.noreply.github.com"
           mkdir /tmp/rd && cp research/*.gz /tmp/rd/
-          git checkout --orphan research-data
-          git rm -rfq --cached . && git clean -fdxq
+          if git fetch -q origin research-data; then
+            git checkout -q -B research-data FETCH_HEAD
+          else
+            git checkout --orphan research-data
+            git rm -rfq --cached . && git clean -fdxq
+          fi
           cp /tmp/rd/*.gz . && git add *.gz
           git commit -qm "export $(date -u +%F_%H%M)"
           git push -f origin research-data
