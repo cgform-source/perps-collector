@@ -1,0 +1,42 @@
+name: Recherche C10 (positions des portefeuilles suivis, hors production)
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: research-data
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reprendre l'état précédent (branche research-data)
+        run: |
+          mkdir -p research
+          if git fetch -q origin research-data; then
+            git show FETCH_HEAD:watch_state.json > research/watch_state.json 2>/dev/null || rm -f research/watch_state.json
+            git show FETCH_HEAD:watch_log.jsonl.gz > research/watch_log.jsonl.gz 2>/dev/null || rm -f research/watch_log.jsonl.gz
+          fi
+      - name: Relever les positions
+        run: timeout 420 python research_watch.py
+      - name: Publier sur research-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir /tmp/rd && cp research/watch_* /tmp/rd/
+          if git fetch -q origin research-data; then
+            git checkout -q -B research-data FETCH_HEAD
+          else
+            git checkout --orphan research-data
+            git rm -rfq --cached . && git clean -fdxq
+          fi
+          cp /tmp/rd/watch_* . && git add watch_*
+          git commit -qm "suivi $(date -u +%F_%H%M)" || exit 0
+          git push -q origin research-data

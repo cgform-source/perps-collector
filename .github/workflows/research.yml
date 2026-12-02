@@ -12,6 +12,9 @@ on:
         default: ""
 permissions:
   contents: write
+concurrency:
+  group: research-data
+  cancel-in-progress: false
 jobs:
   export:
     runs-on: ubuntu-latest
