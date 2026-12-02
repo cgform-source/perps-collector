@@ -219,6 +219,11 @@ def stocktwits():
             time.sleep(1)
         except Exception as e:
             OUT["errors"][f"stocktwits:{tk}"] = str(e)[:120]
+    # traduction des posts de comptes suivis par au moins 500 abonnés (ceux que la page affiche), avec cache par lien
+    try:
+        translate_rows([t for L in out.values() for t in L if (t.get("fol") or 0) >= 500], "stocktwits")
+    except Exception as e:
+        OUT["errors"]["traduction_stocktwits"] = str(e)[:80]
     return out
 
 IBULL = re.compile(r"\b(long|longed|longing|bull(ish)?|moon|pump(ing)?|send(ing)?|breakout|higher|ath|buy(ing)?|bid|accumulat\w*|undervalued|reversal|bottom(ed)?|rip|green)\b", re.I)
@@ -718,7 +723,20 @@ def gdelt(query, n=15, days=3):
 
 @section("risks")
 def risks():
-    return gdelt('("financial crisis" OR "bank run" OR "debt default" OR "new sanctions" OR invasion OR "missile strike" OR "market crash" OR "emergency rate cut" OR cyberattack OR "trade war") sourcelang:english', 20, 2)
+    rows = gdelt('("financial crisis" OR "bank run" OR "debt default" OR "new sanctions" OR invasion OR "missile strike" OR "market crash" OR "emergency rate cut" OR cyberattack OR "trade war") sourcelang:english', 20, 2)
+    # titres traduits ici (le navigateur n'y arrivait pas toujours)
+    for r in rows:
+        r["fr"] = r.get("title") or ""
+    try:
+        translate_rows(rows, "risks")
+    except Exception as e:
+        OUT["errors"]["traduction_risks"] = str(e)[:80]
+    for r in rows:
+        if r.get("o_fr"):
+            r["tr"] = 1
+        else:
+            r.pop("fr", None)
+    return rows
 
 def gnews(q, n=12):
     x = get("https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=fr&gl=FR&ceid=FR:fr")
