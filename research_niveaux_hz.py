@@ -13,6 +13,8 @@ avant et 2 après, connu 2 bougies plus tard), regroupés comme trader.levels (t
              (miroir pour la résistance). N = 96 (5 min), 64 (15 min), 72 (1 h).
  - TÉMOIN : niveau au hasard (graine fixe), à une distance du prix égale à celle du niveau ACTUEL × [0,6 ; 1,4],
             à plus de 0,5 ATR 4 h de tous les niveaux réels.
+ - 2e passage (après le 1er résultat : témoin trop loin, donc pas comparable) : un témoin par ensemble (T_ACTUEL, T_HORIZON) à la même
+   distance que le niveau réel × [0,8 ; 1,2], à plus de 0,4 ATR 4 h de ce niveau ; marchés gardés dès 60 jours d'historique.
 Zone = niveau ± 0,2 ATR 4 h (même largeur pour tous). Seul le plus proche support et la plus proche résistance comptent.
 Évaluation sur les bougies 5 min (1 h), 15 min (6 h), 1 h (72 h), un point de départ toutes les 30 min / 1 h / 2 h.
  - contact : le prix entre dans la zone avant la fin de l'horizon
@@ -112,7 +114,7 @@ for c in coins():
         S = {"5m": get(c, "5m", MS["5m"]), "15m": get(c, "15m", MS["15m"]), "1h": get(c, "1h", MS["1h"]), "1d": get(c, "1d", MS["1d"], 400)}
     except Exception as e:
         print(c, e); continue
-    if min(len(v) for v in S.values()) < 200:
+    if len(S["5m"]) < 1500 or len(S["15m"]) < 1000 or len(S["1h"]) < 500 or len(S["1d"]) < 60:
         continue
     S["4h"] = agg4(S["1h"])
     ncoin += 1
@@ -148,9 +150,21 @@ for c in coins():
                     z = px - d * rnd.uniform(.6, 1.4) if sd == 0 else px + d * rnd.uniform(.6, 1.4)
                     if all(abs(z - v) > .5 * a4 for v in allreal):
                         tem[sd] = z; break
+            def plac(L):
+                out = [None, None]
+                for sd in (0, 1):
+                    if L[sd] is None:
+                        continue
+                    d = abs(px - L[sd])
+                    for _ in range(30):
+                        z = px - d * rnd.uniform(.8, 1.2) if sd == 0 else px + d * rnd.uniform(.8, 1.2)
+                        if abs(z - L[sd]) > .4 * a4 and ((sd == 0 and z < px) or (sd == 1 and z > px)):
+                            out[sd] = z; break
+                return out
+            tA, tH = plac(cur), plac(hzs)
             fut = b[j + 1:j + 1 + nb]
             m = mk * a4
-            for nm, lv in (("ACTUEL", cur), ("HORIZON", hzs), ("DEPLACE", mv), ("TEMOIN", tem)):
+            for nm, lv in (("ACTUEL", cur), ("HORIZON", hzs), ("DEPLACE", mv), ("T_ACTUEL", tA), ("T_HORIZON", tH)):
                 for sd in (0, 1):
                     L = lv[sd]
                     if L is None:
@@ -191,7 +205,7 @@ for hz in EVAL:
         continue
     cut = ts[len(ts) // 2]
     for P_, pf in (("A", lambda t: t < cut), ("B", lambda t: t >= cut)):
-        for nm in ("ACTUEL", "HORIZON", "DEPLACE", "TEMOIN"):
+        for nm in ("ACTUEL", "HORIZON", "DEPLACE", "T_ACTUEL", "T_HORIZON"):
             for sd, sdn in ((0, "support"), (1, "resistance")):
                 rr = [r for r in REC if r[0] == hz and r[1] == nm and r[2] == sd and pf(r[3])]
                 if not rr:
