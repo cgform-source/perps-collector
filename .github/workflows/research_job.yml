@@ -1,0 +1,92 @@
+name: Recherche (tâche générique, hors production)
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script Python (research_*.py)"
+        required: true
+      args:
+        description: "Arguments"
+        required: false
+        default: ""
+      shards:
+        description: "Nombre de parts en parallèle (1 à 12)"
+        required: false
+        default: "1"
+      pip:
+        description: "Paquets pip"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.m.outputs.m }}
+    steps:
+      - id: m
+        env:
+          N: ${{ inputs.shards }}
+        run: python3 -c "import json,os;n=max(1,min(12,int(os.environ.get('N') or 1)));print('m='+json.dumps(list(range(n))))" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Paquets
+        if: inputs.pip != ''
+        env:
+          PIPS: ${{ inputs.pip }}
+        run: pip install -q $PIPS
+      - name: Lancer
+        env:
+          SCRIPT: ${{ inputs.script }}
+          RARGS: ${{ inputs.args }}
+          RSHARD: ${{ matrix.shard }}
+          RNSHARDS: ${{ inputs.shards }}
+        run: |
+          case "$SCRIPT" in research_*.py) ;; *) echo "script refusé"; exit 1;; esac
+          mkdir -p research
+          timeout 6900 python "$SCRIPT" $RARGS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: research/
+          retention-days: 2
+          if-no-files-found: ignore
+  publish:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    concurrency:
+      group: research-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/parts
+      - name: Publier sur research-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir -p /tmp/rd && find /tmp/parts -type f \( -name '*.gz' -o -name '*.json' -o -name '*.txt' \) -exec cp {} /tmp/rd/ \;
+          ls -la /tmp/rd | head -50
+          [ -n "$(ls -A /tmp/rd)" ] || exit 0
+          for i in 1 2 3 4; do
+            if git fetch -q origin research-data; then git checkout -q -f -B research-data FETCH_HEAD; else git checkout -q -f --orphan research-data; git rm -rfq --cached . ; git clean -fdxq; fi
+            cp /tmp/rd/* . && git add $(cd /tmp/rd && ls)
+            git commit -qm "recherche $(date -u +%F_%H%M)" || exit 0
+            git push -q origin research-data && exit 0
+            sleep $((10 * i))
+          done
+          exit 1
