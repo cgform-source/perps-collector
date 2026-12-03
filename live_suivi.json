@@ -5,44 +5,32 @@
 [
 "2026-12-03",
 "HYPE",
-0.0262
+0.0325
 ],
 [
 "2026-12-03",
 "BTC",
-0.0283
+0.0151
 ],
 [
 "2026-12-03",
 "ETH",
-0.0124
-],
-[
-"2026-12-03",
-"HYPE",
-0.0262
-],
-[
-"2026-12-03",
-"BTC",
-0.0283
-],
-[
-"2026-12-03",
-"ETH",
-0.0124
+0.0203
 ]
 ],
 "journal": [
-"2026-12-03 : 108 sous-jacents lus, 4 avec une séance aujourd'hui",
 "calendrier des résultats indisponible : The read operation timed out",
 "portage HYPE : 1 jours, funding encaissé cumulé +0.026 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 1 jours, funding encaissé cumulé +0.028 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 1 jours, funding encaissé cumulé +0.012 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-03 : 109 sous-jacents lus, 5 avec une séance aujourd'hui",
 "calendrier des résultats du 2026-12-18 : 11 sociétés, 0 tradables en HIP-3",
 "portage HYPE : 2 jours, funding encaissé cumulé +0.052 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 2 jours, funding encaissé cumulé +0.057 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 2 jours, funding encaissé cumulé +0.025 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 2 jours, funding encaissé cumulé +0.025 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-03 : 109 sous-jacents lus, 13 avec une séance aujourd'hui",
+"calendrier des résultats du 2026-12-18 : 11 sociétés, 0 tradables en HIP-3",
+"portage HYPE : 1 jours, funding encaissé cumulé +0.033 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 1 jours, funding encaissé cumulé +0.015 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 1 jours, funding encaissé cumulé +0.020 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
