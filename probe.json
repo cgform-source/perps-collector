@@ -1,0 +1,423 @@
+{
+ "stooq_d_nvda.us": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxPIPZlfMWl7i9mGXU_vSwE6sMzmZpAN3",
+  "last": "</script></body></html>",
+  "2024-06-07": [],
+  "2024-06-10": [],
+  "ok": true,
+  "s": 0.5
+ },
+ "stooq_d_aapl.us": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxPNuDrGzNcTgCEH9iITEIF_tMzmZpCRm",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.4
+ },
+ "stooq_d_mu.us": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxPUvagDT1BMQIK60hOiaYMYaMzmZpBG1",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.4
+ },
+ "stooq_d_sndk.us": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxPY24yzIBTgF07elYuTMs6toMzmZpG_O",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.3
+ },
+ "stooq_d_^spx": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxPcXW1KXfEv1CReqWMGRItRXMzmZpDoc",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.3
+ },
+ "stooq_d_^ndx": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxPl7sGv8O-zUZ0zE-TB720hvMzmZpIcU",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.4
+ },
+ "stooq_d_gc.f": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxPo9pB4Sg7IHo4XCjaN4-QyGMzmZpNAM",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.3
+ },
+ "stooq_d_cl.f": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxPsV-9nIWKp8svLLzpt1P2LMMzmZpBG0",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.3
+ },
+ "stooq_d_hg.f": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxP3vRg1-WPYvJ0_poM3Mc2orMzmZpBlA",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.3
+ },
+ "stooq_d_btcusd": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxP65OFLnYN1fhTM4TAgyeRAFMzmZpBSI",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.3
+ },
+ "stooq_5min_aapl": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxP9wAiImhduvORFq_hztS3j8MzmZpNN5",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.3
+ },
+ "stooq_h_aapl": {
+  "n": 2,
+  "head": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"no",
+  "first": "(async()=>{const c=\"AAAAAGsQxQGZUMwot1JoUh0eMKRGsAzYMzmZpD2z",
+  "last": "</script></body></html>",
+  "ok": true,
+  "s": 0.3
+ },
+ "yahoo_NVDA_1d": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 429: Too Many Requests",
+  "s": 0.1
+ },
+ "yahoo_^GSPC_1d": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 429: Too Many Requests",
+  "s": 0.1
+ },
+ "yahoo_000660.KS_1d": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 429: Too Many Requests",
+  "s": 0.1
+ },
+ "yahoo_NVDA_1h": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 429: Too Many Requests",
+  "s": 0.1
+ },
+ "yahoo_NVDA_5m": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 429: Too Many Requests",
+  "s": 0.1
+ },
+ "yahoo_NVDA_1m": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 429: Too Many Requests",
+  "s": 0.1
+ },
+ "yahoo_SPY_1h": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 429: Too Many Requests",
+  "s": 0.1
+ },
+ "nasdaq_earn_2016-05-03": {
+  "n": 163,
+  "keys": [
+   "eps",
+   "surprise",
+   "time",
+   "symbol",
+   "name",
+   "marketCap",
+   "fiscalQuarterEnding",
+   "epsForecast",
+   "noOfEsts"
+  ],
+  "ex": {
+   "eps": "$1",
+   "surprise": "N/A",
+   "time": "time-not-supplied",
+   "symbol": "HSBC",
+   "name": "HSBC Holdings plc",
+   "marketCap": "$285,854,794,000",
+   "fiscalQuarterEnding": "Mar/2016",
+   "epsForecast": "",
+   "noOfEsts": "N/A"
+  },
+  "ok": true,
+  "s": 2.5
+ },
+ "nasdaq_earn_2025-11-19": {
+  "n": 73,
+  "keys": [
+   "eps",
+   "surprise",
+   "time",
+   "symbol",
+   "name",
+   "marketCap",
+   "fiscalQuarterEnding",
+   "epsForecast",
+   "noOfEsts"
+  ],
+  "ex": {
+   "eps": "$1.24",
+   "surprise": "5.08",
+   "time": "time-not-supplied",
+   "symbol": "NVDA",
+   "name": "NVIDIA Corporation",
+   "marketCap": "$3,775,747,060,000",
+   "fiscalQuarterEnding": "Oct/2025",
+   "epsForecast": "$1.18",
+   "noOfEsts": "13"
+  },
+  "ok": true,
+  "s": 2.2
+ },
+ "sec_edgar_nvda": {
+  "status": 200,
+  "bytes": 160578,
+  "head": "{\"cik\":\"0001045810\",\"entityType\":\"operating\",\"sic\":\"3674\",\"sicDescription\":\"Semiconductors & Related Devices\",\"ownerOrg\":\"04 Manufacturing\",\"insiderTransactionF",
+  "ok": true,
+  "s": 0.2
+ },
+ "fred_dgs10": {
+  "ok": false,
+  "err": "TimeoutError: The read operation timed out",
+  "s": 30.3
+ },
+ "fed_fomc_calendar": {
+  "status": 200,
+  "bytes": 166359,
+  "head": "﻿<!doctype html>\r\n<html lang=\"en\" class=\"no-js\">\r\n    <head>\r\n        <meta charset=\"utf-8\">\r\n        <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"/>\r\n",
+  "ok": true,
+  "s": 0.1
+ },
+ "cboe_vix": {
+  "status": 200,
+  "bytes": 475471,
+  "head": "DATE,OPEN,HIGH,LOW,CLOSE\n01/02/1990,17.240000,17.240000,17.240000,17.240000\n01/03/1990,18.190000,18.190000,18.190000,18.190000\n01/04/1990,19.220000,19.220000,19",
+  "ok": true,
+  "s": 0.1
+ },
+ "dukascopy_AAPLUSUSD_2018": {
+  "n": 1440,
+  "bytes": 5506,
+  "first": [
+   0,
+   169068,
+   169068,
+   169068,
+   169068,
+   0.0
+  ],
+  "mid": [
+   60300,
+   176607,
+   176628,
+   176597,
+   176678,
+   0.09955800324678421
+  ],
+  "ok": true,
+  "s": 24.6
+ },
+ "dukascopy_NVDAUSUSD_2023": {
+  "n": 1440,
+  "bytes": 5443,
+  "first": [
+   0,
+   288947,
+   288947,
+   288947,
+   288947,
+   0.0
+  ],
+  "mid": [
+   60300,
+   282366,
+   282497,
+   282366,
+   282617,
+   0.18359999358654022
+  ],
+  "ok": true,
+  "s": 13.3
+ },
+ "dukascopy_USA500IDXUSD_2016": {
+  "n": 1440,
+  "bytes": 10166,
+  "first": [
+   0,
+   2080608,
+   2080608,
+   2080608,
+   2080608,
+   0.0
+  ],
+  "mid": [
+   46800,
+   2067623,
+   2067897,
+   2067416,
+   2068139,
+   0.09328000247478485
+  ],
+  "ok": true,
+  "s": 14.6
+ },
+ "dukascopy_USATECHIDXUSD_2019": {
+  "n": 1440,
+  "bytes": 16039,
+  "first": [
+   0,
+   7136460,
+   7140260,
+   7136270,
+   7140260,
+   0.05353200063109398
+  ],
+  "mid": [
+   40020,
+   7149470,
+   7149260,
+   7148460,
+   7149570,
+   0.01787699945271015
+  ],
+  "ok": true,
+  "s": 12.3
+ },
+ "dukascopy_MUUSUSD_2022": {
+  "n": 1440,
+  "bytes": 5584,
+  "first": [
+   0,
+   73807,
+   73807,
+   73807,
+   73807,
+   0.0
+  ],
+  "mid": [
+   60300,
+   72636,
+   72687,
+   72606,
+   72716,
+   2.4539999961853027
+  ],
+  "ok": true,
+  "s": 8.9
+ },
+ "binance_vision_btc_1h_2019-01": {
+  "n": 744,
+  "first": "1546300800000,3701.23000000,3713.00000000,3689.88000000,3700.31000000,686.367420",
+  "ok": true,
+  "s": 1.1
+ },
+ "binance_vision_btc_fut_funding_2023-01": {
+  "n": 94,
+  "first": "calc_time,funding_interval_hours,last_funding_rate",
+  "ok": true,
+  "s": 0.2
+ },
+ "binance_api_fapi": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 451: ",
+  "s": 0.1
+ },
+ "bybit_api": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 403: Forbidden",
+  "s": 0.1
+ },
+ "okx_api": {
+  "status": 200,
+  "bytes": 390,
+  "head": "{\"code\":\"0\",\"data\":[[\"1796227200000\",\"59701.6\",\"60203.1\",\"58790.2\",\"59355.1\",\"1935.81540277\",\"114933632.410232735\",\"114933632.410232735\",\"0\"],[\"1796140800000\",\"",
+  "ok": true,
+  "s": 0.2
+ },
+ "coinbase_api": {
+  "status": 200,
+  "bytes": 21490,
+  "head": "[[1796256000,58857.37,59319.72,58857.37,59242.08,423.68578837],[1796169600,58714.77,60671.97,59627.3,58856.59,9810.62593133],[1796083200,59188.94,61435.11,59539",
+  "ok": true,
+  "s": 0.0
+ },
+ "kraken_api": {
+  "status": 200,
+  "bytes": 62329,
+  "head": "{\"error\":[],\"result\":{\"XXBTZUSD\":[[1734048000,\"100050.1\",\"101905.2\",\"99250.0\",\"101483.1\",\"100874.7\",\"1358.12451422\",36197],[1734134400,\"101483.1\",\"102637.2\",\"10",
+  "ok": true,
+  "s": 0.0
+ },
+ "hl_funding_btc_2023": {
+  "n": 500,
+  "first": "2023-05-12 00:00",
+  "last": "2023-06-25 10:00",
+  "ok": true,
+  "s": 0.4
+ },
+ "hl_funding_xyz_nvda": {
+  "n": 500,
+  "first": "2025-11-12 21:00",
+  "last": "2025-12-03 16:00",
+  "ok": true,
+  "s": 0.3
+ },
+ "hl_candles_btc_1d": {
+  "n": 2298,
+  "first": "2020-08-19 00:00",
+  "last": "2026-12-03 00:00",
+  "ok": true,
+  "s": 0.2
+ },
+ "hl_candles_xyz_nvda_1d": {
+  "n": 387,
+  "first": "2025-11-12 00:00",
+  "last": "2026-12-03 00:00",
+  "ok": true,
+  "s": 0.2
+ },
+ "hl_candles_btc_1m": {
+  "n": 5000,
+  "first": "2026-11-29 14:08",
+  "last": "2026-12-03 01:27",
+  "ok": true,
+  "s": 0.7
+ },
+ "tiingo_sans_cle": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 403: Forbidden",
+  "s": 0.1
+ },
+ "polygon_sans_cle": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 401: Unauthorized",
+  "s": 0.2
+ },
+ "alpaca_sans_cle": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 401: Unauthorized",
+  "s": 0.1
+ },
+ "twelvedata_sans_cle": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 401: Unauthorized",
+  "s": 0.1
+ }
+}
