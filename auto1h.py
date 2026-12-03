@@ -44,6 +44,10 @@ def main():
     F = json.load(open(scen.FEED))
     by = ((F.get("proj") or {}).get("by")) or {}
     danger = F.get("danger") or []
+    try:
+        RCP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "recale.json")))
+    except Exception:
+        RCP = None
     for hz, slot in slots(p):
         t0 = int(slot.timestamp() * 1000)
         try:
@@ -64,11 +68,15 @@ def main():
             if not e or e["up"] is None or e["dn"] is None or not (e["dn"] < e["px"] < e["up"]):
                 continue
             pr = e["pr"]
+            try:
+                rc = scen.build_rc(P, c, danger, NOW, end, hz, RCP) if RCP else None
+            except Exception:
+                rc = None
             rows.append({"owner": "collecteur", "grp": "auto@%d" % t0, "coin": c, "at": NOW, "hz": hz, "end_t": int(e["end"]),
                          "px": e["px"], "up": e["up"], "dn": e["dn"], "rh": e["rh"], "sl": e["sl"],
                          "scen": {"full": pr, "L": [{"k": k, "pr": round(v * 100)} for k, v in pr.items()], "m": "col",
                                   "f": {k: v for k, v in (e.get("f") or {}).items() if k in ("trend", "mom", "sent", "news", "book", "crowd")}},
-                         "verdict": None, "verdict_at": None})
+                         "alt": {"rc": rc} if rc else None, "verdict": None, "verdict_at": None})
         for i in range(0, len(rows), 50):
             sb("POST", "scen_freeze", rows[i:i + 50])
         print("figeage automatique", hz, ":", len(rows), "actifs figés,", len(done), "déjà faits dans ce créneau")

@@ -386,3 +386,46 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ---------------- Méthode recalée (rejeu de 7 mois, paramètres dans data/recale.json) ----------------
+def _sg(x):
+    return 1 / (1 + math.exp(-x))
+
+
+def build_rc(P, coin, danger, now, end, hz, prm=None):
+    """Mêmes niveaux et facteurs que build(), avec les réglages mesurés au rejeu : agitation réduite pour toucher un
+    niveau, côté appris (la tendance n'y joue presque pas), tenue réelle des niveaux. Retourne {issue: probabilité}."""
+    if prm is None:
+        try:
+            prm = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "recale.json")))
+        except Exception:
+            return None
+    q = (prm.get("hz") or {}).get(hz)
+    e = build(P, coin, danger, now, end)
+    if not q or not e:
+        return None
+    px = e["px"]
+    a4 = P.get("atr4h") or px * .01
+    S, R = levels(P, px, a4)
+    S1, R1 = (S[0] if S else None), (R[0] if R else None)
+    f, k = e["f"], q["k"]
+    pR = clamp(2 * (1 - Phi(f["dR"] / k)), .02, .97)
+    pS = clamp(2 * (1 - Phi(f["dS"] / k)), .02, .97)
+    none = clamp((1 - pR) * (1 - pS), .01, .97)
+    s = q["side"]
+    sh = _sg(s[0] + s[1] * math.log(pR / pS) + s[2] * f["trend"] + s[3] * f["mom"] + s[4] * f["crowd"])
+    U, Dn = (1 - none) * sh, (1 - none) * (1 - sh)
+
+    def hold_(b, side):
+        if not b:
+            return 0.0
+        w = q["hR" if side == "R" else "hS"]
+        g = 1 if side == "S" else -1
+        n = b.get("n")
+        x = [g * f["trend"], g * f["mom"], g * f["crowd"], 1 if n is None else 0, min(n or 0, 8), (b["hi"] - b["lo"]) / e["sig"]]
+        return _sg(w[0] + sum(a * v for a, v in zip(w[1:], x)))
+    hR, hS = hold_(R1, "R"), hold_(S1, "S")
+    pr = {"rej": U * hR, "bo": U * (1 - hR), "bnc": Dn * hS, "bd": Dn * (1 - hS), "rng": none}
+    t = sum(pr.values()) or 1
+    return {kk: round(v / t, 3) for kk, v in pr.items()}

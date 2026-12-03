@@ -184,8 +184,6 @@ def methods_hz(fin):
     out, prop = {}, {}
     for hz in HZL:
         R_ = [r for r in fin if r["hz"] == hz and ref_of(r) and r.get("chr")]
-        if not R_:
-            continue
         d = {"n": len(R_), "chr": 0, "ref": 0, "eq": 0}
         mix = []
         for r in R_:
@@ -193,7 +191,7 @@ def methods_hz(fin):
             d["chr" if b > a + .02 else "ref" if a > b + .02 else "eq"] += 1
             mix.append({k: (ref_of(r)[k] + r["chr"][k]) / 2 for k in K5})
         best, pick = 0.0, None
-        for mid, P_ in (("ref", [ref_of(r) for r in R_]), ("chr", [r["chr"] for r in R_]), ("mix", mix)):
+        for mid, P_ in ([] if not R_ else [("ref", [ref_of(r) for r in R_]), ("chr", [r["chr"] for r in R_]), ("mix", mix)]):
             hit = sum(1 for q, r in zip(P_, R_) if max(q, key=q.get) == r["o"])
             x = {"n": len(R_), "hit": hit, "ci": wilson(hit, len(R_)), "brier": round(sum(bri(q, r["o"]) for q, r in zip(P_, R_)) / len(R_), 4)}
             if mid != "ref" and len(R_) >= 10:
@@ -202,6 +200,15 @@ def methods_hz(fin):
                 if v.get("better") and v.get("n", 0) >= 100 and (v.get("diff") or 0) < best:
                     best, pick = v["diff"], mid
             d[mid + "_s"] = x
+        Q = [r for r in fin if r["hz"] == hz and ref_of(r) and r.get("rc")]
+        if Q:
+            hit = sum(1 for r in Q if max(r["rc"], key=r["rc"].get) == r["o"])
+            hit0 = sum(1 for r in Q if max(ref_of(r), key=ref_of(r).get) == r["o"])
+            x = {"n": len(Q), "hit": hit, "ci": wilson(hit, len(Q)), "hit_ref": hit0, "brier": round(sum(bri(r["rc"], r["o"]) for r in Q) / len(Q), 4),
+                 "rc": sum(1 for r in Q if r["rc"].get(r["o"], 0) > ref_of(r).get(r["o"], 0) + .02), "ref": sum(1 for r in Q if ref_of(r).get(r["o"], 0) > r["rc"].get(r["o"], 0) + .02)}
+            if len(Q) >= 10:
+                x["vs"] = calib.paired([bri(ref_of(r), r["o"]) for r in Q], [bri(r["rc"], r["o"]) for r in Q])
+            d["rc_s"] = x
         out[hz] = d
         if pick:
             prop[hz] = pick
@@ -212,15 +219,16 @@ def cases(fin, per=150):
     """Cas par cas, les plus récents d'abord : ce qu'annonçaient la méthode affichée et Chronos, ce qui est arrivé."""
     out = {}
     for hz in HZL:
-        R_ = sorted([r for r in fin if r["hz"] == hz and ref_of(r) and r.get("chr")], key=lambda r: -r["t"])[:per]
+        R_ = sorted([r for r in fin if r["hz"] == hz and ref_of(r) and (r.get("chr") or r.get("rc"))], key=lambda r: -r["t"])[:per]
         L_ = []
         for r in R_:
-            a, b = ref_of(r), r["chr"]
+            a, b = ref_of(r), (r.get("chr") or ref_of(r))
             ka, kb = max(a, key=a.get), max(b, key=b.get)
             pa, pb = a.get(r["o"], 0), b.get(r["o"], 0)
             w = "faux" if ka != r["o"] and kb != r["o"] else "chr" if pb > pa + .02 else "ref" if pa > pb + .02 else "eq"
             L_.append({"c": r["c"], "t": r["t"], "s": r["src"], "a": [ka, round(a[ka] * 100), round(pa * 100)],
-                       "b": [kb, round(b[kb] * 100), round(pb * 100)], "o": r["o"], "w": w})
+                       "b": [kb, round(b[kb] * 100), round(pb * 100)] if r.get("chr") else None, "o": r["o"], "w": w if r.get("chr") else None,
+                       "r": [max(r["rc"], key=r["rc"].get), round(max(r["rc"].values()) * 100), round(r["rc"].get(r["o"], 0) * 100)] if r.get("rc") else None})
         out[hz] = L_
     return out
 
@@ -228,7 +236,7 @@ def cases(fin, per=150):
 def by_top(fin):
     """« Quand on annonce X en premier, ça arrive combien de fois ? » par méthode et par horizon."""
     out = {}
-    for mid, src, key in (("m1", "toi", "m1"), ("col", "auto", "col"), ("chr", None, "chr"), ("aff", None, "aff")):
+    for mid, src, key in (("m1", "toi", "m1"), ("col", "auto", "col"), ("chr", None, "chr"), ("aff", None, "aff"), ("rc", None, "rc")):
         for hz in HZL:
             rows = [dict(r, aff=ref_of(r)) for r in fin if (ref_of(r) if key == "aff" else r.get(key)) and r["hz"] == hz and (src is None or r["src"] == src)]
             if not rows:
@@ -332,6 +340,7 @@ def norm_manual(r):
     base["pr"] = full or base["pr"]
     base["m2"] = norm_dist(alt.get("m2"))
     base["chr"] = norm_dist(alt.get("chr"))
+    base["rc"] = norm_dist(alt.get("rc"))
     return base
 
 
@@ -482,6 +491,10 @@ def main():
            "note": "Mesure seulement : aucune règle n'est modifiée. Les explications des ratés sont des coïncidences, pas des preuves."}
     F = json.load(open(FEED))
     F["proba"] = out
+    try:
+        F["recale"] = json.load(open(os.path.join(D, "recale.json")))
+    except Exception:
+        pass
     json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
     print("probabilités : %d verdicts, %d justes, %d tranchés à la main ce passage, %d explications" % (n, hit, solved, ctx_new))
 
