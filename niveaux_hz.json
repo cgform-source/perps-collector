@@ -1,0 +1,389 @@
+{
+ "marches": 12,
+ "res": {
+  "1h A ACTUEL support": {
+   "n": 4750,
+   "dist_med_atr4h": 0.66,
+   "contact": 34.2,
+   "tient_sur_decides": 73.2,
+   "n_decides": 306,
+   "retournement_dans_zone": 96.9
+  },
+  "1h A ACTUEL resistance": {
+   "n": 4788,
+   "dist_med_atr4h": 0.6,
+   "contact": 32.6,
+   "tient_sur_decides": 84.8,
+   "n_decides": 282,
+   "retournement_dans_zone": 97.5
+  },
+  "1h A HORIZON support": {
+   "n": 3365,
+   "dist_med_atr4h": 0.33,
+   "contact": 58.0,
+   "tient_sur_decides": 78.4,
+   "n_decides": 306,
+   "retournement_dans_zone": 97.9
+  },
+  "1h A HORIZON resistance": {
+   "n": 4406,
+   "dist_med_atr4h": 0.38,
+   "contact": 49.3,
+   "tient_sur_decides": 78.6,
+   "n_decides": 384,
+   "retournement_dans_zone": 98.0
+  },
+  "1h A DEPLACE support": {
+   "n": 4750,
+   "dist_med_atr4h": 0.68,
+   "contact": 33.4,
+   "tient_sur_decides": 72.8,
+   "n_decides": 298,
+   "retournement_dans_zone": 96.8
+  },
+  "1h A DEPLACE resistance": {
+   "n": 4788,
+   "dist_med_atr4h": 0.62,
+   "contact": 31.4,
+   "tient_sur_decides": 84.2,
+   "n_decides": 272,
+   "retournement_dans_zone": 97.4
+  },
+  "1h A TEMOIN support": {
+   "n": 969,
+   "dist_med_atr4h": 2.08,
+   "contact": 1.2,
+   "tient_sur_decides": 100.0,
+   "n_decides": 8,
+   "retournement_dans_zone": 100.0
+  },
+  "1h A TEMOIN resistance": {
+   "n": 684,
+   "dist_med_atr4h": 1.99,
+   "contact": 1.5,
+   "tient_sur_decides": 100.0,
+   "n_decides": 7,
+   "retournement_dans_zone": 100.0
+  },
+  "1h B ACTUEL support": {
+   "n": 4962,
+   "dist_med_atr4h": 0.55,
+   "contact": 37.0,
+   "tient_sur_decides": 78.1,
+   "n_decides": 465,
+   "retournement_dans_zone": 91.2
+  },
+  "1h B ACTUEL resistance": {
+   "n": 4992,
+   "dist_med_atr4h": 0.51,
+   "contact": 40.8,
+   "tient_sur_decides": 74.8,
+   "n_decides": 484,
+   "retournement_dans_zone": 96.7
+  },
+  "1h B HORIZON support": {
+   "n": 3301,
+   "dist_med_atr4h": 0.37,
+   "contact": 54.3,
+   "tient_sur_decides": 78.4,
+   "n_decides": 431,
+   "retournement_dans_zone": 98.5
+  },
+  "1h B HORIZON resistance": {
+   "n": 4563,
+   "dist_med_atr4h": 0.36,
+   "contact": 55.3,
+   "tient_sur_decides": 70.0,
+   "n_decides": 576,
+   "retournement_dans_zone": 97.0
+  },
+  "1h B DEPLACE support": {
+   "n": 4962,
+   "dist_med_atr4h": 0.56,
+   "contact": 36.3,
+   "tient_sur_decides": 77.9,
+   "n_decides": 456,
+   "retournement_dans_zone": 91.0
+  },
+  "1h B DEPLACE resistance": {
+   "n": 4992,
+   "dist_med_atr4h": 0.52,
+   "contact": 39.6,
+   "tient_sur_decides": 74.6,
+   "n_decides": 461,
+   "retournement_dans_zone": 96.2
+  },
+  "1h B TEMOIN support": {
+   "n": 492,
+   "dist_med_atr4h": 1.98,
+   "contact": 0.6,
+   "tient_sur_decides": 0.0,
+   "n_decides": 0,
+   "retournement_dans_zone": 0.0
+  },
+  "1h B TEMOIN resistance": {
+   "n": 344,
+   "dist_med_atr4h": 1.95,
+   "contact": 2.3,
+   "tient_sur_decides": 50.0,
+   "n_decides": 4,
+   "retournement_dans_zone": 100.0
+  },
+  "6h A ACTUEL support": {
+   "n": 7428,
+   "dist_med_atr4h": 0.58,
+   "contact": 56.5,
+   "tient_sur_decides": 64.1,
+   "n_decides": 2415,
+   "retournement_dans_zone": 84.4
+  },
+  "6h A ACTUEL resistance": {
+   "n": 7421,
+   "dist_med_atr4h": 0.56,
+   "contact": 55.5,
+   "tient_sur_decides": 71.2,
+   "n_decides": 2373,
+   "retournement_dans_zone": 86.7
+  },
+  "6h A HORIZON support": {
+   "n": 6752,
+   "dist_med_atr4h": 0.46,
+   "contact": 67.8,
+   "tient_sur_decides": 65.6,
+   "n_decides": 2544,
+   "retournement_dans_zone": 85.9
+  },
+  "6h A HORIZON resistance": {
+   "n": 7264,
+   "dist_med_atr4h": 0.45,
+   "contact": 65.5,
+   "tient_sur_decides": 70.6,
+   "n_decides": 2673,
+   "retournement_dans_zone": 85.9
+  },
+  "6h A DEPLACE support": {
+   "n": 7428,
+   "dist_med_atr4h": 0.61,
+   "contact": 53.8,
+   "tient_sur_decides": 64.2,
+   "n_decides": 2288,
+   "retournement_dans_zone": 83.8
+  },
+  "6h A DEPLACE resistance": {
+   "n": 7421,
+   "dist_med_atr4h": 0.61,
+   "contact": 52.1,
+   "tient_sur_decides": 71.4,
+   "n_decides": 2230,
+   "retournement_dans_zone": 86.1
+  },
+  "6h A TEMOIN support": {
+   "n": 884,
+   "dist_med_atr4h": 2.24,
+   "contact": 6.8,
+   "tient_sur_decides": 81.5,
+   "n_decides": 27,
+   "retournement_dans_zone": 90.9
+  },
+  "6h A TEMOIN resistance": {
+   "n": 565,
+   "dist_med_atr4h": 1.99,
+   "contact": 8.5,
+   "tient_sur_decides": 66.7,
+   "n_decides": 36,
+   "retournement_dans_zone": 66.7
+  },
+  "6h B ACTUEL support": {
+   "n": 7227,
+   "dist_med_atr4h": 0.63,
+   "contact": 55.3,
+   "tient_sur_decides": 58.6,
+   "n_decides": 2321,
+   "retournement_dans_zone": 79.9
+  },
+  "6h B ACTUEL resistance": {
+   "n": 7308,
+   "dist_med_atr4h": 0.58,
+   "contact": 52.2,
+   "tient_sur_decides": 73.9,
+   "n_decides": 2332,
+   "retournement_dans_zone": 86.0
+  },
+  "6h B HORIZON support": {
+   "n": 6582,
+   "dist_med_atr4h": 0.47,
+   "contact": 68.7,
+   "tient_sur_decides": 59.2,
+   "n_decides": 2612,
+   "retournement_dans_zone": 82.5
+  },
+  "6h B HORIZON resistance": {
+   "n": 7250,
+   "dist_med_atr4h": 0.46,
+   "contact": 64.5,
+   "tient_sur_decides": 74.1,
+   "n_decides": 2825,
+   "retournement_dans_zone": 86.7
+  },
+  "6h B DEPLACE support": {
+   "n": 7227,
+   "dist_med_atr4h": 0.7,
+   "contact": 52.3,
+   "tient_sur_decides": 59.4,
+   "n_decides": 2197,
+   "retournement_dans_zone": 79.2
+  },
+  "6h B DEPLACE resistance": {
+   "n": 7308,
+   "dist_med_atr4h": 0.63,
+   "contact": 49.0,
+   "tient_sur_decides": 73.8,
+   "n_decides": 2172,
+   "retournement_dans_zone": 84.8
+  },
+  "6h B TEMOIN support": {
+   "n": 1449,
+   "dist_med_atr4h": 2.21,
+   "contact": 8.0,
+   "tient_sur_decides": 78.4,
+   "n_decides": 74,
+   "retournement_dans_zone": 67.2
+  },
+  "6h B TEMOIN resistance": {
+   "n": 940,
+   "dist_med_atr4h": 2.11,
+   "contact": 8.0,
+   "tient_sur_decides": 88.1,
+   "n_decides": 42,
+   "retournement_dans_zone": 86.5
+  },
+  "72h A ACTUEL support": {
+   "n": 14283,
+   "dist_med_atr4h": 0.58,
+   "contact": 84.9,
+   "tient_sur_decides": 61.4,
+   "n_decides": 11616,
+   "retournement_dans_zone": 51.1
+  },
+  "72h A ACTUEL resistance": {
+   "n": 14184,
+   "dist_med_atr4h": 0.56,
+   "contact": 86.0,
+   "tient_sur_decides": 59.6,
+   "n_decides": 11597,
+   "retournement_dans_zone": 51.1
+  },
+  "72h A HORIZON support": {
+   "n": 13975,
+   "dist_med_atr4h": 0.5,
+   "contact": 88.8,
+   "tient_sur_decides": 62.2,
+   "n_decides": 11873,
+   "retournement_dans_zone": 50.4
+  },
+  "72h A HORIZON resistance": {
+   "n": 14107,
+   "dist_med_atr4h": 0.49,
+   "contact": 89.3,
+   "tient_sur_decides": 57.3,
+   "n_decides": 12072,
+   "retournement_dans_zone": 51.8
+  },
+  "72h A DEPLACE support": {
+   "n": 14283,
+   "dist_med_atr4h": 0.62,
+   "contact": 83.1,
+   "tient_sur_decides": 61.3,
+   "n_decides": 11339,
+   "retournement_dans_zone": 51.9
+  },
+  "72h A DEPLACE resistance": {
+   "n": 14184,
+   "dist_med_atr4h": 0.62,
+   "contact": 84.0,
+   "tient_sur_decides": 59.8,
+   "n_decides": 11302,
+   "retournement_dans_zone": 50.9
+  },
+  "72h A TEMOIN support": {
+   "n": 1356,
+   "dist_med_atr4h": 2.06,
+   "contact": 50.4,
+   "tient_sur_decides": 69.3,
+   "n_decides": 579,
+   "retournement_dans_zone": 58.1
+  },
+  "72h A TEMOIN resistance": {
+   "n": 1209,
+   "dist_med_atr4h": 1.97,
+   "contact": 55.5,
+   "tient_sur_decides": 62.4,
+   "n_decides": 593,
+   "retournement_dans_zone": 56.2
+  },
+  "72h B ACTUEL support": {
+   "n": 14422,
+   "dist_med_atr4h": 0.62,
+   "contact": 82.7,
+   "tient_sur_decides": 59.4,
+   "n_decides": 11288,
+   "retournement_dans_zone": 47.1
+  },
+  "72h B ACTUEL resistance": {
+   "n": 13460,
+   "dist_med_atr4h": 0.59,
+   "contact": 82.5,
+   "tient_sur_decides": 60.3,
+   "n_decides": 10644,
+   "retournement_dans_zone": 52.9
+  },
+  "72h B HORIZON support": {
+   "n": 13922,
+   "dist_med_atr4h": 0.5,
+   "contact": 90.7,
+   "tient_sur_decides": 56.2,
+   "n_decides": 12032,
+   "retournement_dans_zone": 48.6
+  },
+  "72h B HORIZON resistance": {
+   "n": 14037,
+   "dist_med_atr4h": 0.49,
+   "contact": 88.5,
+   "tient_sur_decides": 60.2,
+   "n_decides": 11991,
+   "retournement_dans_zone": 53.5
+  },
+  "72h B DEPLACE support": {
+   "n": 14422,
+   "dist_med_atr4h": 0.7,
+   "contact": 80.6,
+   "tient_sur_decides": 59.7,
+   "n_decides": 10950,
+   "retournement_dans_zone": 47.5
+  },
+  "72h B DEPLACE resistance": {
+   "n": 13460,
+   "dist_med_atr4h": 0.64,
+   "contact": 79.7,
+   "tient_sur_decides": 60.4,
+   "n_decides": 10247,
+   "retournement_dans_zone": 52.1
+  },
+  "72h B TEMOIN support": {
+   "n": 2352,
+   "dist_med_atr4h": 2.27,
+   "contact": 44.0,
+   "tient_sur_decides": 72.3,
+   "n_decides": 934,
+   "retournement_dans_zone": 56.9
+  },
+  "72h B TEMOIN resistance": {
+   "n": 1515,
+   "dist_med_atr4h": 1.97,
+   "contact": 48.4,
+   "tient_sur_decides": 70.5,
+   "n_decides": 681,
+   "retournement_dans_zone": 51.2
+  }
+ }
+}
