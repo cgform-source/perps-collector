@@ -1,0 +1,106 @@
+{
+ "dk_hour_NVDAUSUSD_2019_essai0": {
+  "n": 744,
+  "nz": 144,
+  "first": [
+   0,
+   154268,
+   154268,
+   154268,
+   154268,
+   0.0
+  ],
+  "mid": [
+   1274400,
+   170037,
+   169937,
+   169637,
+   170308,
+   12.89633846282959
+  ],
+  "ok": true,
+  "s": 23.3
+ },
+ "dk_hour_USA500IDXUSD_2013_essai0": {
+  "ok": false,
+  "err": "URLError: <urlopen error timed out>",
+  "s": 40.0
+ },
+ "dk_hour_USA500IDXUSD_2013_essai1": {
+  "ok": false,
+  "err": "URLError: <urlopen error [Errno 104] Connection reset by peer>",
+  "s": 16.8
+ },
+ "dk_hour_USA500IDXUSD_2013_essai2": {
+  "ok": false,
+  "err": "URLError: <urlopen error timed out>",
+  "s": 40.1
+ },
+ "dk_hour_USA500IDXUSD_2013_essai3": {
+  "ok": false,
+  "err": "URLError: <urlopen error [Errno 104] Connection reset by peer>",
+  "s": 27.3
+ },
+ "dk_hour_AAPLUSUSD_2022_essai0": {
+  "n": 744,
+  "nz": 161,
+  "first": [
+   0,
+   162406,
+   162406,
+   162406,
+   162406,
+   0.0
+  ],
+  "mid": [
+   1353600,
+   173326,
+   172817,
+   172566,
+   173366,
+   111.92400360107422
+  ],
+  "ok": true,
+  "s": 14.5
+ },
+ "dk_day_USA500_2012": {
+  "ok": false,
+  "err": "HTTPError: HTTP Error 503: Service Unavailable",
+  "s": 0.5
+ },
+ "nasdaq_hist_nvda": {
+  "n": 2513,
+  "first": {
+   "date": "12/01/2016",
+   "close": "$2.191",
+   "volume": "1,034,954,000",
+   "open": "$2.3025",
+   "high": "$2.3043",
+   "low": "$2.1193"
+  },
+  "last": {
+   "date": "12/01/2026",
+   "close": "$156.67",
+   "volume": "233,019,800",
+   "open": "$157.035",
+   "high": "$159.98",
+   "low": "$155.5701"
+  },
+  "ok": true,
+  "s": 1.5
+ },
+ "nasdaq_hist_spx_index": {
+  "n": 0,
+  "ex": "{'data': None, 'message': None, 'status': {'rCode': 400, 'bCodeMessage': [{'code': 1001, 'errorMessage': 'Symbol not exists.'}], 'developerMessage': None}}",
+  "ok": true,
+  "s": 2.3
+ },
+ "yfinance_nvda": {
+  "n": 7009,
+  "first": "1999-01-22 00:00:00-05:00",
+  "n1h": 5054,
+  "first1h": "2024-01-05 09:30:00-05:00",
+  "ok": true,
+  "s": 2.3
+ }
+}
