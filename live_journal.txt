@@ -1,0 +1,5 @@
+2026-12-03 : 108 sous-jacents lus, 4 avec une séance aujourd'hui
+calendrier des résultats indisponible : The read operation timed out
+portage HYPE : 1 jours, funding encaissé cumulé +0.026 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage BTC : 1 jours, funding encaissé cumulé +0.028 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage ETH : 1 jours, funding encaissé cumulé +0.012 % (coûts d'entrée/sortie 0,29 % non déduits)
