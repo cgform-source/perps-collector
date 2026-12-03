@@ -272,11 +272,13 @@ def extra_detail(a, cls, an):
 
 
 BY, NEWREC = {}, []
+SHORT = {}  # marchés sans projection faute d'historique : jours / heures disponibles (affiché dans le dashboard)
 for coin in UNI:
     try:
         c1h = hl(trader.candles, coin, "1h", 21)
         d1 = daily(coin)
         if not c1h or not d1:
+            SHORT[coin] = {"d": len(d1 or []), "h": len(c1h or []), "need_d": 60, "need_h": 200}
             continue
         # la bougie du jour suit les bougies 1 h
         day0 = (c1h[-1]["t"] // 86400000) * 86400000
@@ -321,6 +323,7 @@ for coin in UNI:
                  "closed": (not crypto) and sym not in trader.NOT_STOCK and CLOSED, "earn_days": earn}
         a = trader.analyze(coin, c1h, d1, ctx, bench, extra)
         if not a:
+            SHORT[coin] = {"d": len(d1), "h": len(c1h), "need_d": 60, "need_h": 200}
             continue
         cls = "crypto" if crypto else ("indice/matière" if sym in trader.NOT_STOCK else "action")
         # chances de toucher la 1re cible avant le stop et gain moyen par trade : test historique puis résultats en direct
@@ -392,6 +395,6 @@ for e in EVENTS:
 F["proj"] = {"at": NOW, "by": BY, "stats": ST, "bt": bt, "cal": sorted(CAL),
              "par": {k: trader.PARAM.get(k) for k in ("ev", "ev_pre", "ev_post")},
              "recent": [{k: r.get(k) for k in ("coin", "t0", "bias", "setup", "conf", "status", "r", "dir_ok", "end", "px0", "px_end", "px_hz", "e", "sl", "tp", "band", "fill")} for r in recent],
-             "fg": FG, "closed": CLOSED, "errors": ERR}
+             "fg": FG, "closed": CLOSED, "errors": ERR, "short": SHORT}
 json.dump(F, open("data/feed.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(f"proj: {len(BY)} marchés analysés, {len(NEWREC)} projections terminées, {len(OPEN)} en cours, erreurs {len(ERR)}")
