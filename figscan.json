@@ -1,0 +1,1454 @@
+{
+ "at": 1796315818603,
+ "hits": [
+  {
+   "c": "BTC",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 54259.0
+  },
+  {
+   "c": "ETH",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 1617.6
+  },
+  {
+   "c": "XMR",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 349.34
+  },
+  {
+   "c": "LIT",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796310900000,
+   "age_min": 82,
+   "px": 2.5351
+  },
+  {
+   "c": "STRK",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 0.03478
+  },
+  {
+   "c": "PUMP",
+   "tf": "15m",
+   "p": "biseau_ascendant",
+   "t": 1796314500000,
+   "age_min": 22,
+   "px": 0.002689
+  },
+  {
+   "c": "PUMP",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 0.002689
+  },
+  {
+   "c": "TRUMP",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 0.84319
+  },
+  {
+   "c": "ENA",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 0.1026
+  },
+  {
+   "c": "SUI",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 0.64955
+  },
+  {
+   "c": "APE",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 0.0531
+  },
+  {
+   "c": "BNB",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 525.28
+  },
+  {
+   "c": "UNI",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 4.6096
+  },
+  {
+   "c": "LINK",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 8.7134
+  },
+  {
+   "c": "AAVE",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 92.023
+  },
+  {
+   "c": "AVAX",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 6.3218
+  },
+  {
+   "c": "TAO",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 176.96
+  },
+  {
+   "c": "WLD",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 0.23861
+  },
+  {
+   "c": "CASHCAT",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 0.05212
+  },
+  {
+   "c": "FARTCOIN",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 0.08293
+  },
+  {
+   "c": "WLFI",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 0.012095
+  },
+  {
+   "c": "ASTER",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 0.40518
+  },
+  {
+   "c": "ARB",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 0.11969
+  },
+  {
+   "c": "USELESS",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 0.090699
+  },
+  {
+   "c": "USELESS",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 0.090699
+  },
+  {
+   "c": "USELESS",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 0.090699
+  },
+  {
+   "c": "PONS",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 0.1067
+  },
+  {
+   "c": "xyz:XYZ100",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 27642.0
+  },
+  {
+   "c": "xyz:TSLA",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 425.36
+  },
+  {
+   "c": "xyz:NVDA",
+   "tf": "15m",
+   "p": "chat_mort",
+   "t": 1796310900000,
+   "age_min": 82,
+   "px": 150.45
+  },
+  {
+   "c": "xyz:GOLD",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 3745.3
+  },
+  {
+   "c": "xyz:HOOD",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 73.556
+  },
+  {
+   "c": "xyz:INTC",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 63.281
+  },
+  {
+   "c": "xyz:INTC",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 63.281
+  },
+  {
+   "c": "xyz:INTC",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 63.281
+  },
+  {
+   "c": "xyz:COIN",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 99.942
+  },
+  {
+   "c": "xyz:AAPL",
+   "tf": "15m",
+   "p": "double_sommet",
+   "t": 1796311800000,
+   "age_min": 67,
+   "px": 345.72
+  },
+  {
+   "c": "xyz:AAPL",
+   "tf": "1h",
+   "p": "drapeau_baissier",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 345.72
+  },
+  {
+   "c": "xyz:MSFT",
+   "tf": "15m",
+   "p": "chat_mort",
+   "t": 1796310900000,
+   "age_min": 82,
+   "px": 466.65
+  },
+  {
+   "c": "xyz:ORCL",
+   "tf": "15m",
+   "p": "chat_mort",
+   "t": 1796310900000,
+   "age_min": 82,
+   "px": 107.54
+  },
+  {
+   "c": "xyz:ORCL",
+   "tf": "15m",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 107.54
+  },
+  {
+   "c": "xyz:AMZN",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796311800000,
+   "age_min": 67,
+   "px": 258.98
+  },
+  {
+   "c": "xyz:AMD",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 490.71
+  },
+  {
+   "c": "xyz:SNDK",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 100.93
+  },
+  {
+   "c": "xyz:SNDK",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 100.93
+  },
+  {
+   "c": "xyz:MSTR",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 73.233
+  },
+  {
+   "c": "xyz:CRCL",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 46.77
+  },
+  {
+   "c": "xyz:SKHX",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 1045.2
+  },
+  {
+   "c": "xyz:SKHX",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 1045.2
+  },
+  {
+   "c": "xyz:TSM",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 379.26
+  },
+  {
+   "c": "xyz:TSM",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 379.26
+  },
+  {
+   "c": "xyz:EUR",
+   "tf": "1h",
+   "p": "chat_mort",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 1.0818
+  },
+  {
+   "c": "xyz:RIVN",
+   "tf": "15m",
+   "p": "chat_mort",
+   "t": 1796310900000,
+   "age_min": 82,
+   "px": 12.218
+  },
+  {
+   "c": "xyz:RIVN",
+   "tf": "15m",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 12.218
+  },
+  {
+   "c": "xyz:RIVN",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796312700000,
+   "age_min": 52,
+   "px": 12.218
+  },
+  {
+   "c": "xyz:BABA",
+   "tf": "15m",
+   "p": "chat_mort",
+   "t": 1796311800000,
+   "age_min": 67,
+   "px": 86.889
+  },
+  {
+   "c": "xyz:BABA",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796311800000,
+   "age_min": 67,
+   "px": 86.889
+  },
+  {
+   "c": "xyz:BABA",
+   "tf": "1h",
+   "p": "ete",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 86.889
+  },
+  {
+   "c": "xyz:CL",
+   "tf": "15m",
+   "p": "double_creux",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 85.527
+  },
+  {
+   "c": "xyz:NATGAS",
+   "tf": "1h",
+   "p": "drapeau_baissier",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 3.6085
+  },
+  {
+   "c": "xyz:NATGAS",
+   "tf": "1h",
+   "p": "chat_mort",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 3.6085
+  },
+  {
+   "c": "xyz:SMSN",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 155.09
+  },
+  {
+   "c": "xyz:SMSN",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 155.09
+  },
+  {
+   "c": "xyz:PLATINUM",
+   "tf": "15m",
+   "p": "double_creux",
+   "t": 1796310900000,
+   "age_min": 82,
+   "px": 1366.4
+  },
+  {
+   "c": "xyz:PLATINUM",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 1366.4
+  },
+  {
+   "c": "xyz:PLATINUM",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 1366.4
+  },
+  {
+   "c": "xyz:USAR",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 8.0512
+  },
+  {
+   "c": "xyz:USAR",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 8.0512
+  },
+  {
+   "c": "xyz:CRWV",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 55.665
+  },
+  {
+   "c": "xyz:CRWV",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 55.665
+  },
+  {
+   "c": "xyz:CRWV",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 55.665
+  },
+  {
+   "c": "xyz:URNM",
+   "tf": "1h",
+   "p": "biseau_ascendant",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 38.97
+  },
+  {
+   "c": "xyz:PALLADIUM",
+   "tf": "15m",
+   "p": "chat_mort",
+   "t": 1796312700000,
+   "age_min": 52,
+   "px": 957.97
+  },
+  {
+   "c": "xyz:PALLADIUM",
+   "tf": "1h",
+   "p": "biseau_ascendant",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 957.97
+  },
+  {
+   "c": "xyz:GME",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 25.207
+  },
+  {
+   "c": "xyz:GME",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 25.207
+  },
+  {
+   "c": "xyz:KR200",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 870.42
+  },
+  {
+   "c": "xyz:KR200",
+   "tf": "1h",
+   "p": "biseau_ascendant",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 870.42
+  },
+  {
+   "c": "xyz:SOFTBANK",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 21.837
+  },
+  {
+   "c": "xyz:JP225",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 61715.0
+  },
+  {
+   "c": "xyz:HYUNDAI",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 213.41
+  },
+  {
+   "c": "xyz:KIOXIA",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 68.073
+  },
+  {
+   "c": "xyz:EWY",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 155.13
+  },
+  {
+   "c": "xyz:EWJ",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 91.666
+  },
+  {
+   "c": "xyz:EWJ",
+   "tf": "1h",
+   "p": "biseau_ascendant",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 91.666
+  },
+  {
+   "c": "xyz:EWJ",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 91.666
+  },
+  {
+   "c": "xyz:DKNG",
+   "tf": "15m",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 17.223
+  },
+  {
+   "c": "xyz:LITE",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 628.23
+  },
+  {
+   "c": "xyz:LITE",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 628.23
+  },
+  {
+   "c": "xyz:XLE",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 63.238
+  },
+  {
+   "c": "xyz:MRVL",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 162.65
+  },
+  {
+   "c": "xyz:MRVL",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 162.65
+  },
+  {
+   "c": "xyz:RKLB",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 60.273
+  },
+  {
+   "c": "xyz:RKLB",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 60.273
+  },
+  {
+   "c": "xyz:RKLB",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 60.273
+  },
+  {
+   "c": "xyz:BIRD",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 1.1044
+  },
+  {
+   "c": "xyz:DRAM",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 44.61
+  },
+  {
+   "c": "xyz:DRAM",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 44.61
+  },
+  {
+   "c": "xyz:CBRS",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 129.79
+  },
+  {
+   "c": "xyz:CBRS",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 129.79
+  },
+  {
+   "c": "xyz:EWZ",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796311800000,
+   "age_min": 67,
+   "px": 31.838
+  },
+  {
+   "c": "xyz:EWZ",
+   "tf": "1h",
+   "p": "chat_mort",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 31.838
+  },
+  {
+   "c": "xyz:EWZ",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 31.838
+  },
+  {
+   "c": "xyz:EBAY",
+   "tf": "1h",
+   "p": "drapeau_baissier",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 105.61
+  },
+  {
+   "c": "xyz:ARM",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 182.95
+  },
+  {
+   "c": "xyz:ARM",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 182.95
+  },
+  {
+   "c": "xyz:EWT",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 93.543
+  },
+  {
+   "c": "xyz:EWT",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 93.543
+  },
+  {
+   "c": "xyz:GBP",
+   "tf": "1h",
+   "p": "chat_mort",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 1.297
+  },
+  {
+   "c": "xyz:SPCX",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 139.51
+  },
+  {
+   "c": "xyz:ASML",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 1367.1
+  },
+  {
+   "c": "xyz:MINIMAX",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 18.296
+  },
+  {
+   "c": "xyz:QNT",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 53.673
+  },
+  {
+   "c": "xyz:DELL",
+   "tf": "1h",
+   "p": "biseau_ascendant",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 382.79
+  },
+  {
+   "c": "xyz:DELL",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 382.79
+  },
+  {
+   "c": "xyz:DELL",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 382.79
+  },
+  {
+   "c": "xyz:AVGO",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 344.24
+  },
+  {
+   "c": "xyz:NOW",
+   "tf": "15m",
+   "p": "sommet_arrondi",
+   "t": 1796311800000,
+   "age_min": 67,
+   "px": 86.693
+  },
+  {
+   "c": "xyz:NOW",
+   "tf": "1h",
+   "p": "drapeau_baissier",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 86.693
+  },
+  {
+   "c": "xyz:NOW",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 86.693
+  },
+  {
+   "c": "xyz:NOW",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 86.693
+  },
+  {
+   "c": "xyz:NBIS",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 114.46
+  },
+  {
+   "c": "xyz:WDC",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 338.12
+  },
+  {
+   "c": "xyz:WDC",
+   "tf": "1h",
+   "p": "ete",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 338.12
+  },
+  {
+   "c": "xyz:WDC",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 338.12
+  },
+  {
+   "c": "xyz:NOK",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 8.3054
+  },
+  {
+   "c": "xyz:NOK",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 8.3054
+  },
+  {
+   "c": "xyz:SMH",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 470.3
+  },
+  {
+   "c": "xyz:SMH",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 470.3
+  },
+  {
+   "c": "xyz:BE",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 230.55
+  },
+  {
+   "c": "xyz:BE",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 230.55
+  },
+  {
+   "c": "xyz:ZHIPU",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 46.361
+  },
+  {
+   "c": "xyz:QCOM",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 167.4
+  },
+  {
+   "c": "xyz:STRC",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 95.826
+  },
+  {
+   "c": "xyz:BOT",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 23.702
+  },
+  {
+   "c": "xyz:AMAT",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 347.88
+  },
+  {
+   "c": "xyz:GIGADEV",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 36.403
+  },
+  {
+   "c": "xyz:SHAZ",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 28.084
+  },
+  {
+   "c": "xyz:SKHY",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 141.21
+  },
+  {
+   "c": "xyz:SKHY",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 141.21
+  },
+  {
+   "c": "xyz:KSTR",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 19.732
+  },
+  {
+   "c": "xyz:CXMT",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 5.9323
+  },
+  {
+   "c": "xyz:GEV",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 864.01
+  },
+  {
+   "c": "xyz:KORU",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 8.8138
+  },
+  {
+   "c": "xyz:LYTE",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 17.063
+  },
+  {
+   "c": "xyz:NCLD",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 13.791
+  },
+  {
+   "c": "xyz:SOXL",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 47.679
+  },
+  {
+   "c": "xyz:SOXL",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 47.679
+  },
+  {
+   "c": "xyz:IREN",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 16.856
+  },
+  {
+   "c": "xyz:CRWD",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 271.72
+  },
+  {
+   "c": "xyz:AAOI",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 45.463
+  },
+  {
+   "c": "xyz:AAOI",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 45.463
+  },
+  {
+   "c": "xyz:MRNA",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 237.77
+  },
+  {
+   "c": "xyz:XBI",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 164.47
+  },
+  {
+   "c": "xyz:XBI",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 164.47
+  },
+  {
+   "c": "xyz:SHEIN",
+   "tf": "15m",
+   "p": "double_creux",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 4.3139
+  },
+  {
+   "c": "xyz:BMNR",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 13.582
+  },
+  {
+   "c": "xyz:SNXX",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 2.6263
+  },
+  {
+   "c": "xyz:SNXX",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 2.6263
+  },
+  {
+   "c": "xyz:CVX",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 213.03
+  },
+  {
+   "c": "xyz:CVX",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 213.03
+  },
+  {
+   "c": "xyz:TLT",
+   "tf": "15m",
+   "p": "sommet_arrondi",
+   "t": 1796314500000,
+   "age_min": 22,
+   "px": 79.73
+  },
+  {
+   "c": "xyz:TLT",
+   "tf": "15m",
+   "p": "drapeau_baissier",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 79.73
+  },
+  {
+   "c": "xyz:TLT",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796310000000,
+   "age_min": 97,
+   "px": 79.73
+  },
+  {
+   "c": "xyz:LRCX",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 213.12
+  },
+  {
+   "c": "xyz:LRCX",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 213.12
+  },
+  {
+   "c": "xyz:UMC",
+   "tf": "1h",
+   "p": "chat_mort",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 14.516
+  },
+  {
+   "c": "xyz:UMC",
+   "tf": "1h",
+   "p": "double_creux",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 14.516
+  },
+  {
+   "c": "xyz:TWST",
+   "tf": "1h",
+   "p": "sommet_arrondi",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 119.07
+  },
+  {
+   "c": "xyz:TWST",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 119.07
+  },
+  {
+   "c": "xyz:GLW",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796295600000,
+   "age_min": 337,
+   "px": 121.38
+  },
+  {
+   "c": "xyz:JIO",
+   "tf": "15m",
+   "p": "chat_mort",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 14.749
+  },
+  {
+   "c": "xyz:JIO",
+   "tf": "15m",
+   "p": "drapeau_baissier",
+   "t": 1796314500000,
+   "age_min": 22,
+   "px": 14.749
+  },
+  {
+   "c": "xyz:JIO",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 14.749
+  },
+  {
+   "c": "xyz:MUU",
+   "tf": "1h",
+   "p": "chat_mort",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 15.151
+  },
+  {
+   "c": "xyz:ANT",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796302800000,
+   "age_min": 217,
+   "px": 121.5
+  },
+  {
+   "c": "xyz:ICE",
+   "tf": "15m",
+   "p": "dos_rond",
+   "t": 1796314500000,
+   "age_min": 22,
+   "px": 177.11
+  },
+  {
+   "c": "xyz:ICE",
+   "tf": "1h",
+   "p": "dos_rond",
+   "t": 1796306400000,
+   "age_min": 157,
+   "px": 177.11
+  },
+  {
+   "c": "xyz:SOXS",
+   "tf": "15m",
+   "p": "sommet_arrondi",
+   "t": 1796315400000,
+   "age_min": 7,
+   "px": 38.828
+  },
+  {
+   "c": "xyz:SOXS",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796313600000,
+   "age_min": 37,
+   "px": 38.828
+  },
+  {
+   "c": "xyz:TQQQ",
+   "tf": "1h",
+   "p": "double_sommet",
+   "t": 1796299200000,
+   "age_min": 277,
+   "px": 53.814
+  }
+ ],
+ "n": 323
+}
