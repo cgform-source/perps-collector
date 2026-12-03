@@ -8,7 +8,7 @@ Règles (calculées sur l'action, exécutées sur le perp HIP-3 juste après la 
 import json, os, time, math, datetime as dt, urllib.request
 
 os.makedirs("research", exist_ok=True)
-UA = {"User-Agent": "Mozilla/5.0 (research; contact via GitHub)"}
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 ST = "research/live_suivi.json"
 COST = 2 * (0.00045 + 0.0002)
 MAP = {"SP500": "^GSPC", "XYZ100": "^NDX", "GOLD": "GC=F", "SILVER": "SI=F", "CL": "CL=F", "BRENTOIL": "BZ=F", "NATGAS": "NG=F", "COPPER": "HG=F",
@@ -138,7 +138,7 @@ while n < 11:
     if d.weekday() < 5:
         n += 1
 try:
-    j = json.loads(get("https://api.nasdaq.com/api/calendar/earnings?date=%s" % d, headers={"Accept": "application/json"}))
+    j = json.loads(get("https://api.nasdaq.com/api/calendar/earnings?date=%s" % d, timeout=60))
     rows = ((j.get("data") or {}).get("rows")) or []
     for r in rows:
         u = r.get("symbol")
