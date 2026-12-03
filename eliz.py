@@ -71,9 +71,6 @@ def levels(d1, h1, t_ms):
     pm = [D[x] for x in range(pm0, m0) if x in D]
     if pm:
         L += [max(k["h"] for k in pm), min(k["l"] for k in pm)]
-    y0 = (dt.date(date.year, 1, 1) - dt.date(1970, 1, 1)).days
-    if y0 in D:
-        L.append(D[y0]["o"])
     return L
 
 
@@ -113,9 +110,15 @@ for c in UNI:
     try:
         dc = S["d1"].get(c)
         if not dc or NOW - dc.get("at", 0) > 6 * 3600000:
-            d1 = hl(trader.candles, c, "1d", 370)
+            d1 = hl(trader.candles, c, "1d", 70)
             if d1:
                 S["d1"][c] = {"at": NOW, "k": [[k["t"], k["o"], k["h"], k["l"], k["c"]] for k in d1]}
+        y = dt.datetime.fromtimestamp(NOW / 1000, dt.timezone.utc).year
+        yo = S.setdefault("yo", {}).get(c)
+        if not yo or yo.get("y") != y:
+            t0 = int(dt.datetime(y, 1, 1, tzinfo=dt.timezone.utc).timestamp() * 1000)
+            r = hl(trader.post, {"type": "candleSnapshot", "req": {"coin": c, "interval": "1d", "startTime": t0, "endTime": t0 + 3 * 86400000}})
+            S["yo"][c] = {"y": y, "o": float(r[0]["o"]) if r and int(r[0]["t"]) < t0 + 86400000 else None}
         d1 = [{"t": x[0], "o": x[1], "h": x[2], "l": x[3], "c": x[4]} for x in (S["d1"].get(c) or {}).get("k", [])]
         h1 = hl(trader.candles, c, "1h", 9)
         if not h1 or len(h1) < 60 or len(d1) < 30:
@@ -135,6 +138,8 @@ for c in UNI:
         j = len(h1) - 1
         e = h1[j]["c"]
         L = levels(d1, h1, h1[j]["t"])
+        if (S.get("yo", {}).get(c) or {}).get("o"):
+            L.append(S["yo"][c]["o"])
         stp = rstep(e)
         L += [k * stp for k in range(int(e * 0.9 // stp), int(e * 1.1 // stp) + 2)]
         L = sorted(set(round(x, 8) for x in L))
