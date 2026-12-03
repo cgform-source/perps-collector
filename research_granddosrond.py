@@ -5,6 +5,7 @@
    clôture ≤ sommet de la parabole − 0,5 ATR (le prix commence à redescendre), clôture > S + 1,5 ATR (pas encore revenu au support)
  - témoin : mêmes conditions de support et de rebond, mais le prix fait encore un nouveau plus haut (pas d'arrondi)
  - mesures : le prix touche-t-il S + 0,3 ATR dans 1 h / 4 h ? la clôture 1 h / 4 h plus tard est-elle plus basse de plus de 0,13 % ?
+ - contrôle de distance (ajouté après le 1er résultat) : mêmes comparaisons par tranche d'écart au support (1,5-3 / 3-5 / 5+ ATR)
  - un signal au plus toutes les 12 bougies par marché ; deux périodes : 1re et 2e moitié des ~17 jours."""
 
 
@@ -165,7 +166,7 @@ for c in coins():
             continue
         fut = b[j + 1:j + 49]
         rec = {"t": b[j][0], "r1": any(x[3] <= S + .3 * a_ for x in fut[:12]), "r4": any(x[3] <= S + .3 * a_ for x in fut),
-               "d1": b[j + 12][4] / b[j][4] - 1 < -FEE, "d4": b[j + 48][4] / b[j][4] - 1 < -FEE}
+               "d1": b[j + 12][4] / b[j][4] - 1 < -FEE, "d4": b[j + 48][4] / b[j][4] - 1 < -FEE, "dist": (b[j][4] - S) / a_}
         if im == j:
             if j % 6 == 0:
                 TB.append(rec)
@@ -196,6 +197,10 @@ for P, pf in (("A", lambda t: t < CUT), ("B", lambda t: t >= CUT)):
         e = [x for x in L if pf(x["t"])]
         if e:
             OUT["res"][P + " " + nm] = {"n": len(e), **{k: round(100 * sum(x[k] for x in e) / len(e), 1) for k in ("r1", "r4", "d1", "d4")}}
+            for lo, hi in ((1.5, 3), (3, 5), (5, 99)):
+                z = [x for x in e if lo <= x["dist"] < hi]
+                if z:
+                    OUT["res"]["%s %s ecart %s-%s ATR" % (P, nm, lo, hi)] = {"n": len(z), **{k: round(100 * sum(x[k] for x in z) / len(z), 1) for k in ("r1", "r4", "d1", "d4")}}
 json.dump(OUT, open("research/granddosrond.json", "w"), indent=1)
 for k, v in OUT["res"].items():
     print(k, v)
