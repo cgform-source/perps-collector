@@ -116,6 +116,13 @@ jobs:
           git commit -m "collecte $(date -u +%F_%H%M)" || echo "rien de nouveau"
           git pull --rebase -X theirs origin main || true
           git push
+      # Les autres tâches planifiées (recherche, modèles, labo) ne partent pas seules non plus : on les relance quand elles sont dues
+      - name: Relancer les tâches dues
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: timeout 90 python relance.py || true
       # GitHub ne lance pas les tâches planifiées de ce dépôt : chaque collecte relance donc la suivante
       # environ 15 minutes après son propre départ (gratuit sur un dépôt public).
       - name: Programmer la collecte suivante

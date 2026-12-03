@@ -1,0 +1,57 @@
+# GitHub ne déclenche jamais les tâches planifiées (cron) de ce dépôt.
+# À chaque collecte, ce script regarde quand chaque tâche a tourné pour la dernière fois
+# et la relance si elle est due. Aucune donnée personnelle, aucun ordre.
+import json, os, subprocess
+from datetime import datetime, timezone, timedelta
+
+REPO = os.environ.get("GITHUB_REPOSITORY", "cgform-source/perps-collector")
+NOW = datetime.now(timezone.utc)
+
+# nom du fichier -> règle
+TACHES = {
+    "research_watch.yml": {"toutes_min": 60},
+    "ml.yml": {"toutes_min": 60},
+    "research_live.yml": {"jours": [0, 1, 2, 3, 4], "apres": (21, 37)},  # lun-ven, 21 h 37 UTC
+    "lab.yml": {"jours": [0], "apres": (5, 23)},  # lundi
+    "replay.yml": {"jours": [0], "apres": (6, 47)},  # lundi
+}
+
+
+def gh(*a):
+    r = subprocess.run(["gh", "api", *a], capture_output=True, text=True, timeout=30)
+    return r.returncode, r.stdout
+
+
+def derniere(wf):
+    code, out = gh(f"repos/{REPO}/actions/workflows/{wf}/runs?per_page=1")
+    if code:
+        return None
+    runs = json.loads(out).get("workflow_runs") or []
+    if not runs:
+        return datetime(2000, 1, 1, tzinfo=timezone.utc)
+    return datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))
+
+
+def due(regle, last):
+    if "toutes_min" in regle:
+        return NOW - last >= timedelta(minutes=regle["toutes_min"] - 5)
+    if NOW.weekday() not in regle["jours"]:
+        return False
+    h, m = regle["apres"]
+    seuil = NOW.replace(hour=h, minute=m, second=0, microsecond=0)
+    return NOW >= seuil and last < seuil
+
+
+for wf, regle in TACHES.items():
+    try:
+        last = derniere(wf)
+        if last is None:
+            print(wf, "illisible")
+            continue
+        if due(regle, last):
+            code, _ = gh("-X", "POST", f"repos/{REPO}/actions/workflows/{wf}/dispatches", "-f", "ref=main")
+            print(wf, "relancée" if code == 0 else "échec", "(dernière :", last.isoformat()[:16], ")")
+        else:
+            print(wf, "pas encore due (dernière :", last.isoformat()[:16], ")")
+    except Exception as e:
+        print(wf, "erreur", str(e)[:120])
