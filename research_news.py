@@ -115,14 +115,14 @@ for e in EV:
     idx = {r[0]: k for k, r in enumerate(rows)}
     st_ = ((e["ms"] + 120000 + 299999) // 300000) * 300000
     i = idx.get(st_)
-    if i is None or i < 12 or i + 300 > len(rows):
+    if i is None or i < 12 or i + 12 > len(rows):
         continue
     r = {"c": e["c"], "h": e["h"], "k": e["k"], "eng": e["eng"], "tone": e["tone"], "t": e["t"], "hr": st_ // 3600000}
     for k, nb in H.items():
         x = ret(rows, i, nb)
         r["r" + k] = x
-        r["x" + k] = abs(x) / base[e["c"]]["abs"][k] if base[e["c"]]["abs"][k] else None
-        r["s" + k] = x * e["tone"] if e["tone"] else None
+        r["x" + k] = abs(x) / base[e["c"]]["abs"][k] if x is not None and base[e["c"]]["abs"][k] else None
+        r["s" + k] = x * e["tone"] if x is not None and e["tone"] else None
     r["long"] = trade(rows, i, 1) - base[e["c"]]["long"]
     r["long_raw"] = trade(rows, i, 1)
     p = rows[i][1] / rows[i - 12][1] - 1
