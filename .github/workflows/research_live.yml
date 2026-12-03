@@ -1,0 +1,41 @@
+name: Recherche - suivi en direct des règles finalistes (hors production, gratuit)
+# Suivi fictif : aucun ordre, aucun montant. Écrit seulement sur la branche research-data.
+# Pour l'arrêter : désactiver ce workflow dans l'onglet Actions, ou supprimer ce fichier.
+on:
+  schedule:
+    - cron: "37 21 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: research-data
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q yfinance curl_cffi
+      - name: Lire l'état précédent
+        run: |
+          mkdir -p research
+          git fetch -q origin research-data && git show FETCH_HEAD:live_suivi.json > research/live_suivi.json || rm -f research/live_suivi.json
+      - name: Suivi du jour
+        run: timeout 900 python research_live.py
+      - name: Publier sur research-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir -p /tmp/rd && cp research/live_suivi.json research/live_journal.txt /tmp/rd/
+          for i in 1 2 3 4; do
+            git fetch -q origin research-data && git checkout -q -f -B research-data FETCH_HEAD || exit 1
+            cp /tmp/rd/* . && git add live_suivi.json live_journal.txt
+            git commit -qm "suivi en direct $(date -u +%F)" || exit 0
+            git push -q origin research-data && exit 0
+            sleep $((10 * i))
+          done
+          exit 1
