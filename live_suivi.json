@@ -1,21 +1,32 @@
 {
-"ouvertes": [],
+"ouvertes": [
+{
+"regle": "F4",
+"sous_jacent": "EBAY",
+"perp": "xyz:EBAY",
+"entree": "2026-12-03",
+"t_ms": 1796333968285.1792,
+"seances": 0,
+"action_entree": 107.38999938964844,
+"perp_entree": 106.89
+}
+],
 "fermees": [],
 "portage": [
 [
 "2026-12-03",
 "HYPE",
-0.0325
+0.0124
 ],
 [
 "2026-12-03",
 "BTC",
-0.0151
+0.0144
 ],
 [
 "2026-12-03",
 "ETH",
-0.0203
+0.0257
 ]
 ],
 "journal": [
@@ -27,10 +38,15 @@
 "portage HYPE : 2 jours, funding encaissé cumulé +0.052 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 2 jours, funding encaissé cumulé +0.057 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 2 jours, funding encaissé cumulé +0.025 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-03 : 109 sous-jacents lus, 13 avec une séance aujourd'hui",
 "calendrier des résultats du 2026-12-18 : 11 sociétés, 0 tradables en HIP-3",
 "portage HYPE : 1 jours, funding encaissé cumulé +0.033 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 1 jours, funding encaissé cumulé +0.015 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 1 jours, funding encaissé cumulé +0.020 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 1 jours, funding encaissé cumulé +0.020 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-03 : 110 sous-jacents lus, 109 avec une séance aujourd'hui",
+"ouverte F4 xyz:EBAY",
+"calendrier des résultats du 2026-12-18 : 11 sociétés, 0 tradables en HIP-3",
+"portage HYPE : 1 jours, funding encaissé cumulé +0.012 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 1 jours, funding encaissé cumulé +0.014 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 1 jours, funding encaissé cumulé +0.026 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
