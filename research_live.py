@@ -165,6 +165,35 @@ for coin in ("HYPE", "BTC", "ETH"):
     if v:
         log.append("portage %s : %d jours, funding encaissé cumulé %+.3f %% (coûts d'entrée/sortie 0,29 %% non déduits)" % (coin, len(v), sum(v)))
 st["journal"] = [l for l in (st.get("journal") or [])[-400:] if not l.startswith(str(today))] + log
+# 5) résumé pour la carte F4 du dashboard (lecture seule, pourcentages seulement)
+try:
+    cand = []
+    for u, b in B.items():
+        c = b["c"]
+        m200 = sma(c, 200)
+        if not (c[-1] > m200) or not mark.get(under[u]):
+            continue
+        r = rsi2(c[-60:])
+        cand.append({"u": u, "perp": under[u], "rsi2": round(r, 1), "sig": r < 5, "seance": str(b["t"][-1]),
+                     "m200_pct": round((c[-1] / m200 - 1) * 100, 1), "m5": round(sma(c, 5), 4), "c": round(c[-1], 4)})
+    cand.sort(key=lambda x: x["rsi2"])
+    op = []
+    for p in st["ouvertes"]:
+        if p["regle"] != "F4":
+            continue
+        px = mark.get(p["perp"], 0)
+        op.append({"perp": p["perp"], "u": p["sous_jacent"], "entree": p["entree"], "seances": p["seances"],
+                   "perp_pct": round((px / p["perp_entree"] - 1) * 100, 2) if px and p["perp_entree"] else None,
+                   "sortie_si_au_dessus": round(sma(B[p["sous_jacent"]]["c"], 5), 4) if p["sous_jacent"] in B else None})
+    fe = [p for p in st["fermees"] if p["regle"] == "F4" and p.get("net_pct") is not None]
+    json.dump({"at": int(now), "jour": str(today), "regle": "RSI(2) < 5 et clôture > MM200 -> achat ; vente à la 1re clôture > MM5 (au plus 10 séances)",
+               "preuve": {"net_pct": 0.57, "periode": "test final mission de nuit (jamais vu avant)"},
+               "ouvertes": op, "fermees": [{k: p.get(k) for k in ("perp", "entree", "sortie", "net_pct")} for p in fe[-20:]],
+               "bilan": {"n": len(fe), "net": round(sum(p["net_pct"] for p in fe) / len(fe), 3) if fe else None,
+                         "gagn": round(sum(1 for p in fe if p["net_pct"] > 0) / len(fe), 3) if fe else None},
+               "proches": cand[:15], "n_au_dessus": len(cand)}, open("research/f4_dash.json", "w"), ensure_ascii=False)
+except Exception as e:
+    log.append("résumé F4 indisponible : %s" % e)
 json.dump(st, open(ST, "w"), ensure_ascii=False, indent=0)
 open("research/live_journal.txt", "w").write("\n".join(st["journal"][-200:]) + "\n")
 print("\n".join(log))

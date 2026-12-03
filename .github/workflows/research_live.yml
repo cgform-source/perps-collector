@@ -30,10 +30,10 @@ jobs:
         run: |
           git config user.name "collecteur"
           git config user.email "collecteur@users.noreply.github.com"
-          mkdir -p /tmp/rd && cp research/live_suivi.json research/live_journal.txt /tmp/rd/
+          mkdir -p /tmp/rd && cp research/live_suivi.json research/live_journal.txt /tmp/rd/ && (cp research/f4_dash.json /tmp/rd/ 2>/dev/null || true)
           for i in 1 2 3 4; do
             git fetch -q origin research-data && git checkout -q -f -B research-data FETCH_HEAD || exit 1
-            cp /tmp/rd/* . && git add live_suivi.json live_journal.txt
+            cp /tmp/rd/* . && git add live_suivi.json live_journal.txt $( [ -f f4_dash.json ] && echo f4_dash.json )
             git commit -qm "suivi en direct $(date -u +%F)" || exit 0
             git push -q origin research-data && exit 0
             sleep $((10 * i))
