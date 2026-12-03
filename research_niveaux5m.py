@@ -154,7 +154,7 @@ for c in coins():
         continue
     ncoin += 1
     A = atr(b)
-    rnd = random.Random(hash(c) % 100000)
+    rnd = random.Random(sum(ord(ch) * (q + 1) for q, ch in enumerate(c)))
     last = {}
     lv_cache = None
     for j in range(300, n - 13):
