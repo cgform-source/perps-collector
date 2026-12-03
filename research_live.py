@@ -152,7 +152,7 @@ except Exception as e:
 for coin in ("HYPE", "BTC", "ETH"):
     f = funding_sum(coin, now - 86400000, now)
     if f is not None:
-        st["portage"].append([str(today), coin, round(f * 100, 4)])
+        st["portage"] = [r for r in st["portage"] if not (r[0] == str(today) and r[1] == coin)] + [[str(today), coin, round(f * 100, 4)]]
 
 # 4) bilan
 cl = [p for p in st["fermees"] if p.get("net_pct") is not None]
@@ -164,7 +164,7 @@ for coin in ("HYPE", "BTC", "ETH"):
     v = [r[2] for r in st["portage"] if r[1] == coin]
     if v:
         log.append("portage %s : %d jours, funding encaissé cumulé %+.3f %% (coûts d'entrée/sortie 0,29 %% non déduits)" % (coin, len(v), sum(v)))
-st["journal"] = (st.get("journal") or [])[-400:] + log
+st["journal"] = [l for l in (st.get("journal") or [])[-400:] if not l.startswith(str(today))] + log
 json.dump(st, open(ST, "w"), ensure_ascii=False, indent=0)
 open("research/live_journal.txt", "w").write("\n".join(st["journal"][-200:]) + "\n")
 print("\n".join(log))
