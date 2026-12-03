@@ -155,6 +155,7 @@ def main():
             fins = {"1h": x["t"] + H, "4h": x["t"] + 4 * H, "24h": x["t"] + 24 * H}
             if x["action"]:
                 fins["cloture"] = close_us(x["t"])
+            x["fins"] = fins
             for k_, tend in fins.items():
                 if k_ in x["res"]:
                     continue
@@ -171,7 +172,7 @@ def main():
     D["at"] = now
     tot = {}
     for k_ in ("1h", "4h", "cloture", "24h"):
-        r = [x["res"][k_] for x in D["events"] if k_ in x["res"]]
+        r = [x["res"][k_] for x in D["events"] if k_ in x["res"] and (x.get("fins") or {}).get(k_, 1e18) <= now]  # horizon terminé seulement
         tot[k_] = {"n": len(r), "oui": sum(1 for v in r if v == "oui")}
     D["bilan"] = tot
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
