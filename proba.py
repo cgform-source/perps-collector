@@ -209,6 +209,37 @@ def methods_hz(fin):
             if len(Q) >= 10:
                 x["vs"] = calib.paired([bri(ref_of(r), r["o"]) for r in Q], [bri(r["rc"], r["o"]) for r in Q])
             d["rc_s"] = x
+        # base naïve (comparaison honnête) : fréquences des issues sur les cas déjà tranchés avant celui-ci, sans regarder l'avenir
+        try:
+            lag = {"1h": 3600000, "eod": 86400000, "3j": 3 * 86400000}[hz]
+            A_ = sorted([r for r in fin if r["hz"] == hz and r.get("o") in K5], key=lambda r: r["t"])
+            ts_ = [r["t"] for r in A_]
+            NV = {}
+            import bisect as _b
+            cnt, done = {k: 0 for k in K5}, 0
+            for r in A_:
+                lim = _b.bisect_left(ts_, r["t"] - lag)
+                while done < lim:
+                    cnt[A_[done]["o"]] += 1; done += 1
+                NV[id(r)] = {k: (cnt[k] + 1) / (done + 5) for k in K5}
+            nv = {"n": len(A_), "m": {}}
+            for mid, sel in (("ref", lambda r: ref_of(r)), ("rc", lambda r: r.get("rc")), ("chr", lambda r: r.get("chr")),
+                             ("mix", lambda r: {k: (ref_of(r)[k] + r["chr"][k]) / 2 for k in K5} if ref_of(r) and r.get("chr") else None)):
+                Z = [(r, sel(r)) for r in A_ if sel(r)]
+                if len(Z) < 10:
+                    continue
+                v = calib.paired([bri(NV[id(r)], r["o"]) for r, _ in Z], [bri(q, r["o"]) for r, q in Z])
+                v["brier_nv"] = round(sum(bri(NV[id(r)], r["o"]) for r, _ in Z) / len(Z), 4)
+                v["brier"] = round(sum(bri(q, r["o"]) for r, q in Z) / len(Z), 4)
+                v["hit_nv"] = sum(1 for r, _ in Z if max(NV[id(r)], key=NV[id(r)].get) == r["o"])
+                v["hit"] = sum(1 for r, q in Z if max(q, key=q.get) == r["o"])
+                # règle de décision fixée d'avance : 300 cas, marge d'erreur entièrement d'un côté
+                v["verdict"] = ("en cours" if len(Z) < 300 else "meilleure que le hasard" if v.get("better")
+                                else "pire que le hasard" if v.get("ci") and v["ci"][0] > 0 else "pas mieux que le hasard")
+                nv["m"][mid] = v
+            d["nv"] = nv
+        except Exception as e_:
+            d["nv"] = {"err": str(e_)[:120]}
         out[hz] = d
         if pick:
             prop[hz] = pick
