@@ -26,16 +26,24 @@ const BULL = /\b(beat|surge|soar|jump|rall(y|ies)|upgrade|record|bullish|breakou
 const tag = t => { const b = BULL.test(t), r = BEAR.test(t); return b && !r ? 'bull' : r && !b ? 'bear' : 'mix'; };
 for (const a of (SKIP_NEWS ? [] : cfg.x_accounts || [])) {
   try {
-    let n = 0;
-    for await (const t of s.getTweets(a, 12)) {
+    let n = 0; const NMAX = String(a).toLowerCase() === 'elonmusk' ? 20 : 12;
+    for await (const t of s.getTweets(a, NMAX)) {
       if (!t || !t.text) continue;
       out.tweets.push({ h: t.username || a, fol: 0, t: (t.timeParsed ? new Date(t.timeParsed) : new Date()).toISOString(), eng: (t.likes || 0) + 2 * (t.retweets || 0),
         url: t.permanentUrl || `https://x.com/${a}/status/${t.id}`, fr: t.text.slice(0, 400), tag: tag(t.text) });
-      if (++n >= 12) break;
+      if (++n >= NMAX) break;
     }
   } catch (e) { out.errors[a] = String(e).slice(0, 160); }
   await new Promise(r => setTimeout(r, 1500));
 }
+// Archive des tweets des comptes d'actualité (30 jours) pour mesurer leur effet sur les prix ; fichier séparé, le flux n'est pas modifié
+try {
+  let arc = []; try { arc = JSON.parse(fs.readFileSync('data/news_archive.json', 'utf8')).tweets || []; } catch (e) {}
+  const seenA = new Set(arc.map(t => t.url)), limA = Date.now() - 30 * 86400e3;
+  for (const t of out.tweets) if (t.url && !seenA.has(t.url)) { seenA.add(t.url); arc.push(t); }
+  arc = arc.filter(t => Date.parse(t.t) > limA).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 6000);
+  fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/news_archive.json', JSON.stringify({ at: new Date().toISOString(), tweets: arc }));
+} catch (e) { console.log('archive news', String(e).slice(0, 120)); }
 out.influ = [];
 let prevProf = prevAll.influ_prof || {};
 out.influ_prof = { ...prevProf }; 
