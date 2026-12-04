@@ -16,8 +16,14 @@ calendrier des résultats du 2026-12-18 : 11 sociétés, 0 tradables en HIP-3
 portage HYPE : 1 jours, funding encaissé cumulé +0.012 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 1 jours, funding encaissé cumulé +0.014 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 1 jours, funding encaissé cumulé +0.026 % (coûts d'entrée/sortie 0,29 % non déduits)
-2026-12-04 : 109 sous-jacents lus, 13 avec une séance aujourd'hui
 calendrier des résultats du 2026-12-21 : 9 sociétés, 0 tradables en HIP-3
 portage HYPE : 2 jours, funding encaissé cumulé +0.037 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 2 jours, funding encaissé cumulé +0.039 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage ETH : 2 jours, funding encaissé cumulé +0.056 % (coûts d'entrée/sortie 0,29 % non déduits)
+2026-12-04 : 110 sous-jacents lus, 105 avec une séance aujourd'hui
+ouverte F4 xyz:AAPL
+ouverte F4 xyz:MSFT
+calendrier des résultats du 2026-12-21 : 9 sociétés, 0 tradables en HIP-3
+portage HYPE : 2 jours, funding encaissé cumulé +0.053 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage BTC : 2 jours, funding encaissé cumulé +0.043 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 2 jours, funding encaissé cumulé +0.056 % (coûts d'entrée/sortie 0,29 % non déduits)
