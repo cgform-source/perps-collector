@@ -13,8 +13,10 @@ PISTE 6 · Le Nasdaq (xyz:XYZ100) en avance sur les actions ? (bougies 5 min, ~1
  - signal : l'indice bouge d'au moins 0,15 % en 5 min ET l'action a fait moins de la moitié de ce mouvement dans le même sens
  - on prend l'action dans le sens de l'indice à la clôture de la bougie, sortie 15 min plus tard ; frais 0,13 %
  - témoin : même calcul sans la condition « l'action est en retard »
-Deux périodes (1re et 2e moitié) pour chaque piste."""
-import json, time, urllib.request, statistics as st, datetime as dtm
+Deux périodes (1re et 2e moitié) pour chaque piste.
+2e passage (après le 1er) : attente et nouvel essai quand Hyperliquid limite le débit (le 1er passage avait perdu les pistes 5 et 6) ;
+piste 3 : en plus, résultat par jour (toutes les actions d'un même matin bougent ensemble) avec intervalle par tirage des jours."""
+import json, time, urllib.request, urllib.error, random, statistics as st, datetime as dtm
 from zoneinfo import ZoneInfo
 
 URL = "https://api.hyperliquid.xyz/info"
@@ -24,8 +26,16 @@ NON_ACTIONS = {"GOLD", "SILVER", "CL", "BRENTOIL", "COPPER", "NATGAS", "SP500", 
 
 
 def post(b):
-    r = urllib.request.Request(URL, data=json.dumps(b).encode(), headers={"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(r, timeout=25))
+    for k in range(6):
+        try:
+            r = urllib.request.Request(URL, data=json.dumps(b).encode(), headers={"Content-Type": "application/json"})
+            out = json.load(urllib.request.urlopen(r, timeout=25))
+            time.sleep(.5)
+            return out
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or k == 5:
+                raise
+            time.sleep(4 * (k + 1))
 
 
 def candles(c, iv, ms, n=5000):
@@ -88,6 +98,15 @@ if R3:
                                    "contre_la_nuit_gain_moy_pct": round(100 * st.mean(g), 3) if g else None,
                                    "gagnants_pct": round(100 * sum(1 for v in g if v > 0) / len(g), 1) if g else None,
                                    "avec_la_nuit_gain_moy_pct": round(100 * st.mean([-v - 2 * FEE for v in g]), 3) if g else None}
+    byd = {}
+    for r in R3:
+        if abs(r["M"]) >= .005:
+            d = dtm.datetime.fromtimestamp(r["t"] / 1000, NY).date().isoformat()
+            byd.setdefault(d, []).append((1 if r["M"] > 0 else -1) * r["r930_1130"] - FEE)
+    dm = [st.mean(v) for v in byd.values()]
+    rnd = random.Random(7); bs = sorted(st.mean(rnd.choice(dm) for _ in dm) for _ in range(2000))
+    o["avec_la_nuit_930_1130_par_jour"] = {"jours": len(dm), "moy_jour_pct": round(100 * st.mean(dm), 3), "jours_gagnants_pct": round(100 * sum(1 for v in dm if v > 0) / len(dm), 1),
+                                           "intervalle_90_pct": [round(100 * bs[100], 3), round(100 * bs[1900], 3)]}
     OUT["piste3_ouverture"] = o
 print("piste 3 ok", flush=True)
 
