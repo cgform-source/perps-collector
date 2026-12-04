@@ -11,14 +11,14 @@ concurrency:
 jobs:
   carnet:
     runs-on: ubuntu-latest
-    timeout-minutes: 400
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Photos du carnet jusqu'à 21 h 05 UTC
-        run: timeout 23000 python carnet.py || true
+      - name: Photos du carnet jusqu’à 20 h 10 UTC (limite de 6 h par tâche)
+        run: CARNET_FIN_UTC=2010 timeout 20700 python carnet.py || true
       - name: Publier sur research-data (jamais sur main)
         run: |
           git config user.name "collecteur"
