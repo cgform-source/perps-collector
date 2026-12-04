@@ -14,6 +14,7 @@ TACHES = {
     "research_live.yml": {"jours": [0, 1, 2, 3, 4], "apres": (21, 37)},  # lun-ven, 21 h 37 UTC
     "lab.yml": {"jours": [0], "apres": (5, 23)},  # lundi
     "replay.yml": {"jours": [0], "apres": (6, 47)},  # lundi
+    "carnet.yml": {"jours": [0, 1, 2, 3, 4], "apres": (14, 25)},  # lun-ven, avant l'ouverture US (14 h 30 UTC en hiver)
 }
 
 

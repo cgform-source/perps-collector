@@ -1,0 +1,34 @@
+name: Recherche - photos du carnet d'ordres pendant la séance US (gratuit, aucun ordre)
+# Données publiques Hyperliquid. Écrit seulement sur la branche research-data (dossier carnet/).
+# Pour l'arrêter : désactiver ce workflow dans l'onglet Actions, ou supprimer ce fichier.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: carnet
+  cancel-in-progress: false
+jobs:
+  carnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 400
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Photos du carnet jusqu'à 21 h 05 UTC
+        run: timeout 23000 python carnet.py || true
+      - name: Publier sur research-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir -p /tmp/rd && cp research/carnet_*.json.gz /tmp/rd/ || exit 0
+          for i in 1 2 3 4; do
+            git fetch -q origin research-data && git checkout -q -f -B research-data FETCH_HEAD || exit 1
+            mkdir -p carnet && cp /tmp/rd/* carnet/ && git add carnet
+            git commit -qm "carnet $(date -u +%F)" || exit 0
+            git push -q origin research-data && exit 0
+            sleep $((10 * i))
+          done
+          exit 1
