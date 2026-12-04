@@ -21,7 +21,7 @@ def load(p, d):
 
 prev = load(OUT, {})
 state = load(STATE, {"open": {}, "closed": [], "since": NOW})
-full = ("--full" in sys.argv) or not prev.get("rows") or (time.gmtime().tm_hour == 3) or (NOW - prev.get("full_t", 0) > 26 * 3600 * 1000)
+full = ("--full" in sys.argv) or not prev.get("rows") or (time.gmtime().tm_hour == 3) or (NOW - prev.get("full_t", 0) > 26 * 3600 * 1000) or prev.get("v") != 2
 
 def post(body, tries=4):
     for k in range(tries):
@@ -96,7 +96,7 @@ if full:
             if mh:
                 step = max(1, len(mh) // 40)
                 curve = [round(v) for t, v in mh[::step]] + [round(mh[-1][1])]
-        fl = post({"type": "userFillsByTime", "user": a, "startTime": NOW - 30 * DAY, "aggregateByTime": True}) or []
+        fl = [x for x in (post({"type": "userFills", "user": a, "aggregateByTime": True}) or []) if int(x.get("time", 0)) >= NOW - 30 * DAY]  # les 2000 plus récentes
         time.sleep(0.25)
         tot, stk, by, closes, wins = 0.0, 0.0, {}, 0, 0
         for x in fl:
@@ -195,6 +195,6 @@ test = {"since": state.get("since", NOW), "n": n, "wins": wins, "wr_ci": wil(win
         "ntl": TEST_NTL, "delay": "jusqu'à 1 h (relevé horaire)", "last": cl[-8:]}
 
 json.dump(state, open(STATE, "w"))
-res = {"t": NOW, "full_t": full_t, "rows": sorted(rows, key=lambda r: score(r), reverse=True)[:150], "live": {a: v["ps"] for a, v in live.items()}, "test": test}
+res = {"v": 2, "t": NOW, "full_t": full_t, "rows": sorted(rows, key=lambda r: score(r), reverse=True)[:150], "live": {a: v["ps"] for a, v in live.items()}, "test": test}
 json.dump(res, open(OUT, "w"), separators=(",", ":"))
 print("écrit :", len(res["rows"]), "traders ·", len(live), "relevés · test", n, "clôturés,", len(opn), "ouverts", flush=True)
