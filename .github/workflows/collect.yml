@@ -70,6 +70,9 @@ jobs:
       - name: Suivi en direct des dos ronds confirmés (5 min)
         continue-on-error: true
         run: timeout 150 python dosrond.py || echo "suivi des dos ronds indisponible"
+      - name: Suivre la nuit à l'ouverture US (suivi fictif en direct)
+        continue-on-error: true
+        run: timeout 120 python nuit.py || echo "suivi de la nuit indisponible"
       - name: Ça démarre (tokens qui accélèrent)
         continue-on-error: true
         run: timeout 60 python demarre.py || echo "ça démarre indisponible"
@@ -113,7 +116,7 @@ jobs:
         run: |
           git config user.name "collecteur"
           git config user.email "collecteur@users.noreply.github.com"
-          for f in data/feed.json data/x_guest.json data/notify_state.json data/following.json data/first_calls.json data/tr_cache.json data/analyst.json data/proj_open.json data/danger_state.json data/radar_state.json data/scen_log.json data/demarre_log.json data/extras_state.json data/extras_keep.json data/signals_state.json data/eliz.json data/eliz_state.json data/news_archive.json data/dosrond.json config.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/feed.json data/x_guest.json data/notify_state.json data/following.json data/first_calls.json data/tr_cache.json data/analyst.json data/proj_open.json data/danger_state.json data/radar_state.json data/scen_log.json data/demarre_log.json data/extras_state.json data/extras_keep.json data/signals_state.json data/eliz.json data/eliz_state.json data/news_archive.json data/dosrond.json data/nuit.json config.json; do [ -f "$f" ] && git add "$f"; done
           [ -d data/perf ] && git add data/perf || true
           [ -d data/proj ] && git add data/proj || true
           git commit -m "collecte $(date -u +%F_%H%M)" || echo "rien de nouveau"
