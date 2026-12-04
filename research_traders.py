@@ -23,7 +23,7 @@ prev = load(OUT, {})
 state = load(STATE, {"open": {}, "closed": [], "since": NOW})
 full = ("--full" in sys.argv) or not prev.get("rows") or (time.gmtime().tm_hour == 3) or (NOW - prev.get("full_t", 0) > 26 * 3600 * 1000)
 
-def post(body, tries=3):
+def post(body, tries=4):
     for k in range(tries):
         try:
             return trader.post(body, timeout=25)
@@ -31,7 +31,7 @@ def post(body, tries=3):
             if k == tries - 1:
                 print("  échec", body.get("type"), str(body.get("user", ""))[:10], type(e).__name__, flush=True)
                 return None
-            time.sleep(2 + 3 * k)
+            time.sleep(4 + 6 * k)
 
 def keep(c):
     c = str(c)

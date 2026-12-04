@@ -1,0 +1,42 @@
+name: Recherche C13 (classement des traders Hyperliquid, hors production)
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "29 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: research-data
+  cancel-in-progress: false
+jobs:
+  traders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reprendre l'état précédent (branche research-data)
+        run: |
+          mkdir -p research
+          if git fetch -q origin research-data; then
+            git show FETCH_HEAD:traders.json > research/traders.json 2>/dev/null || rm -f research/traders.json
+            git show FETCH_HEAD:traders_state.json > research/traders_state.json 2>/dev/null || rm -f research/traders_state.json
+          fi
+      - name: Classement, positions et test
+        run: timeout 1300 python research_traders.py
+      - name: Publier sur research-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir /tmp/rd && cp research/traders*.json /tmp/rd/
+          if git fetch -q origin research-data; then
+            git checkout -q -B research-data FETCH_HEAD
+          else
+            git checkout --orphan research-data
+            git rm -rfq --cached . && git clean -fdxq
+          fi
+          cp /tmp/rd/traders*.json . && git add traders*.json
+          git commit -qm "traders $(date -u +%F_%H%M)" || exit 0
+          for i in 1 2 3; do git push -q origin research-data && break; git fetch -q origin research-data && git rebase -q FETCH_HEAD || true; sleep 5; done
