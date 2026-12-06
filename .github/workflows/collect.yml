@@ -45,10 +45,21 @@ jobs:
           cache-dependency-path: requirements-extras.txt
       - run: |
           echo "outils Python X désactivés (lecture X par x_guest.mjs)"
-      - run: timeout 600 python collect.py
+      - shell: bash
+        run: |
+          set -o pipefail
+          timeout 600 python collect.py 2>&1 | tee /tmp/collect.log
         env:
           X_AUTH_TOKEN: ${{ secrets.X_AUTH_TOKEN }}
           X_CT0: ${{ secrets.X_CT0 }}
+      - name: Enregistrer l'erreur de la collecte (diagnostic, sans secret)
+        if: failure()
+        shell: bash
+        run: |
+          awk '/Traceback/{f=1} f' /tmp/collect.log | tail -40 > data/collect_error.txt || true
+          [ -s data/collect_error.txt ] || tail -15 /tmp/collect.log | sed -E 's/(token|ct0|key)=[^& ]*/\1=***/Ig' > data/collect_error.txt
+          git config user.name "collecteur"; git config user.email "collecteur@users.noreply.github.com"
+          git add data/collect_error.txt && git commit -m "diagnostic collecte $(date -u +%F_%H%M)" && git pull --rebase -X theirs origin main && git push || true
       - name: Cache des bougies (projections)
         uses: actions/cache@v4
         with:
