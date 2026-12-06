@@ -16,8 +16,8 @@ const out = { at: new Date().toISOString(), tweets: [], errors: {} };
 let PREF = { vip: [], hidden: [] };
 let prevAll = {}; try { prevAll = JSON.parse(fs.readFileSync('data/x_guest.json', 'utf8')); } catch (e) {}
 // X limite à ~50 lectures par quart d'heure : les comptes d'actualité ne sont relus qu'un passage sur deux
-const SKIP_NEWS = LOGGED_OK && Math.floor(Date.now() / 900000) % 2 === 1 && (prevAll.tweets || []).length > 0;
-if (SKIP_NEWS) out.tweets = prevAll.tweets;
+let SKIP_NEWS = LOGGED_OK && Math.floor(Date.now() / 900000) % 2 === 1 && (prevAll.tweets || []).length > 0;
+
 function mergeInflu() {
   const seen = new Set(out.influ.map(t => t.url)), lim = Date.now() - 30 * 86400e3;
   for (const t of (prevAll.influ || [])) if (!seen.has(t.url)) { seen.add(t.url); out.influ.push(t); }
@@ -28,6 +28,24 @@ function mergeInflu() {
 setTimeout(() => { try { mergeInflu(); fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/x_guest.json', JSON.stringify(out, REP)); } catch (e) {} console.log('x_guest: arrêt garde-fou'); process.exit(0); }, 600000).unref();
 const BULL = /\b(beat|surge|soar|jump|rall(y|ies)|upgrade|record|bullish|breakout|deal|rate cut)\b/i, BEAR = /\b(miss|fall|drop|plunge|crash|downgrade|bearish|tariff|sanction|war|ban|probe|lawsuit|hack|default|recession)\b/i;
 const tag = t => { const b = BULL.test(t), r = BEAR.test(t); return b && !r ? 'bull' : r && !b ? 'bear' : 'mix'; };
+// 6 déc. : avec le compte connecté, UNE recherche « from:a OR from:b … » couvre tous les comptes d'actualité à chaque passage
+// (1 lecture au lieu de 9) : plus de passage sauté, une info de Kobeissi ou DeItaone arrive en 15 min au plus au lieu de 30
+if (LOGGED_OK && (cfg.x_accounts || []).length) {
+  try {
+    const q = '(' + cfg.x_accounts.map(h => 'from:' + h).join(' OR ') + ') -filter:replies';
+    const r = await Promise.race([s.fetchSearchTweets(q, 40, SearchMode.Latest), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 15000))]);
+    const tw = ((r && r.tweets) || []).filter(t => t && t.text);
+    if (tw.length) {
+      const seenN = new Set();
+      for (const t of tw) { const url = t.permanentUrl || `https://x.com/${t.username}/status/${t.id}`; if (seenN.has(url)) continue; seenN.add(url);
+        out.tweets.push({ h: t.username, fol: 0, t: (t.timeParsed ? new Date(t.timeParsed) : new Date()).toISOString(), eng: (t.likes || 0) + 2 * (t.retweets || 0), url, fr: t.text.slice(0, 400), tag: tag(t.text) }); }
+      const lim = Date.now() - 18 * 36e5;  // on garde les tweets des passages précédents que la recherche n'a pas renvoyés
+      for (const t of (prevAll.tweets || [])) if (t && t.url && !seenN.has(t.url) && Date.parse(t.t) > lim) { seenN.add(t.url); out.tweets.push(t); }
+      out.news_search = tw.length; SKIP_NEWS = true;
+    }
+  } catch (e) { out.errors.news_search = String(e).slice(0, 160); }
+}
+if (SKIP_NEWS && !out.news_search) out.tweets = prevAll.tweets;
 for (const a of (SKIP_NEWS ? [] : cfg.x_accounts || [])) {
   try {
     let n = 0; const NMAX = String(a).toLowerCase() === 'elonmusk' ? 20 : 12;
