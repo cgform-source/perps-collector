@@ -9,6 +9,8 @@ concurrency:
 permissions:
   contents: write
   actions: write
+env:
+  PYTHONPATH: ${{ github.workspace }}   # charge sitecustomize.py : JSON sans demi-emoji dans tous les scripts
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -45,25 +47,28 @@ jobs:
           cache-dependency-path: requirements-extras.txt
       - run: |
           echo "outils Python X désactivés (lecture X par x_guest.mjs)"
-      - shell: bash
+      # Une panne de collect.py n'arrête plus le reste : les autres étapes tournent, les fichiers sont enregistrés,
+      # et la tâche est quand même marquée en échec tout à la fin pour que ça se voie.
+      - name: Collecte principale (feed.json)
+        id: collect
+        continue-on-error: true
+        shell: bash
         run: |
           set -o pipefail
           timeout 600 python collect.py 2>&1 | tee /tmp/collect.log
         env:
           X_AUTH_TOKEN: ${{ secrets.X_AUTH_TOKEN }}
           X_CT0: ${{ secrets.X_CT0 }}
-      - name: Enregistrer l'erreur de la collecte (diagnostic, sans secret)
-        if: failure()
+      - name: Noter l'erreur de la collecte (diagnostic, sans secret)
+        if: steps.collect.outcome == 'failure'
+        continue-on-error: true
         shell: bash
         run: |
+          rm -f data/feed.json.tmp
           awk '/Traceback/{f=1} f' /tmp/collect.log | tail -40 > data/collect_error.txt || true
-          [ -s data/collect_error.txt ] || tail -15 /tmp/collect.log | sed -E 's/(token|ct0|key)=[^& ]*/\1=***/Ig' > data/collect_error.txt
-          git config user.name "collecteur"; git config user.email "collecteur@users.noreply.github.com"
-          sed -i -E 's/0x[0-9a-fA-F]{8,}/0x…/g' data/collect_error.txt
+          [ -s data/collect_error.txt ] || tail -15 /tmp/collect.log > data/collect_error.txt
+          sed -i -E 's/(token|ct0|key|auth)[=:][^& ]*/\1=***/Ig; s/0x[0-9a-fA-F]{8,}/0x…/g' data/collect_error.txt
           tail -6 data/collect_error.txt | while IFS= read -r l; do echo "::error title=collect.py::${l:0:300}"; done
-          cp data/collect_error.txt /tmp/ce.txt; git stash -u -q || true
-          git pull -q --rebase origin main || true; cp /tmp/ce.txt data/collect_error.txt
-          git add data/collect_error.txt && git commit -q -m "diagnostic collecte $(date -u +%F_%H%M)" && git push -q || true
       - name: Cache des bougies (projections)
         uses: actions/cache@v4
         with:
@@ -137,9 +142,12 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
       - name: Enregistrer feed.json
+        if: always()
         run: |
           git config user.name "collecteur"
           git config user.email "collecteur@users.noreply.github.com"
+          if [ "${{ steps.collect.outcome }}" = "success" ]; then rm -f data/collect_error.txt; fi
+          git add -A data/collect_error.txt 2>/dev/null || true
           for f in data/feed.json data/x_guest.json data/notify_state.json data/following.json data/first_calls.json data/tr_cache.json data/analyst.json data/proj_open.json data/danger_state.json data/radar_state.json data/scen_log.json data/demarre_log.json data/extras_state.json data/extras_keep.json data/signals_state.json data/eliz.json data/eliz_state.json data/news_archive.json data/dosrond.json data/nuit.json config.json; do [ -f "$f" ] && git add "$f"; done
           [ -f data/unlocks_study.json ] && git add data/unlocks_study.json || true
           for f in data/agenda.json data/weekend.json data/sec_seen.json; do [ -f "$f" ] && git add "$f"; done; true
@@ -165,3 +173,8 @@ jobs:
           left=$(( 900 - ($(date +%s) - T0) ))
           if [ $left -gt 0 ]; then sleep $left; fi
           gh api -X POST repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches -f ref=main || true
+      - name: État final de la collecte
+        if: always() && steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::collect.py a échoué : voir data/collect_error.txt (les autres étapes ont quand même tourné)"
+          exit 1

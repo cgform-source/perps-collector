@@ -8,6 +8,10 @@ le navigateur). Quand l'horizon est passé, on regarde ce qui s'est réellement 
 - score de Brier comparé à une référence naïve (fréquences observées), avec intervalle par rééchantillonnage.
 Sortie : feed["scen_cal"] et data/scen_log.json.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, math, os, random, time, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo

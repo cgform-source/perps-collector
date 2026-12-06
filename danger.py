@@ -14,6 +14,10 @@ Tourne après proj.py et avant notify.py (GitHub Actions, gratuit). Lit data/fee
   - garde une mémoire dans data/danger_state.json (une info sortie du flux reste une alerte pendant 12 h).
 Aucun texte d'alerte ne contient de prix ni de pourcentage (anti-spoil).
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, re, sys, time, hashlib, datetime as dt, urllib.request, urllib.parse
 
 FEED = os.environ.get("DANGER_FEED", "data/feed.json")

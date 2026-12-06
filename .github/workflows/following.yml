@@ -7,6 +7,8 @@ on:
         required: true
 permissions:
   contents: write
+env:
+  PYTHONPATH: ${{ github.workspace }}   # charge sitecustomize.py : JSON sans demi-emoji dans tous les scripts
 jobs:
   run:
     runs-on: ubuntu-latest

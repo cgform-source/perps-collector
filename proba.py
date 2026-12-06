@@ -12,6 +12,10 @@ Ce script :
 3. publie un résumé dans feed["proba"].
 Mode mesure uniquement : aucune règle n'est modifiée. Gratuit, aucune clé secrète (clé publique Supabase).
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, math, os, time, urllib.request, urllib.parse
 from datetime import datetime
 from zoneinfo import ZoneInfo

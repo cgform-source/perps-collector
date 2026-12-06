@@ -1,4 +1,8 @@
 """Diagnostic (lecture seule) : pourquoi certains marchés de la liste n'ont pas de projection."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, trader
 os.makedirs("research", exist_ok=True)
 out = {}

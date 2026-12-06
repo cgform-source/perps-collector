@@ -1,5 +1,9 @@
 """Inventaire, 2e passe : Dukascopy (heures et jours par fichier, liste d'actions, débit en parallèle),
 historique journalier Nasdaq, Yahoo par yfinance. Hors production, écrit research/probe2.json."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, lzma, struct, time, urllib.request, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 

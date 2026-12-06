@@ -5,6 +5,10 @@ Règles (calculées sur l'action, exécutées sur le perp HIP-3 juste après la 
   F4  RSI(2) < 5 et clôture > MM200 -> long, sortie à la 1re clôture > MM5 (au plus 10 séances)
   P4  résultats annoncés dans 11 séances -> long, sortie à la clôture de la veille de l'annonce (piste, pas finaliste HIP-3)
   Portage : funding encaissé par un short HYPE / BTC / ETH sur 24 h (suivi du portage couvert)"""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, math, datetime as dt, urllib.request
 
 os.makedirs("research", exist_ok=True)

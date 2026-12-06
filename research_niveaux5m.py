@@ -11,6 +11,10 @@ Mesures sur l'heure suivante (12 bougies) :
  - sens : la clôture 1 h plus tard est revenue du côté d'arrivée de plus de 0,13 % (frais), par rapport à la clôture de j
  - gain moyen d'un trade « contre » le niveau (short si arrivée par en dessous, long si par au-dessus), clôture j -> clôture j+12, frais 0,13 %
 Comparaison : MID et POC contre TÉMOIN. Deux périodes : 1re et 2e moitié des ~17 jours."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 
 import json, time, bisect, urllib.request, statistics as st
 import numpy as np

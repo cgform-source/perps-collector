@@ -2,6 +2,10 @@
 // Limité aux tweets publics des comptes suivis (la recherche par ticker exige un compte).
 import { Scraper, ErrorRateLimitStrategy, SearchMode } from '@the-convocation/twitter-scraper';
 import fs from 'node:fs';
+// Un texte coupé au milieu d'un emoji laisse un demi-caractère que Python refuse ensuite d'écrire
+// (panne du 5 déc. 2026). WF l'enlève ; REP l'applique à tout ce qui est écrit en JSON.
+const WF = s => typeof s === 'string' ? s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '') : s;
+const REP = (k, v) => WF(v);
 const cfg = JSON.parse(fs.readFileSync('config.json', 'utf8'));
 const s = new Scraper({ rateLimitStrategy: new ErrorRateLimitStrategy() });
 // Compte secondaire facultatif (cookies) : donne les tweets les plus RÉCENTS au lieu des tweets « populaires » montrés aux visiteurs.
@@ -21,7 +25,7 @@ function mergeInflu() {
   out.influ = out.influ.filter(t => Date.parse(t.t) > lim && !HX.has(String(t.h).toLowerCase())).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 2500);
 }
 // garde-fou : au bout de 5 min on enregistre ce qu'on a et on s'arrête
-setTimeout(() => { try { mergeInflu(); fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/x_guest.json', JSON.stringify(out)); } catch (e) {} console.log('x_guest: arrêt garde-fou'); process.exit(0); }, 600000).unref();
+setTimeout(() => { try { mergeInflu(); fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/x_guest.json', JSON.stringify(out, REP)); } catch (e) {} console.log('x_guest: arrêt garde-fou'); process.exit(0); }, 600000).unref();
 const BULL = /\b(beat|surge|soar|jump|rall(y|ies)|upgrade|record|bullish|breakout|deal|rate cut)\b/i, BEAR = /\b(miss|fall|drop|plunge|crash|downgrade|bearish|tariff|sanction|war|ban|probe|lawsuit|hack|default|recession)\b/i;
 const tag = t => { const b = BULL.test(t), r = BEAR.test(t); return b && !r ? 'bull' : r && !b ? 'bear' : 'mix'; };
 for (const a of (SKIP_NEWS ? [] : cfg.x_accounts || [])) {
@@ -42,7 +46,7 @@ try {
   const seenA = new Set(arc.map(t => t.url)), limA = Date.now() - 30 * 86400e3;
   for (const t of out.tweets) if (t.url && !seenA.has(t.url)) { seenA.add(t.url); arc.push(t); }
   arc = arc.filter(t => Date.parse(t.t) > limA).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 6000);
-  fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/news_archive.json', JSON.stringify({ at: new Date().toISOString(), tweets: arc }));
+  fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/news_archive.json', JSON.stringify({ at: new Date().toISOString(), tweets: arc }, REP));
 } catch (e) { console.log('archive news', String(e).slice(0, 120)); }
 out.influ = [];
 let prevProf = prevAll.influ_prof || {};
@@ -56,7 +60,7 @@ const HID = new Set((PREF.hidden || []).map(h => String(h).toLowerCase()));
 const NEWX = [];
 { const low = new Set((cfg.influencers || []).map(h => h.toLowerCase()));
   for (const h of (PREF.extra || [])) { const x = String(h).trim().replace(/^@/, ''); if (/^[A-Za-z0-9_]{1,15}$/.test(x) && !low.has(x.toLowerCase())) { cfg.influencers.push(x); low.add(x.toLowerCase()); NEWX.push(x); } }
-  if (NEWX.length) { try { const disk = JSON.parse(fs.readFileSync('config.json', 'utf8')); disk.influencers = cfg.influencers; fs.writeFileSync('config.json', JSON.stringify(disk, null, 1)); } catch (e) { out.errors.extra = String(e).slice(0, 80); } } }
+  if (NEWX.length) { try { const disk = JSON.parse(fs.readFileSync('config.json', 'utf8')); disk.influencers = cfg.influencers; fs.writeFileSync('config.json', JSON.stringify(disk, REP, 1)); } catch (e) { out.errors.extra = String(e).slice(0, 80); } } }
 cfg.influ_vip = [...(PREF.vip || []), ...(cfg.influ_vip || [])];
 const INF = (cfg.influencers || []).filter(h => !HID.has(h.toLowerCase())), SL = LOGGED_OK ? 80 : 40;
 const INFL = new Set((cfg.influencers || []).map(h => String(h).toLowerCase()));
@@ -150,5 +154,5 @@ for (const a of direct) {
 }
 mergeInflu();
 fs.mkdirSync('data', { recursive: true });
-fs.writeFileSync('data/x_guest.json', JSON.stringify(out));
+fs.writeFileSync('data/x_guest.json', JSON.stringify(out, REP));
 console.log('x_guest', out.tweets.length, Object.keys(out.errors).length);

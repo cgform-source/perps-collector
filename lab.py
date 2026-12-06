@@ -11,6 +11,10 @@ Ce que ce script mesure, sur ~7 mois de bougies 1 h Hyperliquid (sans regard ver
 Verdict d'un groupe : favorable si tout l'intervalle est au-dessus de 0, défavorable s'il est sous 0, sinon indéterminé.
 Résultat : data/lab.json.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, bisect, random, math, datetime as dt
 from zoneinfo import ZoneInfo
 import trader

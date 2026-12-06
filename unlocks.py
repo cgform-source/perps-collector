@@ -7,6 +7,10 @@ Pour chaque unlock daté (liste publique tirée des prospectus, data/unlocks_eve
 - pour les unlocks à venir dans les 30 jours : 20 et 5 dernières séances.
 Aucune probabilité tant qu'il y a moins de 10 unlocks mesurés. Sortie : data/unlocks_study.json (aucune donnée personnelle).
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, urllib.request
 from datetime import datetime, timezone
 

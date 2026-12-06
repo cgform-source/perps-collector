@@ -5,6 +5,10 @@ Sans regard vers le futur : à chaque point, seules les bougies déjà terminée
 Les données sans historique gratuit (funding, open interest, carnet, sentiment, analystes) sont absentes du test :
 il mesure la partie graphique du moteur. Résultat : data/backtest.json.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, sys, bisect, datetime as dt
 import trader
 

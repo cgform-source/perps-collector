@@ -3,6 +3,10 @@ Tourne sur GitHub Actions (gratuit) 3 fois par jour et écrit data/feed.json.
 Sources : X/Twitter (via Scweet + cookie d'un compte X secondaire), Truth Social de Trump (archive trumpstruth.org),
 Reddit, actualités mondiales à risque (GDELT), enlèvements liés à la crypto en France (GDELT), calendrier de la Fed.
 Chaque source est indépendante : si l'une échoue, les autres sont quand même écrites."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, html, urllib.error, re, time, datetime as dt, traceback, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; perps-dashboard-collector/1.0)"}
@@ -1083,16 +1087,22 @@ def _safe(o, d=0):  # NaN/Infini interdits en JSON (le navigateur refuserait tou
     if isinstance(o, float):
         return o if o == o and o not in (float("inf"), float("-inf")) else None
     if isinstance(o, dict):
-        return {str(k): _safe(v, d + 1) for k, v in o.items()}
+        return {_safe(str(k), d + 1): _safe(v, d + 1) for k, v in o.items()}
     if isinstance(o, (list, tuple, set)):
         return [_safe(v, d + 1) for v in o]
-    return o if o is None or isinstance(o, (str, int, bool)) else str(o)
+    if isinstance(o, str):
+        try:
+            o.encode("utf-8")
+            return o
+        except UnicodeEncodeError:   # demi-emoji : la cause de la panne du 5 déc. 2026
+            return o.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    return o if o is None or isinstance(o, (int, bool)) else str(o)
 _tmp = "data/feed.json.tmp"
 _CLEAN = {}
 for _k, _v in OUT.items():  # une clé illisible est retirée, jamais tout le fichier
     try:
         _CLEAN[_k] = _safe(_v)
-        json.dumps(_CLEAN[_k], allow_nan=False)
+        json.dumps(_CLEAN[_k], allow_nan=False, ensure_ascii=False).encode("utf-8")   # même contrôle que l'écriture réelle
     except Exception as e:
         _CLEAN.pop(_k, None)
         ERRS.append({"src": "json:" + str(_k), "err": type(e).__name__, "msg": _clean(e)})

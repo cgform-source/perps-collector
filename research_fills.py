@@ -1,6 +1,10 @@
 """Recherche C10, hors production : tous les ordres exécutés (fills) d'une liste de portefeuilles publics depuis mars 2025
 (API publique Hyperliquid, les 10 000 derniers par portefeuille au plus), plus les bougies journalières et horaires des
 marchés qu'ils ont tradés. Écrit research/fills_<tag>.json.gz et research/candles_*_<tag>.json.gz (branche research-data)."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import gzip, json, os, time
 import trader
 

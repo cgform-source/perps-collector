@@ -9,6 +9,10 @@ Chaque projection est ensuite SUIVIE : entrée déclenchée ou non, cible ou sto
 résultat en multiples du risque (R), direction juste ou fausse à l'échéance. Les statistiques
 servent à calibrer la confiance des projections suivantes.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, math, os, time, urllib.request, datetime as dt
 from zoneinfo import ZoneInfo
 

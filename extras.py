@@ -10,6 +10,10 @@
 Chaque partie a sa cadence et son budget de temps ; une erreur n'arrête pas les autres. Aucune donnée personnelle.
 Sortie : feed["predict"], feed["gnews"], feed["alert_text"], feed["anom"], feed["trendl"] ; état : data/extras_state.json.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import hashlib, json, math, os, re, time, urllib.request, urllib.parse
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")

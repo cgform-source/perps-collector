@@ -4,6 +4,10 @@ premières / indices / non cotées), mouvement de nuit M = prix à 9 h 30 NY (cl
 clôture de la veille (bougie de 15 h 45) − 1. Si |M| ≥ 0,5 % : position fictive dans le sens de M à 9 h 30, sortie à 11 h 30 NY
 (clôture de la bougie de 11 h 15), frais 0,13 % aller-retour. Résultat par action et moyenne du jour.
 Écrit data/nuit.json (public : uniquement des prix de marché)."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, urllib.request, urllib.error, datetime as dtm
 from zoneinfo import ZoneInfo
 

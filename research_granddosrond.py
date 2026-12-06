@@ -7,6 +7,10 @@
  - mesures : le prix touche-t-il S + 0,3 ATR dans 1 h / 4 h ? la clôture 1 h / 4 h plus tard est-elle plus basse de plus de 0,13 % ?
  - contrôle de distance (ajouté après le 1er résultat) : mêmes comparaisons par tranche d'écart au support (1,5-3 / 3-5 / 5+ ATR)
  - un signal au plus toutes les 12 bougies par marché ; deux périodes : 1re et 2e moitié des ~17 jours."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 
 
 import json, time, bisect, urllib.request, statistics as st

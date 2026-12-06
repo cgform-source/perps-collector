@@ -3,6 +3,10 @@ Dos rond : le prix revient-il à S + 0,3 ATR dans 1 h / 4 h, contre les rebonds 
 Autres figures : le prix a-t-il bougé dans le sens attendu (au-delà de 0,13 % de frais) 1 h et 4 h après ? Référence : toutes les bougies.
 Deux périodes : 1re et 2e moitié des ~17 jours disponibles.
 Mêmes règles que le tableau de bord (figures chartistes). Données publiques Hyperliquid uniquement."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, bisect, urllib.request, statistics as st
 import numpy as np
 URL = "https://api.hyperliquid.xyz/info"

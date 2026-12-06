@@ -1,4 +1,8 @@
 """Scan ponctuel des marchés qui « rangent » en 5 min (maquette du radar Ranges, 3 déc.). Données publiques Hyperliquid."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, urllib.request
 URL = "https://api.hyperliquid.xyz/info"; IV = 300000
 

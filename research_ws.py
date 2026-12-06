@@ -1,3 +1,7 @@
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import asyncio,json,time,websockets
 async def main():
     async with websockets.connect('wss://api.hyperliquid.xyz/ws',max_size=None) as ws:

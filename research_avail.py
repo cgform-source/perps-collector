@@ -1,4 +1,8 @@
 """Lecture seule : quels marchés liés au post-quantique existent sur Hyperliquid (tous les dex HIP-3 + perps crypto + spot)."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, trader
 os.makedirs("research", exist_ok=True)
 WANT = {"NET", "CRWD", "PANW", "ZS", "FTNT", "AKAM", "OKTA", "S", "IBM", "IONQ", "RGTI", "QBTS", "QUBT", "LAES", "ARQQ", "BTQ", "QTUM",

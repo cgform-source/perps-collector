@@ -1,6 +1,10 @@
 // Récupère la liste publique des comptes suivis par un utilisateur X, sans connexion si X le permet.
 import { Scraper } from '@the-convocation/twitter-scraper';
 import fs from 'node:fs';
+// Un texte coupé au milieu d'un emoji laisse un demi-caractère que Python refuse ensuite d'écrire
+// (panne du 5 déc. 2026). WF l'enlève ; REP l'applique à tout ce qui est écrit en JSON.
+const WF = s => typeof s === 'string' ? s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '') : s;
+const REP = (k, v) => WF(v);
 const user = process.argv[2];
 const s = new Scraper();
 let logged = false;
@@ -14,7 +18,7 @@ try {
   } catch (e) { out.error = 'following: ' + String(e).slice(0, 300); }
 } catch (e) { out.error = 'profile: ' + String(e).slice(0, 300); }
 fs.mkdirSync('data', { recursive: true });
-fs.writeFileSync('data/following.json', JSON.stringify(out, null, 1));
+fs.writeFileSync('data/following.json', JSON.stringify(out, REP, 1));
 // ajoute automatiquement les comptes suivis à la liste des influenceurs
-if (out.following.length) { const cfg = JSON.parse(fs.readFileSync('config.json', 'utf8')); const low = new Set((cfg.influencers || []).map(h => h.toLowerCase())); for (const f of out.following) if (!low.has(f.h.toLowerCase())) { cfg.influencers.push(f.h); low.add(f.h.toLowerCase()); } fs.writeFileSync('config.json', JSON.stringify(cfg, null, 1)); }
+if (out.following.length) { const cfg = JSON.parse(fs.readFileSync('config.json', 'utf8')); const low = new Set((cfg.influencers || []).map(h => h.toLowerCase())); for (const f of out.following) if (!low.has(f.h.toLowerCase())) { cfg.influencers.push(f.h); low.add(f.h.toLowerCase()); } fs.writeFileSync('config.json', JSON.stringify(cfg, REP, 1)); }
 console.log(out.profile, out.following.length, out.error);

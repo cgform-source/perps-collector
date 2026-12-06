@@ -6,6 +6,10 @@
   maintenus à la main dans data/agenda_events.json (communiqués officiels, avec leur source).
 Sortie : data/agenda.json (aucune donnée personnelle).
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 

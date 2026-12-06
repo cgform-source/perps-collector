@@ -22,6 +22,10 @@ Zone = niveau ± 0,2 ATR 4 h (même largeur pour tous). Seul le plus proche supp
    (m = 0,35 / 0,5 / 1 ATR 4 h) ; cède : l'inverse ; ni l'un ni l'autre : indécis
  - endroit du retournement : pour les contacts qui tiennent, le prix s'est-il retourné DANS la zone (pas au-delà) ?
 Deux périodes : 1re et 2e moitié de chaque fenêtre."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, bisect, random, urllib.request
 
 URL = "https://api.hyperliquid.xyz/info"

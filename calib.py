@@ -8,6 +8,10 @@
 - paired(a, b) : même chose pour comparer deux méthodes sur les mêmes cas.
 Si la bibliothèque venn-abers n'est pas installée, on se rabat sur la régression isotonique de scikit-learn.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import random
 
 GRID = [i / 20 for i in range(21)]

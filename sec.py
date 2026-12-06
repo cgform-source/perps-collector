@@ -1,6 +1,10 @@
 """Documents officiels de la SEC (gratuit) : annonces importantes (8-K) et transactions des dirigeants (formulaire 4)
 des 7 derniers jours pour les actions suivies. API officielle data.sec.gov (celle qu'utilise edgartools), avec une
 identité déclarée comme l'exige la SEC. Rafraîchi toutes les 2 h. Sortie : feed["sec"]."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, re, time, urllib.request
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")

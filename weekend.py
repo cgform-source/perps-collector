@@ -8,6 +8,10 @@ Test honnête sur tout l'historique horaire des perps actions Hyperliquid (dex x
 Résultat : k refermés sur n, intervalle de Wilson à 95 %, comparé à la même mesure sur les nuits de semaine
 (un écart se referme rarement par hasard en 2 heures : la référence n’est pas 50 %). Lundis fériés exclus. Sortie : data/weekend.json.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, math, os, time, urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo

@@ -2,6 +2,10 @@
 et test honnête « copier les 10 premiers ». Données 100 % publiques (classement officiel, positions et ordres publics).
 Écrit research/traders.json (classement + positions du moment + résumé du test) et research/traders_state.json (état du test).
 Mode complet (classement recalculé) la nuit ou si l'état est absent ; sinon mode horaire (positions + test seulement)."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, sys, time, math, urllib.request
 import trader
 

@@ -8,6 +8,10 @@ La clé privée VAPID est un secret GitHub : VAPID_PRIVATE. Sans elle, rien n'es
 Le texte d'une notification ne contient jamais de prix (anti-spoil).
 Alertes graves (danger.py) : envoyées même pendant les heures calmes, car une info dangereuse n'attend pas le matin.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, re, sys, time, datetime, urllib.request, urllib.parse
 try:
     from danger import nonum  # retire prix et pourcentages d'un texte (anti-spoil)

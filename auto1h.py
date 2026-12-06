@@ -7,6 +7,10 @@ beaucoup de moments différents (nuit, matin, ouverture US, soir, week-end). Le 
 version des scénarios (sans l'avis des réseaux, calculé seulement dans le navigateur), dans la même table que les figées
 à la main (propriétaire « collecteur »). proba.py tranche les verdicts, ml.py ajoute l'avis de Chronos.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, urllib.request
 from datetime import datetime, timedelta
 import scen

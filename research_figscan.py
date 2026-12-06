@@ -1,5 +1,9 @@
 """Scan ponctuel : quels marchés montrent un dos rond (ou une autre figure) en ce moment, en 15 min et 1 h.
 Mêmes règles que le tableau de bord (figures chartistes). Données publiques Hyperliquid uniquement."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, bisect, urllib.request
 import numpy as np
 URL = "https://api.hyperliquid.xyz/info"

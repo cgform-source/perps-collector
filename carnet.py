@@ -2,6 +2,10 @@
 Toutes les 60 s, pour ~30 marchés : les 20 meilleurs niveaux de chaque côté (fin) et 20 niveaux regroupés (large, ±1 % environ).
 Écrit research/carnet_AAAA-MM-JJ.json.gz (publié sur la branche research-data). Sert à tester plus tard si les « murs »
 d'ordres et leur position expliquent qu'un bord de range tienne ou casse."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, gzip, os, urllib.request, urllib.error, datetime as dtm
 
 URL = "https://api.hyperliquid.xyz/info"

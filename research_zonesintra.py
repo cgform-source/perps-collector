@@ -12,6 +12,10 @@ Mesures sur l'heure suivante (12 bougies), départ = clôture de j :
  - cassure : une clôture à plus de 0,3 ATR au-delà de la zone (sous le bas d'un support)
  - trade dans le sens du rebond, clôture j -> clôture j+12, frais 0,13 %
 Comparaison : zones (≥ 3 contacts) contre témoins A et B. Deux périodes : 1re et 2e moitié des ~17 jours. Actions du dex xyz (50 plus gros volumes)."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, random, urllib.request, math
 URL = "https://api.hyperliquid.xyz/info"
 def post(b, k=0):

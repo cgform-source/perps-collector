@@ -16,6 +16,10 @@ PISTE 6 · Le Nasdaq (xyz:XYZ100) en avance sur les actions ? (bougies 5 min, ~1
 Deux périodes (1re et 2e moitié) pour chaque piste.
 2e passage (après le 1er) : attente et nouvel essai quand Hyperliquid limite le débit (le 1er passage avait perdu les pistes 5 et 6) ;
 piste 3 : en plus, résultat par jour (toutes les actions d'un même matin bougent ensemble) avec intervalle par tirage des jours."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, urllib.request, urllib.error, random, statistics as st, datetime as dtm
 from zoneinfo import ZoneInfo
 

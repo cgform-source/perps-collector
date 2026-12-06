@@ -12,6 +12,10 @@
 Entre deux heures, le script ne fait que remettre ses derniers résultats dans feed.json (collect.py le réécrit).
 Gratuit : tout tourne sur GitHub Actions, modèles publics téléchargés depuis Hugging Face et gardés en cache.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, math, os, sys, time, urllib.request
 from datetime import datetime, timezone
 

@@ -13,6 +13,10 @@ Sources, toutes gratuites et sans clé :
 Écrit feed["radar"] (rangées, briefing, notifications) et data/radar_state.json.
 Le texte des notifications ne contient jamais de prix (anti-spoil). Aucun ordre n'est passé.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, datetime as dt, urllib.request, urllib.parse
 from zoneinfo import ZoneInfo
 

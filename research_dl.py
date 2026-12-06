@@ -5,6 +5,10 @@
   hl    Hyperliquid : liste des marchés, bougies journalières depuis l'ouverture, funding complet
   bn    Binance (archives publiques) : bougies 1 h BTC, ETH, SOL depuis 2018 et funding des futures
 Parts en parallèle : RSHARD / RNSHARDS. Écrit research/<mode>_<part>.json.gz."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import gzip, io, json, os, sys, time, zipfile, urllib.request, datetime as dt
 
 MODE = sys.argv[1]

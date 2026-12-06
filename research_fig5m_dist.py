@@ -4,6 +4,10 @@ Autres figures : le prix a-t-il bougé dans le sens attendu (au-delà de 0,13 % 
 Deux périodes : 1re et 2e moitié des ~17 jours disponibles.
 Contrôle ajouté (3 déc., 18 h) : retour au creux par tranche d'écart au creux (0,8-1,5 / 1,5-2,5 / 2,5+ ATR).
 Mêmes règles que le tableau de bord (figures chartistes). Données publiques Hyperliquid uniquement."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, bisect, urllib.request, statistics as st
 import numpy as np
 URL = "https://api.hyperliquid.xyz/info"

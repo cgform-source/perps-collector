@@ -1,3 +1,7 @@
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 # GitHub ne déclenche jamais les tâches planifiées (cron) de ce dépôt.
 # À chaque collecte, ce script regarde quand chaque tâche a tourné pour la dernière fois
 # et la relance si elle est due. Aucune donnée personnelle, aucun ordre.

@@ -6,6 +6,10 @@ Stop : extrême du balayage ± 0,1 ATR (24 h). Risque accepté 0,25 % à 3 %. 50
 reste au niveau d'après (plafond 5 R), sortie forcée après 72 h. Une position à la fois par marché. Résultats en R, frais de 0,13 % aller-retour déduits.
 Backtest BTC 2018-2026 : −0,26 R par trade en moyenne (le déclencheur seul perd) ; ce suivi sert à mesurer en direct, pas à trader.
 Lit data/eliz_state.json, écrit data/eliz.json (pour le dashboard) et data/eliz_state.json. Tourne au plus une fois par heure."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, math, datetime as dt
 import trader
 

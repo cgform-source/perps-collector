@@ -8,6 +8,8 @@ permissions:
 concurrency:
   group: research-data
   cancel-in-progress: false
+env:
+  PYTHONPATH: ${{ github.workspace }}   # charge sitecustomize.py : JSON sans demi-emoji dans tous les scripts
 jobs:
   traders:
     runs-on: ubuntu-latest

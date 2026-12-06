@@ -9,6 +9,10 @@ Ordres (une position à la fois par marché, niveaux recalculés à chaque bougi
  - sortie forcée après 2 h ; si stop et objectif dans la même bougie, on compte le stop
 Frais : 0,13 % aller-retour (prudent) et 0,07 % (ordres limites). Résultats en % du prix (sans levier).
 Deux périodes : 1re et 2e moitié des ~17 jours ; détail pour xyz:GOOGL et pour les 10 marchés au couloir le plus large en moyenne."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, time, urllib.request, statistics as st
 
 URL = "https://api.hyperliquid.xyz/info"

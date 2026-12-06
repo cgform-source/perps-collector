@@ -3,6 +3,10 @@ de la volatilité 4 h de la projection, avec les mêmes règles que la page. Si 
 évènement de notification est préparé (texte sans aucun prix : anti-spoil). Seuls les actifs suivis sont vérifiés :
 ceux de la Grille (grid_prefs) et ceux que l'appareil déclare détenir (prefs.held).
 Sortie : feed["signals"] = {"at", "by": {coin: {...}}, "push": [...]}. Gratuit, aucune clé."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, urllib.request
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")

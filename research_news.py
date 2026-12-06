@@ -1,3 +1,7 @@
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 # Étude d'événement : un tweet qui cite un actif fait-il bouger son prix ?
 # Règles fixées AVANT de regarder les résultats :
 #  - un événement = un tweet (hors retweet) qui cite l'actif ; même actif cité dans les 30 min précédentes -> ignoré

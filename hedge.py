@@ -11,6 +11,10 @@ Raisons mesurées :
 Les résultats d'entreprise ne sont pas mesurés : pas d'historique fiable des dates ici.
 Sortie : data/hedge.json (aucune donnée personnelle).
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, math, os, random, time
 import trader
 

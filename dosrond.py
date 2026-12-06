@@ -4,6 +4,10 @@
 Ensuite on regarde ce que le prix a réellement fait : a-t-il touché le creux (creux + 0,3 ATR 5 min) dans l'heure, dans les 4 h,
 avant la clôture US (22 h Paris) pour les actions, dans les 24 h ; plus bas atteint ; a-t-il au contraire refait un plus haut au-dessus de l'arc ?
 Écrit data/dosrond.json (public : uniquement des prix de marché)."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, urllib.request, datetime as dtm
 from zoneinfo import ZoneInfo
 

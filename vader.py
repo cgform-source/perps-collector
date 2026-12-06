@@ -1,5 +1,9 @@
 """Ton des posts (challenger, aucune règle changée) : lecture VADER des tweets suivis et des messages StockTwits des
 dernières 24 h, par actif. Gratuit, sans IA payante. Sortie : feed["vader"] = {SYM: {s, pos, neg, n}}."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, subprocess, sys, time
 from datetime import datetime
 

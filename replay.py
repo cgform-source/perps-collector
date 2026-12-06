@@ -9,6 +9,10 @@ Résultats en R (1 R = l'écart entre le seuil et le stop), frais estimés compr
 Aucun montant en dollars : ce sont des faits sur le passé, pas des trades simulés avec ton argent.
 Résultat : data/replay.json.
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, math, random, bisect, datetime as dt
 from zoneinfo import ZoneInfo
 import trader

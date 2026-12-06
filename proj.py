@@ -3,6 +3,10 @@
 Fichiers : data/proj_open.json (projections en cours), data/proj_cache.json (bougies jour + historique OI),
 data/proj/AAAA-MM.json (projections terminées, gardées pour les statistiques).
 """
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import json, os, time, signal, urllib.request, datetime as dt
 import trader
 

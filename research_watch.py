@@ -2,6 +2,10 @@
 Hyperliquid et note chaque ouverture, renforcement, allègement ou fermeture. Sert à vérifier, sur des entrées jamais vues,
 si le prix part ensuite dans leur sens. Aucun effet sur le collecteur ni sur le dashboard.
 Lit et écrit research/watch_state.json et research/watch_log.jsonl.gz (branche research-data)."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import gzip, json, os, sys, time
 import trader
 

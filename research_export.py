@@ -1,5 +1,9 @@
 """Export de bougies pour la recherche hors production (aucun effet sur le collecteur ni sur le dashboard).
 Écrit research/*.json.gz, publiés sur une branche à part (research-data)."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import gzip, json, os, time
 import trader
 

@@ -1,5 +1,9 @@
 """Recherche hors production : inventaire des sources de données gratuites, vues depuis GitHub Actions.
 Pour chaque source : joignable ou non, nombre de lignes, première et dernière date. Écrit research/probe.json."""
+try:
+    import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
+except Exception:
+    pass
 import gzip, io, json, lzma, struct, time, urllib.request, zipfile, datetime as dt
 
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
