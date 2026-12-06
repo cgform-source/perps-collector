@@ -31,6 +31,10 @@ PROFILS = [
     {"User-Agent": "Perps Dashboard Collector collecteur@users.noreply.github.com", "Accept-Encoding": "gzip, deflate", "Accept": "application/json, text/html;q=0.9, */*;q=0.8"},
     {"User-Agent": "perps-collector collecteur@users.noreply.github.com", "Accept-Encoding": "identity"},
 ]
+# Identité déclarée en secret GitHub (facultatif) : SEC_UA = « Nom contact@domaine », le format demandé par la SEC.
+# Elle n'est jamais écrite dans le dépôt ni dans les journaux ; si elle existe, elle est essayée en premier.
+if os.environ.get("SEC_UA", "").strip():
+    PROFILS.insert(0, {"User-Agent": os.environ["SEC_UA"].strip(), "Accept-Encoding": "gzip, deflate"})
 ETAT = {"ok": None, "why": ""}
 
 

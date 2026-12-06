@@ -105,6 +105,8 @@ jobs:
       - name: Documents officiels SEC (8-K, dirigeants)
         continue-on-error: true
         run: timeout 240 python sec.py || echo "sec indisponible"
+        env:
+          SEC_UA: ${{ secrets.SEC_UA }}   # facultatif : identité déclarée exigée par la SEC (jamais dans le dépôt)
       - name: Unlocks (prix avant et après chaque fin de blocage, onglet Agenda)
         continue-on-error: true
         run: timeout 120 python unlocks.py || echo "unlocks indisponibles"
