@@ -1077,15 +1077,29 @@ try:  # projections : gardées du passage précédent tant que proj.py ne les a 
 except Exception:
     pass
 os.makedirs("data", exist_ok=True)
-def _safe(o):  # NaN/Infini interdits en JSON (le navigateur refuserait tout le fichier)
+def _safe(o, d=0):  # NaN/Infini interdits en JSON (le navigateur refuserait tout le fichier)
+    if d > 40:
+        raise ValueError("structure trop profonde ou circulaire")
     if isinstance(o, float):
         return o if o == o and o not in (float("inf"), float("-inf")) else None
     if isinstance(o, dict):
-        return {str(k): _safe(v) for k, v in o.items()}
+        return {str(k): _safe(v, d + 1) for k, v in o.items()}
     if isinstance(o, (list, tuple, set)):
-        return [_safe(v) for v in o]
+        return [_safe(v, d + 1) for v in o]
     return o if o is None or isinstance(o, (str, int, bool)) else str(o)
 _tmp = "data/feed.json.tmp"
-json.dump(_safe(OUT), open(_tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+_CLEAN = {}
+for _k, _v in OUT.items():  # une clé illisible est retirée, jamais tout le fichier
+    try:
+        _CLEAN[_k] = _safe(_v)
+        json.dumps(_CLEAN[_k], allow_nan=False)
+    except Exception as e:
+        _CLEAN.pop(_k, None)
+        ERRS.append({"src": "json:" + str(_k), "err": type(e).__name__, "msg": _clean(e)})
+_CLEAN["errs"] = ERRS
+json.dump(_CLEAN, open(_tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 os.replace(_tmp, "data/feed.json")
-print("ok", {k: (len(v) if hasattr(v, "__len__") else v) for k, v in OUT.items() if k != "generated"})
+try:
+    print("ok", {k: (len(v) if hasattr(v, "__len__") else v) for k, v in _CLEAN.items() if k != "generated"})
+except Exception:
+    print("ok")
