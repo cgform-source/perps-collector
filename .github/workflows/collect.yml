@@ -59,7 +59,11 @@ jobs:
           awk '/Traceback/{f=1} f' /tmp/collect.log | tail -40 > data/collect_error.txt || true
           [ -s data/collect_error.txt ] || tail -15 /tmp/collect.log | sed -E 's/(token|ct0|key)=[^& ]*/\1=***/Ig' > data/collect_error.txt
           git config user.name "collecteur"; git config user.email "collecteur@users.noreply.github.com"
-          git add data/collect_error.txt && git commit -m "diagnostic collecte $(date -u +%F_%H%M)" && git pull --rebase -X theirs origin main && git push || true
+          sed -i -E 's/0x[0-9a-fA-F]{8,}/0x…/g' data/collect_error.txt
+          tail -6 data/collect_error.txt | while IFS= read -r l; do echo "::error title=collect.py::${l:0:300}"; done
+          cp data/collect_error.txt /tmp/ce.txt; git stash -u -q || true
+          git pull -q --rebase origin main || true; cp /tmp/ce.txt data/collect_error.txt
+          git add data/collect_error.txt && git commit -q -m "diagnostic collecte $(date -u +%F_%H%M)" && git push -q || true
       - name: Cache des bougies (projections)
         uses: actions/cache@v4
         with:

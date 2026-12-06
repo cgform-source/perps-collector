@@ -1056,8 +1056,20 @@ def follow():
     R.sort(key=lambda r: -r["score"])
     return R[:40]
 
+import traceback as _tb, re as _re, sys
+def _clean(m):  # aucune adresse, aucun paramètre d'URL, aucun jeton dans la trace publique
+    m = _re.sub(r"0x[0-9a-fA-F]{8,}", "0x…", str(m))
+    m = _re.sub(r"\?[^\s'\"]*", "?…", m)
+    return _re.sub(r"(token|ct0|key|auth)[=:]\S+", r"\1=***", m, flags=_re.I)[:200]
+ERRS = []
 for fn in (x_feed, top, eu, metals, influ, tokens, callpx, firsts, callstats, follow, stocktwits, trump, trends, analyst, risks, kidnap, fed):
-    fn()
+    try:  # une source en panne ne doit jamais bloquer tout le fil
+        fn()
+    except Exception as e:
+        _last = _tb.extract_tb(e.__traceback__)[-1]
+        ERRS.append({"src": fn.__name__, "err": type(e).__name__, "msg": _clean(e), "line": _last.lineno})
+        print("source en panne :", fn.__name__, type(e).__name__, _clean(e), "ligne", _last.lineno, file=sys.stderr)
+OUT["errs"] = ERRS
 try:  # projections : gardées du passage précédent tant que proj.py ne les a pas remplacées (le dashboard vérifie leur fraîcheur)
     _pp = json.load(open("data/feed.json", encoding="utf-8")).get("proj")
     if _pp:
@@ -1065,5 +1077,15 @@ try:  # projections : gardées du passage précédent tant que proj.py ne les a 
 except Exception:
     pass
 os.makedirs("data", exist_ok=True)
-json.dump(OUT, open("data/feed.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+def _safe(o):  # NaN/Infini interdits en JSON (le navigateur refuserait tout le fichier)
+    if isinstance(o, float):
+        return o if o == o and o not in (float("inf"), float("-inf")) else None
+    if isinstance(o, dict):
+        return {str(k): _safe(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple, set)):
+        return [_safe(v) for v in o]
+    return o if o is None or isinstance(o, (str, int, bool)) else str(o)
+_tmp = "data/feed.json.tmp"
+json.dump(_safe(OUT), open(_tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+os.replace(_tmp, "data/feed.json")
 print("ok", {k: (len(v) if hasattr(v, "__len__") else v) for k, v in OUT.items() if k != "generated"})
