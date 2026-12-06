@@ -1,0 +1,9 @@
+{"src":"Prospectus et presse (liste publique, maintenue à la main)","events":[
+{"c":"xyz:SPCX","d":"2026-08-06","q":911500000,"t":"1er unlock (après les résultats du T2)"},
+{"c":"xyz:SKHY","d":"2026-10-08","q":null,"t":"Fin du blocage US"},
+{"c":"xyz:SPCX","d":"2026-12-08","q":797600000,"t":"Fin du blocage de 180 jours"},
+{"c":"xyz:ANT","d":"2026-12-15","q":303000000,"t":"1er unlock des gros porteurs"},
+{"c":"xyz:ANT","d":"2027-01-05","q":303000000,"t":"2e unlock"},
+{"c":"xyz:ANT","d":"2027-01-19","q":353000000,"t":"3e unlock"},
+{"c":"xyz:ANT","d":"2027-02-02","q":353000000,"t":"4e unlock"},
+{"c":"xyz:SPCX","d":"2027-06-14","q":6400000000,"t":"Elon Musk et grands actionnaires"}]}
