@@ -1,6 +1,0 @@
-Traceback (most recent call last):
-  File "/home/runner/work/perps-collector/perps-collector/collect.py", line 1100, in <module>
-    json.dump(_CLEAN, open(_tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py", line 180, in dump
-    fp.write(chunk)
-UnicodeEncodeError: 'utf-8' codec can't encode character '\ud83d' in position 509: surrogates not allowed
