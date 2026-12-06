@@ -95,13 +95,13 @@ def hh(h):
 
 # ---------------------------------------------------------------- données externes (avec cache)
 def earnings(stocks, cache):
-    """Calendrier Nasdaq des 10 prochains jours ouvrés, rafraîchi toutes les 12 h."""
+    """Calendrier Nasdaq des 45 prochains jours (≈ 32 jours ouvrés), rafraîchi toutes les 12 h (onglet Agenda)."""
     old = cache.get("earn") or {}
     if old.get("at") and NOW - old["at"] < 12 * 3600e3:
         return old.get("by") or {}
     by, ok = {}, 0
     d = paris().date()
-    for k in range(15):
+    for k in range(45):
         day = d + dt.timedelta(days=k)
         if day.weekday() >= 5:
             continue
