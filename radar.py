@@ -308,7 +308,7 @@ def main():
     earn_by = earnings(stocks, cache)
     close_by = closes(stocks, cache)
     fund_by = funding(cryptos, cache)
-    grave = {d.get("coin") for d in (F.get("danger") or []) if isinstance(d, dict) and d.get("active") and d.get("lvl") == "grave"}
+    grave = {d.get("coin") for d in (F.get("danger") or []) if isinstance(d, dict) and d.get("active") and d.get("lvl") == "grave" and not d.get("denied") and d.get("kind", "grave") == "grave"}
     cal = [e for e in ((F.get("proj") or {}).get("cal") or []) if isinstance(e, list) and len(e) == 2]
     rows = []
     for c in coins:

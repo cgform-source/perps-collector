@@ -153,8 +153,8 @@ CATS = [(k, fam, g, d, [(re.compile(p, I), c) for p, c in pats]) for k, fam, g, 
 CAT_FR = {"export": "exportations illégales / puces restreintes", "export_pol": "contrôles à l'exportation", "fraud": "fraude ou poursuites pénales",
           "halt": "suspension de cotation, faillite ou retraits bloqués", "hack": "piratage", "rug": "effondrement ou perte d'ancrage", "ban": "interdiction ou sanctions",
           "takeover": "rachat annoncé (hausse brutale possible)", "guidance": "objectifs abaissés / résultats décevants", "legal": "enquête ou procès",
-          "mgmt": "départ d'un dirigeant", "macro": "choc géopolitique ou de marché", "move": "chute brutale signalée"}
-FAM_FR = {"export": "exportations", "legal": "justice", "halt": "cotation", "hack": "piratage", "ban": "sanctions", "takeover": "rachat",
+          "mgmt": "départ d'un dirigeant", "cleared": "mis hors de cause par la justice", "macro": "choc géopolitique ou de marché", "move": "chute brutale signalée"}
+FAM_FR = {"export": "exportations", "legal": "justice", "clear": "justice (mise hors de cause)", "halt": "cotation", "hack": "piratage", "ban": "sanctions", "takeover": "rachat",
           "earnings": "résultats", "mgmt": "direction", "macro": "marché", "move": "prix"}
 REACT = re.compile(r"erases?\s+(?:all\s+)?(?:its\s+|earlier\s+|early\s+|session\s+|intraday\s+|pre-?market\s+)?gains|turns?\s+(?:negative|red|lower)|wipes?\s+out\s+(?:its\s+)?gains"
                    r"|extends?\s+(?:its\s+)?(?:losses|declines?|slide|drop|fall)|\b(?:plunge|plummet|tumble|crash|sink|slump|nosedive|crater|tank)(?:s|ed|ing)?\b|sell-?off"
@@ -164,6 +164,20 @@ DROP = re.compile(r"(?:down|fell|falls?|drops?|dropped|plunges?|plunged|sinks?|s
                   r"\s+(?:by\s+|as\s+much\s+as\s+|more\s+than\s+|over\s+|nearly\s+|about\s+|almost\s+|de\s+|plus\s+de\s+|~)?(\d+(?:[.,]\d+)?)\s?%|[−-](\d+(?:[.,]\d+)?)\s?%", I)
 DENY = re.compile(r"\b(?:denies|denied|deny|denying|refutes?|refuted|dismiss(?:es|ed)\s+(?:the\s+)?reports?|no\s+evidence|zero\s+(?:proof|evidence)|no\s+proof"
                   r"|not\s+true|false\s+report|fake\s+news|debunk\w*|hoax|no\s+criminal\s+charges|not\s+(?:been\s+)?charged|cleared\s+of)\b|d[ée]ment\w*", I)
+# mise hors de cause par la justice ou une autorité (« aucune preuve », « blanchi »…) : une bonne nouvelle, pas une fraude
+CLEAR = re.compile(r"\bno\s+(?:evidence|proof)\b|\bzero\s+(?:proof|evidence)\b|\b(?:found|finds|find)\s+no\s+(?:\w+\s+){0,2}?(?:wrongdoing|evidence|crimes?)\b"
+                   r"|\bno\s+(?:criminal\s+)?wrongdoing\b|\bclear(?:s|ed)\s+(?:\S+\s+){0,5}?(?:of|in)\s+(?:\w+\s+){0,2}?(?:crim\w*|wrongdoing|fraud|charges?|conduct|allegations?)"
+                   r"|\b(?:doj|justice|court|judge|sec|regulators?|prosecutors?)\s+(?:\w+\s+){0,2}?clears?\b|\bexonerat\w*|\bnot\s+(?:been\s+)?charged\b|\bno\s+(?:criminal\s+)?charges\b"
+                   r"|nothing\s+criminal|\bdrop(?:s|ped)?\s+(?:the\s+|its\s+|all\s+)?(?:probe|investigation|case|charges|lawsuit)|dismiss(?:es|ed)\s+(?:the\s+)?(?:case|lawsuit|charges|suit)"
+                   r"|\bacquitt\w*|\bblanchi\w*|\bdisculp\w*|aucune\s+preuve|pas\s+de\s+(?:crime|preuve)|rien\s+de\s+criminel|non-lieu|\brelax[ée]e?s?\b"
+                   r"|classement\s+sans\s+suite|abandonn\w*\s+(?:les\s+)?poursuites|mis\s+hors\s+de\s+cause", I)
+LEGALCTX = re.compile(r"crim\w*|wrongdoing|fraud|charges?|probe|investigat\w*|lawsuit|\bcase\b|smuggl\w*|guilty|indict\w*|justice|attorney|prosecut\w*|court|judge"
+                      r"|\bdoj\b|procureur|enqu[êe]te|poursuites|tribunal|\bjuge\b|ministre", I)
+# une autorité citée (procureur, ministre, régulateur…) : relayée par un grand compte, elle pèse comme une agence de presse
+OFFQ = re.compile(r"attorney\s+general|justice\s+department|department\s+of\s+justice|securities\s+and\s+exchange|white\s+house|treasury\s+secretary|commerce\s+(?:department|secretary)"
+                  r"|\bminist(?:er|ry|re|ère)\b|procureur|prosecutors?|\bjudge\b|\bcourt\b|president\s+trump|\btrump\s+(?:said|says|added)|garde\s+des\s+sceaux", I)
+CLEAR_NO = re.compile(r"\bfined\b|penalt\w*|\brecall\w*|\bsettle\w*|amende|rappel\s+de|\bguilty\b|coupable|condamn\w*", I)  # amende, rappel, condamnation : pas une mise hors de cause
+OFFQ_U = re.compile(r"\b(?:DOJ|SEC|FTC|FBI|CFTC|AG)\b")
 RUMOR = re.compile(r"\b(?:rumou?rs?|unconfirmed|speculat\w*|unverified|doubtful)\b|not\s+(?:yet\s+)?confirmed|\bif\s+true\b|non\s+confirm[ée]|rumeur", I)
 HEDGE = re.compile(r"\b(?:warns?|warned|warning|threat\w*|could|may|might|would|plans?\s+to|prepar\w*|imminent|considering|weighs?)\b|menace|pourrait|envisage", I)
 
@@ -442,7 +456,9 @@ def classify(it):
         except Exception:
             pass
     q = it["en"].strip().endswith("?")
-    return {"cats": cats, "react": bool(REACT.search(txt)), "drop": drop, "deny": bool(DENY.search(txt)), "rumor": bool(RUMOR.search(txt)) or q}
+    return {"cats": cats, "react": bool(REACT.search(txt)), "drop": drop, "deny": bool(DENY.search(txt)),
+            "clear": bool(CLEAR.search(txt) and LEGALCTX.search(txt) and not CLEAR_NO.search(txt)
+                          and all(k in ("fraud", "legal", "export", "export_pol") for k, *_ in cats)), "rumor": bool(RUMOR.search(txt)) or q}
 
 
 TK_SUBJ = re.compile(r"\bto\s+be\s+(?:acquired|bought|taken\s+private)\b", I)
@@ -530,7 +546,7 @@ def detect(F, state):
     clusters = {}
     for it in items_of(F):
         cl = classify(it)
-        if not cl["cats"] and not (cl["react"] or cl["drop"]):
+        if not cl["cats"] and not (cl["react"] or cl["drop"] or cl["clear"]):
             continue
         it.update(cl)
         it["cred"], it["cited"] = cred_of(it)
@@ -539,6 +555,23 @@ def detect(F, state):
         if len(syms) >= 3:  # message qui aligne les $tickers : on ne garde que les actifs cités par leur nom
             nc = re.sub(r"\$[A-Za-z]{1,6}(?:\.[A-Za-z]{1,2})?\b", " ", txt)
             syms = {x for x in syms if (x in RX_I and RX_I[x].search(nc)) or (x in RX_C and RX_C[x].search(nc))}
+        if it["clear"]:
+            # « aucune preuve de crime », « blanchi » : l'actif nommé dans le texte (pas celui du fil où le message passe)
+            nc = re.sub(r"\$[A-Za-z]{1,6}(?:\.[A-Za-z]{1,2})?\b", " ", txt)
+            named = {x for x in syms if (x in RX_I and RX_I[x].search(nc)) or (x in RX_C and RX_C[x].search(nc))}
+            if named:
+                syms = named
+            off = it["cred"] >= 1 and bool(OFFQ.search(txt) or OFFQ_U.search(txt))
+            if off:  # un ministre ou un procureur repris par un grand compte : poids d'une agence de presse
+                it["cred"] = 2
+                it["cited"] = set(it["cited"]) | {"source officielle"}
+            it["off"] = off
+            for s in syms:
+                C = clusters.setdefault((s, "clear"), {"asset": s, "fam": "clear", "cat": "cleared", "g": 0, "dir": 1, "ev": [], "react": [], "deny": []})
+                g = 3 if off else 2
+                C["g"] = max(C["g"], g)
+                C["ev"].append((it, g))
+            continue
         fams = {}
         for k, fam, g, d in cl["cats"]:
             if fam == "macro":
@@ -615,7 +648,19 @@ def detect(F, state):
                     "drop": max([it.get("drop", 0) for it in allr if it["cred"] >= 1] or [0]),
                     "denied": any(it["cred"] >= 2 and it["t"] > grave_t for it in C["deny"]),
                     "items": sorted(ev, key=lambda it: it["t"]), "top": sorted(top, key=lambda it: it["t"]), "ritems": C["react"]})
-    return res
+    # une mise hors de cause fiable répond aux alertes « justice / exportations » du même actif :
+    # les rumeurs sans source fiable disparaissent, une alerte appuyée par la presse reste mais barrée (démentie)
+    cleared = {r["asset"]: r for r in res if r["fam"] == "clear"}
+    out = []
+    for r in res:
+        cr = cleared.get(r["asset"])
+        if cr and r["fam"] in ("legal", "export") and r["dir"] < 0 and r["first"] <= cr["last"] + 6 * H:
+            if not any(it["cred"] >= 2 for it in r["top"]):
+                continue
+            r["denied"] = True
+            r["cleared"] = True
+        out.append(r)
+    return out
 
 
 def src_label(it):
@@ -727,7 +772,7 @@ def run(F, S):
         cr = list(dict.fromkeys(cr))
         a["cred"] = (a.get("cred", []) + [x for x in cr if x not in a.get("cred", [])])[-6:]
         a["n_src"] = max(a.get("n_src", 0), len({it["h"].lower() for it in cur}))
-        a["denied"] = c["denied"]
+        a["denied"] = bool(c["denied"] or a.get("cleared_by"))
         a["react"] = a.get("react") or c["react"]
         lvl = c["lvl"]
         if lvl == 2 and c["fam"] not in ("macro", "move") and c["g"] >= 2 and big_drop(c["asset"], c["drop"]):
@@ -770,6 +815,13 @@ def run(F, S):
             tr = to_fr(a["head_en"], S["tr"])
             if tr:
                 a["head_fr"] = nonum(tr)
+    for a in S["alerts"]:
+        if a.get("fam") != "clear" or (a.get("sev") or 0) < 2:
+            continue
+        for b in S["alerts"]:
+            if b is not a and b.get("asset") == a.get("asset") and b.get("fam") in ("legal", "export") and (b.get("dir") or -1) < 0 \
+                    and (b.get("first") or 0) <= (a.get("last") or 0) + 6 * H and (a.get("last") or 0) - (b.get("last") or 0) < KEEP:
+                b["denied"], b["cleared_by"] = True, a["id"]
     if len(S["tr"]) > 400:
         S["tr"] = dict(list(S["tr"].items())[-300:])
     return found
@@ -779,6 +831,23 @@ def src_part(a):
     n = a.get("n_src") or len(a.get("srcs", [])) or 1
     cr = [x for x in a.get("cred", []) if not x.endswith("(StockTwits)")]
     return f"{n} source{'s' if n > 1 else ''}" + (f" dont {', '.join(cr[:2])}" if cr else "")
+
+
+KIND_UP = {"good": "BONNE NOUVELLE", "bad": "MAUVAISE NOUVELLE", "grave": "ALERTE GRAVE"}
+KIND_L = {"good": "Bonne nouvelle", "bad": "Mauvaise nouvelle", "grave": "Alerte grave"}
+KIND_M = {"good": "▲", "bad": "▼", "grave": MARK}
+
+
+def kind_of(a):
+    """good / bad : sens connu et confirmé par une source fiable ; grave : rumeur sans source fiable ou choc de marché (sens inconnu)."""
+    if a.get("fam") == "macro":
+        return "grave"
+    if a.get("fam") == "clear":
+        return "good"
+    sure = (a.get("head_cred") or 0) >= 1 or any(not str(x).endswith("(StockTwits)") for x in (a.get("cred") or []))
+    if not sure:
+        return "grave"
+    return "good" if (a.get("dir") or -1) > 0 else "bad"
 
 
 def public(a):
@@ -794,25 +863,26 @@ def public(a):
     det3 = a.get("det3") or 0
     t0 = a.get("dev_first") or a.get("first")
     seen = (a.get("dev_det") if a.get("dev_n") else None) or det3 or a.get("det")
-    base = f"ALERTE GRAVE · {asset}" + (" (hausse brutale possible)" if up else "")
+    kind = kind_of(a)
+    base = f"{KIND_UP[kind]} · {asset}" + (" (hausse brutale possible)" if up and kind == "grave" else "")
     push = []
     recent = (t0 or 0) >= NOW - 6 * H  # pas de notification pour une histoire de plus de 6 h (premier passage, panne)
-    if sev >= 3 and det3 and recent:
+    if sev >= 3 and det3 and recent and not a.get("denied"):
         push.append({"k": "danger:" + a["id"], "t": det3, "title": base, "body": nonum(f"{short} — {src_part(a)}{rx}{deny}")})
         if a.get("dev_n") and (a.get("dev_det") or 0) > det3 + 60000:
             push.append({"k": f"danger:{a['id']}:d{a['dev_n']}", "t": a["dev_det"], "title": base + " · nouvel élément",
                          "body": nonum(f"{short} — {src_part(a)}{rx}")})
-    if sev >= 3 and det3 and (t0 or 0) >= NOW - 72 * H:
+    if sev >= 3 and det3 and (t0 or 0) >= NOW - 72 * H and not a.get("denied"):
         last_push = max(det3, a.get("dev_det") or 0)
         if a.get("shock") == "forte" and (a.get("shock_t") or 0) > last_push + 60000:
-            push.append({"k": f"danger:{a['id']}:c{a.get('dev_n', 0)}", "t": a["shock_t"], "title": f"ALERTE GRAVE · {asset} : le marché réagit fortement",
+            push.append({"k": f"danger:{a['id']}:c{a.get('dev_n', 0)}", "t": a["shock_t"], "title": f"{KIND_UP[kind]} · {asset} : le marché réagit fortement",
                          "body": nonum(f"Info de {hm(t0)} : {short}")})
     return {"id": a["id"], "sev": sev, "lvl": "grave" if sev >= 3 else "important", "asset": asset, "coin": a.get("coin"),
             "cat": a.get("cat"), "cat_fr": CAT_FR.get(a.get("cat"), ""), "fam": a.get("fam"), "dir": a.get("dir", -1),
             "first": t0, "story_first": a.get("first"), "last": a.get("last"), "det": seen, "dev_n": a.get("dev_n", 0),
             "active": NOW - a.get("last", 0) < ACTIVE, "head": head, "head_en": a.get("head_en"), "src": src_part(a),
             "srcs": list(dict.fromkeys([x for x in a.get("cred", []) if x.startswith("@")] + a.get("srcs", [])))[:8], "cred": a.get("cred", [])[:4], "url": a.get("url"), "shock": a.get("shock"),
-            "denied": bool(a.get("denied")), "push": push, "line": nonum(f"{head} ({src_part(a)}{rx}{deny})")}
+            "denied": bool(a.get("denied")), "cleared_by": a.get("cleared_by"), "kind": kind, "push": push, "line": nonum(f"{head} ({src_part(a)}{rx}{deny})")}
 
 
 # ---------------------------------------------------------------- mise en avant dans le dashboard actuel
@@ -825,8 +895,10 @@ def clean(F):
         L[:] = [t for t in L if not (isinstance(t, dict) and t.get("alert"))]
         for t in L:
             if isinstance(t, dict) and t.get("dz"):
-                if str(t.get("fr", "")).startswith(MARK + " "):
-                    t["fr"] = t["fr"][len(MARK) + 1:]
+                for mk in (MARK, "▲", "▼"):
+                    if str(t.get("fr", "")).startswith(mk + " "):
+                        t["fr"] = t["fr"][len(mk) + 1:]
+                        break
                 if "tag0" in t:
                     t["tag"] = t.pop("tag0")
                 t.pop("dz", None)
@@ -836,9 +908,9 @@ def clean(F):
         if not isinstance(P, dict):
             continue
         if isinstance(P.get("risk"), list):
-            P["risk"] = [r for r in P["risk"] if not (isinstance(r, str) and (r.startswith("ALERTE GRAVE") or r.startswith("À SURVEILLER")))]
+            P["risk"] = [r for r in P["risk"] if not (isinstance(r, str) and r.startswith(("ALERTE GRAVE", "BONNE NOUVELLE", "MAUVAISE NOUVELLE", "À SURVEILLER")))]
         if isinstance(P.get("fx"), list):
-            P["fx"] = [f for f in P["fx"] if not (isinstance(f, list) and f and f[0] in ("Alerte grave", "À surveiller"))]
+            P["fx"] = [f for f in P["fx"] if not (isinstance(f, list) and f and f[0] in ("Alerte grave", "Bonne nouvelle", "Mauvaise nouvelle", "À surveiller"))]
         if isinstance(P.get("ann"), list):
             P["ann"] = [x for x in P["ann"] if not (isinstance(x, dict) and x.get("dz"))]
 
@@ -851,8 +923,8 @@ def inject(F, S, pub):
         X["tickers"] = {}
     tick = X["tickers"]
     by = _by(F)
-    act3 = [p for p in pub if p["sev"] >= 3 and p["active"]]
-    act2 = [p for p in pub if p["sev"] == 2 and p["active"]]
+    act3 = [p for p in pub if p["sev"] >= 3 and p["active"] and not p.get("denied")]
+    act2 = [p for p in pub if p["sev"] == 2 and p["active"] and not p.get("denied")]
     urls3 = {}
     for a in S["alerts"]:
         for p in act3:
@@ -870,11 +942,12 @@ def inject(F, S, pub):
             t["dz"] = 1
             t["tag0"] = t.get("tag")
             t["tag"] = "bull" if p["dir"] > 0 else "bear"
-            t["fr"] = MARK + " " + str(t.get("fr") or "")
+            t["fr"] = KIND_M[p["kind"]] + " " + str(t.get("fr") or "")
     for p in act3:
-        txt = f"{MARK} ALERTE GRAVE · {p['asset']} (info de {hm(p['first'])}) — {p['line']}"
+        K, KL = KIND_UP[p["kind"]], KIND_L[p["kind"]]
+        txt = f"{KIND_M[p['kind']]} {K} · {p['asset']} (info de {hm(p['first'])}) — {p['line']}"
         # daté du passage du collecteur : l'alerte reste en tête de la liste tant qu'elle est en cours
-        item = {"h": "ALERTE GRAVE", "fol": 0, "t": iso(NOW), "eng": 0, "url": (p.get("url") or "https://x.com") + "#alerte", "fr": txt,
+        item = {"h": K, "kind": p["kind"], "aid": p["id"], "fol": 0, "t": iso(NOW), "eng": 0, "url": (p.get("url") or "https://x.com") + "#alerte", "fr": txt,
                 "o_fr": nonum(f"Détection automatique du dashboard · info publiée à {hm(p['first'])}, repérée à {hm(p['det'])} · {p['cat_fr']} · sources : {', '.join(p['srcs'][:6])}"),
                 "tag": "bull" if p["dir"] > 0 else "bear", "alert": 3}
         # 2) en tête des tweets de l'actif (ou de tous les actifs pour une alerte de marché)
@@ -892,7 +965,7 @@ def inject(F, S, pub):
             rc = S.get("risks_cache") or {}
             F["risks"] = [dict(r) for r in rc.get("items", [])] if NOW - (rc.get("at") or 0) < 6 * H else []
         F["risks"].insert(0, {"t": iso(p["last"]), "title": p.get("head_en") or p["head"], "fr": txt, "tr": 1, "url": p.get("url") or "",
-                              "src": "Alerte du dashboard", "lang": "French", "danger": 3})
+                              "src": "Alerte du dashboard", "lang": "French", "danger": 3, "kind": p["kind"], "aid": p["id"]})
         # 4) verdict et graphique de l'actif
         coins = [p["coin"]] if p.get("coin") else ([c for c in by] if p["asset"] == "MARCHÉ" else [])
         if not p.get("coin") and p["asset"] == "MARCHÉ":
@@ -909,23 +982,24 @@ def inject(F, S, pub):
             P = by.get(c)
             if not isinstance(P, dict):
                 continue
-            expo = "une position courte est exposée" if p["dir"] > 0 else "une position longue est exposée"
+            expo = ("le prix peut bouger fortement, dans un sens comme dans l'autre" if p["kind"] == "grave"
+                    else "une position courte est exposée" if p["dir"] > 0 else "une position longue est exposée")
             if not isinstance(P.get("risk"), list):
                 P["risk"] = []
-            P["risk"].insert(0, nonum(f"ALERTE GRAVE (info de {hm(p['first'])}) : {p['line']}. Info de nature à faire bouger fortement le prix : {expo}."))
-            rows = [["Alerte grave", "Info", p["head"][:120] + ("…" if len(p["head"]) > 120 else ""), "up" if p["dir"] > 0 else "dn"],
-                    ["Alerte grave", "Type", p["cat_fr"], ""],
-                    ["Alerte grave", "Publiée / repérée", f"{hm(p['first'])} / {hm(p['det'])}", ""],
-                    ["Alerte grave", "Sources", p["src"], ""],
-                    ["Alerte grave", "Réaction du marché", {"forte": "forte", "notable": "notable", "aucune": "pas encore visible"}.get(p.get("shock"), "non mesurée"),
+            P["risk"].insert(0, nonum(f"{K} (info de {hm(p['first'])}) : {p['line']}. Info de nature à faire bouger fortement le prix : {expo}."))
+            rows = [[KL, "Info", p["head"][:120] + ("…" if len(p["head"]) > 120 else ""), "up" if p["dir"] > 0 else "dn"],
+                    [KL, "Type", p["cat_fr"], ""],
+                    [KL, "Publiée / repérée", f"{hm(p['first'])} / {hm(p['det'])}", ""],
+                    [KL, "Sources", p["src"], ""],
+                    [KL, "Réaction du marché", {"forte": "forte", "notable": "notable", "aucune": "pas encore visible"}.get(p.get("shock"), "non mesurée"),
                      ("dn" if p["dir"] < 0 else "up") if p.get("shock") in ("forte", "notable") else "amb"]]
             if p.get("denied"):
-                rows.append(["Alerte grave", "Démenti", "un démenti a été publié depuis", "amb"])
+                rows.append([KL, "Démenti", "un démenti a été publié depuis", "amb"])
             P["fx"] = rows + [f for f in (P.get("fx") or []) if isinstance(f, list)]
             if not isinstance(P.get("ann"), list):
                 P["ann"] = []
             if isinstance(P["ann"], list):
-                P["ann"].insert(0, {"k": "vl", "t": p["first"], "c": "up" if p["dir"] > 0 else "dn", "l": "Alerte grave", "pr": 3, "dz": 1})
+                P["ann"].insert(0, {"k": "vl", "t": p["first"], "c": "amb" if p["kind"] == "grave" else "up" if p["dir"] > 0 else "dn", "l": KL, "pr": 3, "dz": 1, "kind": p["kind"], "aid": p["id"]})
     for p in act2:
         P = by.get(p.get("coin")) if p.get("coin") else None
         if isinstance(P, dict):
@@ -990,7 +1064,7 @@ def main():
     json.dump(S, open(STATE + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.replace(STATE + ".tmp", STATE)
     g = [p for p in pub if p["sev"] >= 3 and p["active"]]
-    print(f"danger: {len(g)} alerte(s) grave(s) en cours, {sum(1 for p in pub if p['sev'] == 2 and p['active'])} à surveiller"
+    print(f"danger: {len(g)} alerte(s) grave(s) en cours, {sum(1 for p in pub if p['sev'] == 2 and p['active'] and not p.get('denied'))} à surveiller"
           + (" · " + " | ".join(f"{p['asset']} {p['cat']}" for p in g) if g else ""))
 
 

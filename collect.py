@@ -167,6 +167,10 @@ def x_feed():
             acc.setdefault(t["h"].lower(), []).append(t)
         if g.get("errors"):
             OUT["errors"]["x_guest"] = str(g["errors"])[:300]
+        try:  # tweets des comptes suivis traduits en français (l'original reste dans o_fr), les plus récents d'abord
+            translate_rows(sorted([t for t in g.get("tweets", []) if isinstance(t, dict)], key=lambda x: str(x.get("t") or ""), reverse=True)[:60], "x")
+        except Exception as e:
+            OUT["errors"]["traduction_x"] = str(e)[:80]
         return {"source": "invité (sans compte)", "note": note, "accounts": acc, "tickers": tick, "latest": sorted(g.get("tweets", []), key=lambda x: x["t"], reverse=True)[:40]}
     # Les outils Python (Scweet, twscrape) se bloquent avec les cookies : la lecture X passe désormais
     # uniquement par x_guest.mjs (connecté au compte secondaire quand les secrets existent).

@@ -170,9 +170,11 @@ def main():
         try:
             if not isinstance(a, dict) or not a.get("active") or now * 1000 - float(a.get("first") or 0) > 3 * 3600 * 1000:
                 continue
+            if a.get("denied") or a.get("kind") == "good":  # une bonne nouvelle ne demande pas de couverture
+                continue
             asset = str(a.get("asset") or "").upper()
             events.append({"k": "hedge:" + str(a.get("id")), "type": "hedge", "asset": asset, "title": "Couverture à envisager sur un actif que tu détiens",
-                           "body": "Raison : alerte grave. Ouvre le dashboard pour le détail.", "tag": "hedge:" + asset, "url": "/"})
+                           "body": "Raison : " + ("mauvaise nouvelle" if a.get("kind") == "bad" else "alerte grave") + ". Ouvre le dashboard pour le détail.", "tag": "hedge:" + asset, "url": "/"})
         except Exception:
             continue
     for r in (((F.get("radar") or {}).get("rows")) or []):
@@ -210,7 +212,7 @@ def main():
         p = s.get("prefs") or {}
         mine = [e for e in new if e["type"] == "danger" and p.get("danger", True)]  # alerte grave : même la nuit
         held = {str(x).upper() for x in (p.get("held") or [])}
-        mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or not quiet(p, h))]
+        mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or "mauvaise nouvelle" in e["body"] or not quiet(p, h))]
         if not quiet(p, h):
             mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "sig" and p.get("sig", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
                      (e["type"] == "heat" and p.get("heat", True) and e["n"] >= int(p.get("heatMin", 3)))]
@@ -248,7 +250,7 @@ def main():
         p = next((q for q in all_prefs if q), {})
         mine = [e for e in new if e["type"] == "danger" and p.get("danger", True)]
         held = {str(x).upper() for x in (p.get("held") or [])}
-        mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or not quiet(p, h))]
+        mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or "mauvaise nouvelle" in e["body"] or not quiet(p, h))]
         if not quiet(p, h):
             mine += [e for e in new if e["type"] in ("radar", "sig", "trig", "vip") and p.get(e["type"], True)]
         masked = {str(x).upper() for x in (p.get("mask") or [])}
