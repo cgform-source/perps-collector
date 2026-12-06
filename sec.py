@@ -25,17 +25,53 @@ ITEMS = {"1.01": "accord important signé", "1.02": "fin d'un accord important",
 GRAVE = {"1.03", "2.06", "3.01", "4.02", "5.01", "2.05"}
 
 
+# La SEC refuse parfois les serveurs de GitHub (erreur 403). On essaie deux façons de se présenter, on retient celle
+# qui passe, et si tout est refusé on note la raison donnée par la SEC (sans insister : une seule requête d'essai).
+PROFILS = [
+    {"User-Agent": "Perps Dashboard Collector collecteur@users.noreply.github.com", "Accept-Encoding": "gzip, deflate", "Accept": "application/json, text/html;q=0.9, */*;q=0.8"},
+    {"User-Agent": "perps-collector collecteur@users.noreply.github.com", "Accept-Encoding": "identity"},
+]
+ETAT = {"ok": None, "why": ""}
+
+
+def _lire(u, limit=None):
+    import gzip, zlib, urllib.error
+    ordre = ([ETAT["ok"]] if ETAT["ok"] is not None else []) + [i for i in range(len(PROFILS)) if i != ETAT["ok"]]
+    last = None
+    for i in ordre:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=PROFILS[i]), timeout=25) as r:
+                b = r.read() if limit is None else r.read(limit)
+                enc = (r.headers.get("Content-Encoding") or "").lower()
+                if "gzip" in enc:
+                    b = gzip.GzipFile(fileobj=__import__("io").BytesIO(b)).read() if limit is None else zlib.decompressobj(31).decompress(b)
+                elif "deflate" in enc:
+                    b = zlib.decompressobj().decompress(b)
+                ETAT["ok"] = i
+                return b
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 403:
+                try:
+                    t = e.read(3000).decode("utf-8", "ignore")
+                    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", t, flags=re.S | re.I)
+                    ETAT["why"] = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()[:220]
+                except Exception:
+                    pass
+                continue
+            raise
+    raise last
+
+
 def get(u):
-    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25) as r:
-        return json.loads(r.read())
+    return json.loads(_lire(u))
 
 
 OFFER = {"S-3", "S-3ASR", "424B2", "424B3", "424B5", "424B7", "S-1", "F-3", "F-3ASR"}
 
 
 def raw(u, limit=400000):
-    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25) as r:
-        return r.read(limit).decode("utf-8", "ignore")
+    return _lire(u, limit).decode("utf-8", "ignore")
 
 
 def num(x):
@@ -114,7 +150,8 @@ def main():
     KEEPF = os.path.join(D, "extras_keep.json")
     KEEP = json.load(open(KEEPF)) if os.path.exists(KEEPF) else {}
     old = F.get("sec") or KEEP.get("sec") or {}
-    if old.get("at") and NOW - old["at"] < 2 * 3600e3:
+    bloque = bool(old.get("blocked")) or (not old.get("by") and not old.get("ev") and len(old.get("errors") or {}) > 10)
+    if old.get("at") and NOW - old["at"] < (30 * 60e3 if bloque else 2 * 3600e3):   # bloquée : nouvel essai toutes les 30 min
         print("sec : à jour")
         if not F.get("sec"):
             F["sec"] = old
@@ -149,6 +186,18 @@ def main():
         json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
         keep(F["sec"])
         return
+    # essai unique avant de tout parcourir : si la SEC refuse, on s'arrête là et on note sa raison
+    try:
+        c0 = next(cik[t] for t in TICK if cik.get(t))
+        get(f"https://data.sec.gov/submissions/CIK{c0:010d}.json")
+    except Exception as e:
+        if "403" in str(e):
+            F = json.load(open(FEED))
+            F["sec"] = {"at": NOW, "by": (old.get("by") or {}), "ev": (old.get("ev") or []), "errors": {"SEC": "accès refusé aux serveurs de GitHub (403)"}, "blocked": True, "why": ETAT["why"]}
+            json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
+            keep(F["sec"])
+            print("sec : accès refusé (403) :", ETAT["why"][:160])
+            return
     by, errs, ev = {}, {}, []
     SEEN = os.path.join(D, "sec_seen.json")
     seen = json.load(open(SEEN)) if os.path.exists(SEEN) else {}
