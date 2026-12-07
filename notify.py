@@ -48,6 +48,58 @@ def quiet(p, h):
     return (a <= h or h < b) if a > b else (a <= h < b)
 
 
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+
+
+def macro_events(F, nowp=None):
+    """Fed et CPI du calendrier du collecteur (feed.proj.cal). Soir (19 h-21 h) : J-3 et veille ; matin (8 h-11 h) : jour même."""
+    from zoneinfo import ZoneInfo
+    TZ = ZoneInfo("Europe/Paris")
+    nowp = nowp or datetime.datetime.now(TZ)
+    PR = F.get("proj") or {}
+    par = PR.get("par") or {}
+    hh = lambda d: f"{d.hour} h" + (f" {d.minute:02d}" if d.minute else "")
+    evs = []
+    for e in (PR.get("cal") or []):
+        if not (isinstance(e, list) and len(e) == 2 and e[1] in ("FOMC", "CPI")):
+            continue
+        d = datetime.datetime.fromtimestamp(float(e[0]) / 1000, TZ)
+        dd = (d.date() - nowp.date()).days
+        if d > nowp and 0 <= dd <= 3:
+            evs.append((d, e[1], dd))
+    evs.sort()
+    def win(sel):
+        if not par.get("ev") or not sel:
+            return ""
+        a = min(d - datetime.timedelta(hours=par.get("ev_pre", 18)) for d, k, x in sel)
+        b = max(d + datetime.timedelta(hours=par.get("ev_post", 2)) for d, k, x in sel)
+        return f"de {JOURS[a.weekday()]} {hh(a)} à {(JOURS[b.weekday()] + ' ') if b.date() != a.date() else ''}{hh(b)}"
+    TT = {"FOMC": "Fed", "CPI": "Inflation US (CPI)"}
+    REL = {0: "aujourd’hui", 1: "demain", 2: "après-demain", 3: "dans 3 jours"}
+    out = []
+    ids = lambda sel: "|".join(k + d.strftime("%Y%m%d%H%M") for d, k, x in sel)
+    if 19 <= nowp.hour < 22 and any(x in (1, 3) for d, k, x in evs):
+        sel = [e for e in evs if e[2] >= 1]
+        title = " · ".join(f"{TT[k]} {REL[x]}" for d, k, x in sel)
+        parts = [(f"décision de taux de la Fed {JOURS[d.weekday()]} à {hh(d)}" if k == "FOMC" else f"inflation US {JOURS[d.weekday()]} à {hh(d)}") for d, k, x in sel]
+        body = ", ".join(parts)
+        body = body[0].upper() + body[1:] + "."
+        w = win([e for e in sel if e[2] <= sel[0][2] + 1])
+        if w:
+            body += f" Le dashboard ne proposera pas de nouvelle entrée {w}."
+        out.append({"k": "macro:soir:" + nowp.strftime("%Y%m%d") + ":" + ids(sel), "type": "macro", "title": title[:90], "body": body[:230], "tag": "macro", "url": "/"})
+    today = [e for e in evs if e[2] == 0]
+    if 8 <= nowp.hour < 11 and today:
+        d, k, x = today[0]
+        title = ("Fed ce soir à " + hh(d)) if (k == "FOMC" and d.hour >= 18) else f"{TT[k]} aujourd’hui à {hh(d)}"
+        if len(today) > 1:
+            title += " · " + " · ".join(f"{TT[k2]} à {hh(d2)}" for d2, k2, x2 in today[1:])
+        w = win(today)
+        body = (f"Le dashboard ne propose plus de nouvelle entrée {w}." if w else "Le marché peut bouger fort dans les deux sens.")
+        out.append({"k": "macro:jour:" + nowp.strftime("%Y%m%d") + ":" + ids(today), "type": "macro", "title": title[:90], "body": body[:230], "tag": "macro", "url": "/"})
+    return out
+
+
 def main():
     TG_T, TG_C = os.environ.get("TELEGRAM_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT", "").strip()
     if not PRIV and not TG_T:
@@ -205,6 +257,11 @@ def main():
                            "body": str(e.get("body") or "")[:230], "tag": "setup:" + str(e.get("asset") or ""), "url": "/"})
         except Exception:
             continue
+    # 9) rendez-vous macro (Fed, CPI) : le soir 3 jours avant et la veille, puis le matin du jour même ; sans aucun chiffre de marché
+    try:
+        events += macro_events(F)
+    except Exception as ex:
+        print("notify: rendez-vous macro ignorés", type(ex).__name__)
     for e in events:  # anti-spoil : aucun prix ni pourcentage dans le texte d'une notification
         e["title"], e["body"] = nonum(e["title"]), nonum(e["body"])
     new = [e for e in events if e["k"] not in sent]
@@ -223,7 +280,7 @@ def main():
         held = {str(x).upper() for x in (p.get("held") or [])}
         mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or "mauvaise nouvelle" in e["body"] or not quiet(p, h))]
         if not quiet(p, h):
-            mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "sig" and p.get("sig", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
+            mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "sig" and p.get("sig", True)) or (e["type"] == "macro" and p.get("macro", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
                      (e["type"] == "heat" and p.get("heat", True) and e["n"] >= int(p.get("heatMin", 3)))]
         # pour un même token qui chauffe, une seule notification (le palier le plus haut)
         best = {}
@@ -261,7 +318,7 @@ def main():
         held = {str(x).upper() for x in (p.get("held") or [])}
         mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or "mauvaise nouvelle" in e["body"] or not quiet(p, h))]
         if not quiet(p, h):
-            mine += [e for e in new if e["type"] in ("radar", "sig", "trig", "vip") and p.get(e["type"], True)]
+            mine += [e for e in new if e["type"] in ("radar", "sig", "trig", "vip", "macro") and p.get(e["type"], True)]
         masked = {str(x).upper() for x in (p.get("mask") or [])}
         for e in mine[:MAXN]:
             title, body = e["title"], e["body"]
