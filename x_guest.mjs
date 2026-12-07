@@ -13,6 +13,12 @@ const LOGGED = !!(process.env.X_AUTH_TOKEN && process.env.X_CT0);
 let LOGGED_OK = false;
 if (LOGGED) { try { await s.setCookies([`auth_token=${process.env.X_AUTH_TOKEN.trim()}; Domain=.x.com; Path=/; Secure; HttpOnly`, `ct0=${process.env.X_CT0.trim()}; Domain=.x.com; Path=/; Secure`]); LOGGED_OK = await Promise.race([s.isLoggedIn(), new Promise(r => setTimeout(() => r(false), 15000))]); } catch (e) { console.log('cookies refusés', String(e).slice(0, 160)); } console.log('compte X secondaire connecté :', LOGGED_OK); }
 const out = { at: new Date().toISOString(), tweets: [], errors: {} };
+// 7 déc. : les recherches X renvoyaient 0 tweet depuis des jours (X exige maintenant un identifiant de transaction).
+// Session de recherche séparée avec cet identifiant ; si elle échoue, on garde la session normale.
+let sx = s;
+if (LOGGED_OK) { try { const s2 = new Scraper({ rateLimitStrategy: new ErrorRateLimitStrategy(), experimental: { xClientTransactionId: true } });
+  await s2.setCookies([`auth_token=${process.env.X_AUTH_TOKEN.trim()}; Domain=.x.com; Path=/; Secure; HttpOnly`, `ct0=${process.env.X_CT0.trim()}; Domain=.x.com; Path=/; Secure`]); sx = s2; out.search_tid = true;
+} catch (e) { out.errors.search_tid = String(e).slice(0, 120); } }
 let PREF = { vip: [], hidden: [] };
 let prevAll = {}; try { prevAll = JSON.parse(fs.readFileSync('data/x_guest.json', 'utf8')); } catch (e) {}
 // X limite à ~50 lectures par quart d'heure : les comptes d'actualité ne sont relus qu'un passage sur deux
@@ -33,7 +39,7 @@ const tag = t => { const b = BULL.test(t), r = BEAR.test(t); return b && !r ? 'b
 if (LOGGED_OK && (cfg.x_accounts || []).length) {
   try {
     const q = '(' + cfg.x_accounts.map(h => 'from:' + h).join(' OR ') + ') -filter:replies';
-    const r = await Promise.race([s.fetchSearchTweets(q, 40, SearchMode.Latest), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 15000))]);
+    const r = await Promise.race([sx.fetchSearchTweets(q, 40, SearchMode.Latest), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 15000))]);
     const tw = ((r && r.tweets) || []).filter(t => t && t.text);
     if (tw.length) {
       const seenN = new Set();
@@ -123,19 +129,21 @@ if (LOGGED_OK) {
   for (const h of INF) { const nx = [...cur, h]; if (qOf(nx).length > 480 && cur.length) { groups.push(cur); cur = [h]; } else cur = nx; }
   if (cur.length) groups.push(cur);
   let okG = 0, nT = 0;
+  let zero = 0;
   for (const g of groups) {
+    if (zero >= 2 && !okG) { out.errors.balayage = 'recherche X vide : lecture compte par compte'; break; }  // la recherche ne renvoie rien : on n'use pas le quota
     try {
-      const seen = new Set(); let cursor;
+      const seen = new Set(); let cursor, nG = 0;
       for (let page = 0; page < 2; page++) {
-        const r = await Promise.race([s.fetchSearchTweets(qOf(g), 20, SearchMode.Latest, cursor), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 15000))]);
+        const r = await Promise.race([sx.fetchSearchTweets(qOf(g), 20, SearchMode.Latest, cursor), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 15000))]);
         const tw = (r && r.tweets) || [];
-        for (const t of tw) { if (!t || !t.text || seen.has(t.id)) continue; seen.add(t.id); out.influ.push(mkRow(t, t.username)); nT++; }
+        for (const t of tw) { if (!t || !t.text || seen.has(t.id)) continue; seen.add(t.id); out.influ.push(mkRow(t, t.username)); nT++; nG++; }
         // 2e page seulement si la 1re est pleine de tweets récents (sinon tout le quart d'heure est déjà couvert)
         const oldest = tw.length ? Math.min(...tw.map(t => t.timeParsed ? +new Date(t.timeParsed) : Date.now())) : 0;
         if (!r || !r.next || tw.length < 15 || oldest < Date.now() - 45 * 60e3) break;
         cursor = r.next; await new Promise(rr => setTimeout(rr, 800));
       }
-      g.forEach(h => covered.add(h.toLowerCase())); okG++;
+      if (nG) { g.forEach(h => covered.add(h.toLowerCase())); okG++; } else zero++;  // groupe sans tweet : ses comptes restent lus un par un
     } catch (e) { out.errors.balayage = String(e).slice(0, 160); if (/status: 429|Too Many Requests|Rate limit exceeded/i.test(String(e).split('| headers')[0])) break; }
     await new Promise(rr => setTimeout(rr, 900));
   }
