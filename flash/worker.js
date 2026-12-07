@@ -143,14 +143,17 @@ const sameDos=(d,s,k)=>(d.ss||[]).includes(s)&&(k==="*"?["merger","contract","ac
 function dosApply(O,it,now){const dc=it.dc;if(!dc)return false;const D=O.dos,ss=[it.s,...(it.also||[])];const ev={t:it.t,head:it.head,fr:it.fr,src:it.src,url:it.url,lvl:it.lvl,off:!!it.off};
   let d=D.find(x=>x.st!=="closed"&&ss.some(s=>sameDos(x,s,dc.k)));
   const push=x=>{if(!x.ev.some(e=>e.head===ev.head||(e.url&&e.url===ev.url))){x.ev.unshift(ev);x.ev=x.ev.slice(0,12)}x.last=Math.max(x.last||0,it.t);if(it.off)x.conf=true;if(x.st==="dormant")x.st="open";x.srcs=[...new Set([...(x.srcs||[]),it.src])].slice(0,12)};
+  const nid=b=>{let id=b,n=1;while(D.some(x=>x.id===id))id=b+"-"+(++n);return id};
+  /* après une clôture : une nouvelle fin (7 jours) ou un commentaire non officiel (3 jours) se range dans le dossier clos, il n'en ouvre pas un doublon */
+  if(!d){const c=D.find(x=>x.st==="closed"&&now-(x.closed||x.last)<(dc.end?7:3)*864e5&&ss.some(s=>sameDos(x,s,dc.k)));if(c&&(dc.end||!it.off)){push(c);return true}}
   if(d){const confirmed=it.off||TRUST.test(it.src)||(d.srcs||[]).some(s=>s!==it.src&&!OFFSRC.has(s));push(d);
     if(dc.end&&(it.off||confirmed)){d.st="closed";d.closed=it.t;it.lvl=Math.max(it.lvl,3)}return true}
   if(dc.only||dc.k==="*")return false;/* une fin sans dossier ouvert ne crée rien */
   if(!it.off&&!TRUST.test(it.src)){/* presse ou alerte : il faut une 2e source différente en 72 h */
     const key=ss[0]+"|"+dc.k;O.cand=O.cand||{};const c=O.cand[key]=O.cand[key]||{ev:[],srcs:[]};c.ev=c.ev.filter(e=>now-e.t<72*36e5);c.srcs=[...new Set(c.ev.map(e=>e.src))];
     if(!c.ev.some(e=>e.head===ev.head))c.ev.unshift(ev);c.srcs=[...new Set(c.ev.map(e=>e.src))];if(c.srcs.length<2)return true;
-    d={id:ss[0]+"-"+dc.k+"-"+new Date(it.t).toISOString().slice(0,10),k:dc.k,ss,title:it.head.slice(0,140),fr:it.fr?it.fr.slice(0,160):undefined,st:"open",conf:false,open:Math.min(...c.ev.map(e=>e.t)),last:it.t,ev:c.ev.slice(0,12),srcs:c.srcs};delete O.cand[key];D.unshift(d);return true}
-  d={id:ss[0]+"-"+dc.k+"-"+new Date(it.t).toISOString().slice(0,10),k:dc.k,ss,title:it.head.slice(0,140),fr:it.fr?it.fr.slice(0,160):undefined,st:dc.end?"closed":"open",conf:!!it.off,open:it.t,last:it.t,ev:[ev],srcs:[it.src]};if(dc.end)d.closed=it.t;D.unshift(d);return true}
+    d={id:nid(ss[0]+"-"+dc.k+"-"+new Date(it.t).toISOString().slice(0,10)),k:dc.k,ss,title:it.head.slice(0,140),fr:it.fr?it.fr.slice(0,160):undefined,st:dc.end?"closed":"open",conf:false,open:Math.min(...c.ev.map(e=>e.t)),last:it.t,ev:c.ev.slice(0,12),srcs:c.srcs};if(dc.end)d.closed=it.t;delete O.cand[key];D.unshift(d);return true}
+  d={id:nid(ss[0]+"-"+dc.k+"-"+new Date(it.t).toISOString().slice(0,10)),k:dc.k,ss,title:it.head.slice(0,140),fr:it.fr?it.fr.slice(0,160):undefined,st:dc.end?"closed":"open",conf:!!it.off,open:it.t,last:it.t,ev:[ev],srcs:[it.src]};if(dc.end)d.closed=it.t;D.unshift(d);return true}
 function dosTidy(O,now){const n0=JSON.stringify(O.dos.map(d=>d.st));O.dos.forEach(d=>{if(d.st==="open"&&now-d.last>60*864e5)d.st="dormant"});
   O.dos=O.dos.filter(d=>d.st==="closed"?now-(d.closed||d.last)<14*864e5:d.st==="dormant"?now-d.last<180*864e5:true).slice(0,80);
   if(O.cand)for(const k in O.cand)if(!O.cand[k].ev.some(e=>now-e.t<72*36e5))delete O.cand[k];return JSON.stringify(O.dos.map(d=>d.st))!==n0}
