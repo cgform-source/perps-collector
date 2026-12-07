@@ -11,6 +11,13 @@ ASSETS = {"AAPL": "AAPL", "AMD": "AMD", "AMZN": "AMZN", "AVGO": "AVGO", "BABA": 
           "GOOGL": "GOOGL", "HOOD": "HOOD", "INTC": "INTC", "META": "META", "MSFT": "MSFT", "MSTR": "MSTR", "MU": "MU", "NBIS": "NBIS",
           "NFLX": "NFLX", "NVDA": "NVDA", "ORCL": "ORCL", "PLTR": "PLTR", "SNDK": "SNDK", "TSLA": "TSLA", "SKHX": "000660.KS",
           "GOLD": "GC=F", "SILVER": "SI=F"}
+FAMS = {"crypto": {"BTC": "BTC-USD", "ETH": "ETH-USD", "SOL": "SOL-USD", "XRP": "hl:XRP", "DOGE": "hl:DOGE", "BNB": "hl:BNB", "AVAX": "hl:AVAX",
+                  "LINK": "hl:LINK", "SUI": "hl:SUI", "HYPE": "hl:HYPE"},
+        "petrole": {"CL": "CL=F", "BRENTOIL": "BZ=F"}, "matieres": {"COPPER": "HG=F", "NATGAS": "NG=F"}, "indices": {"SP500": "^GSPC", "XYZ100": "^NDX"}}
+FAM = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in FAMS else None
+if FAM:
+    ASSETS = FAMS[FAM]
+    sys.argv = sys.argv[:1] + sys.argv[2:]
 MINN = 30
 T0 = time.time()
 data = {}
@@ -19,6 +26,13 @@ for f in sys.argv[1:]:
     for k, sym in ASSETS.items():
         if sym in d and k not in data:
             data[k] = [b for b in d[sym] if b[4] and b[2] and b[3]]
+for f in sys.argv[1:]:  # bougies jour des perps Hyperliquid (cryptos sans long historique Yahoo)
+    if "hl_1d" not in f:
+        continue
+    d = json.load(gzip.open(f))
+    for k, sym in ASSETS.items():
+        if sym.startswith("hl:") and sym[3:] in d and k not in data:
+            data[k] = [[int(b[0] // 86400000)] + list(b[1:6]) for b in d[sym[3:]]]
 print("actifs", len(data), sorted(data), flush=True)
 rnd = random.Random(7)
 sig = {k: [] for k in P.KINDS}
@@ -88,7 +102,14 @@ for k, rows in sig.items():
     s["by"] = by
     s["name"] = P.KINDS[k][0]
     out["kinds"][k] = s
+if FAM:  # famille mesurée à part, rangée dans le même fichier
+    cur = json.load(open("data/setups_lab.json", encoding="utf-8"))
+    out["assets"] = sorted(data)
+    cur.setdefault("fam", {})[FAM] = out
+    out = cur
 json.dump(out, open("data/setups_lab.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+if FAM:
+    out = out["fam"][FAM]
 for k, s in out["kinds"].items():
     print(k, {x: s.get(x) for x in ("n", "wr", "avg", "base", "h1", "h2", "ok")}, "vol", {x: s["vol"].get(x) for x in ("n", "wr", "avg", "base", "h1", "h2")}, s["ok_vol"])
 print("fini", round(time.time() - T0), "s")

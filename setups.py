@@ -11,8 +11,12 @@ import patterns as P
 NOW = int(time.time() * 1000)
 DAY = 86400000
 ASSETS = ["AAPL", "AMD", "AMZN", "AVGO", "BABA", "COIN", "COST", "CRWV", "GOOGL", "HOOD", "INTC", "META", "MSFT", "MSTR", "MU", "NBIS",
-          "NFLX", "NVDA", "ORCL", "PLTR", "SKHX", "SKHY", "SNDK", "SPCX", "TSLA", "ANT", "GOLD", "SILVER"]
-ALL_DAYS = {"ANT", "SPCX"}
+          "NFLX", "NVDA", "ORCL", "PLTR", "SKHX", "SKHY", "SNDK", "SPCX", "TSLA", "ANT", "GOLD", "SILVER", "CL", "BRENTOIL", "COPPER", "NATGAS", "SP500", "XYZ100",
+          "BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "AVAX", "LINK", "SUI"]
+CRYPTO = {"BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "AVAX", "LINK", "SUI"}
+ALL_DAYS = {"ANT", "SPCX"} | CRYPTO  # pas de fermeture de marché : week-ends gardés
+FAMILY = dict({c: "crypto" for c in CRYPTO}, CL="petrole", BRENTOIL="petrole", COPPER="matieres", NATGAS="matieres", SP500="indices", XYZ100="indices")  # mesurées à part au laboratoire
+FAMNAME = {"actions": "l’historique de tes actions, de l’or et de l’argent", "crypto": "l’historique des 10 cryptos suivies", "matieres": "l’historique du cuivre et du gaz naturel", "indices": "l’historique du S&P 500 et du Nasdaq 100", "petrole": "l’historique du pétrole (WTI et Brent)"}
 TITLES = {"base": "cassure d’une base serrée", "pull": "rebond confirmé sur un support", "bflag": "cassure d’un drapeau haussier",
           "asc": "cassure d’un triangle ascendant", "cup": "cassure d’une tasse avec anse", "dtop": "cassure d’un double sommet",
           "desc": "cassure d’un triangle descendant", "sflag": "cassure d’un drapeau baissier"}  # sans action cotée derrière : le perp est le seul marché, week-ends compris
@@ -63,10 +67,13 @@ def main():
     out, push = {}, []
     fetched = 0
     for a in ASSETS:
-        coin = "xyz:" + a
+        coin = a if a in CRYPTO else "xyz:" + a
+        fam = FAMILY.get(a, "actions")
+        LKF = ((LAB.get("fam") or {}).get(fam) or {}).get("kinds") if fam != "actions" else LK
+        LKF = LKF or {}
         cs = SC["d1"].get(coin)
         if not cs or NOW - SC["at"].get(coin, 0) > 3600000:  # une relecture complète par heure au plus
-            if fetched < 30:
+            if fetched < 45:
                 got = fetch(coin)
                 fetched += 1
                 time.sleep(0.5)
@@ -116,7 +123,7 @@ def main():
         rows = []
         for r in found:
             k = r["kind"]
-            lk = LK.get(k) or {}
+            lk = LKF.get(k) or {}
             vol_ok = r["vr"] is not None and r["vr"] >= 1.3
             if lk.get("ok"):
                 valid, why = True, "validée"
@@ -132,7 +139,10 @@ def main():
             marks = [[T(j), round(p, 4), w] for j, p, w in r.get("marks", [])]
             row = {"k": k, "name": P.KINDS[k][0], "dir": r["dir"], "state": r["state"], "lvl": round(r["lvl"], 4), "inv": round(r["inv"], 4),
                    "since": T(r["start"]), "valid": valid, "why": why, "lines": lines, "marks": marks, "info": r.get("info") or {},
-                   "vol": "perp"}
+                   "vol": "perp", "fam": fam,
+                   "lab": {"n": lk.get("n"), "wr": lk.get("wr"), "avg": lk.get("avg"), "base": lk.get("base"), "ok": lk.get("ok"), "ok_vol": lk.get("ok_vol"),
+                           "from": ((LAB.get("fam") or {}).get(fam) or {}).get("from") if fam != "actions" else LAB.get("from"),
+                           "to": ((LAB.get("fam") or {}).get(fam) or {}).get("to") if fam != "actions" else LAB.get("to"), "on": FAMNAME[fam]}}
             if r.get("curve"):
                 c_ = r["curve"]
                 row["curve"] = [T(c_[0]), round(c_[1], 4), T(c_[2]), round(c_[3], 4), T(c_[4]), round(c_[5], 4)]
