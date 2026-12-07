@@ -262,6 +262,39 @@ def main():
         events += macro_events(F)
     except Exception as ex:
         print("notify: rendez-vous macro ignorés", type(ex).__name__)
+    # 10) dossiers et documents officiels (voie rapide perps-flash /off, 7 déc.) : seulement pour les actifs détenus (prefs.held) ;
+    #     un document « Majeur » (8-K grave, fin d'un accord, communiqué de fusion rompue…) ou un dossier qui se ferme ; textes sans prix
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://perps-flash.cryptoradar-pilot.workers.dev/off", headers={"User-Agent": "perps-collector"}), timeout=20) as r:
+            OFF = json.loads(r.read() or b"{}")
+        for x in (OFF.get("items") or []):
+            if int(x.get("lvl") or 0) < 3 or now * 1000 - float(x.get("t") or 0) > 2 * 3600 * 1000:
+                continue
+            src = ("SEC " + str(x.get("form") or "")) if x.get("src") == "SEC" else str(x.get("src") or "communiqué")
+            for a_ in [x.get("s")] + list(x.get("also") or []):
+                if a_:
+                    events.append({"k": "off:" + str(x.get("id")) + ":" + str(a_), "type": "dossier", "asset": str(a_).upper(), "title": f"{a_} : document officiel majeur ({src})"[:90],
+                                   "body": (str(x.get("fr") or x.get("head") or "") + ". Tu as une position dessus.")[:230], "tag": "off:" + str(a_), "url": "/"})
+        for d in (OFF.get("dos") or []):
+            if d.get("st") != "closed" or now * 1000 - float(d.get("closed") or 0) > 2 * 3600 * 1000:
+                continue
+            for a_ in (d.get("ss") or []):
+                events.append({"k": "dosc:" + str(d.get("id")) + ":" + str(a_), "type": "dossier", "asset": str(a_).upper(), "title": f"{a_} : dossier clos"[:90],
+                               "body": (str(d.get("fr") or d.get("title") or "") + ". Tu as une position dessus.")[:230], "tag": "off:" + str(a_), "url": "/"})
+    except Exception as ex:
+        print("notify: documents officiels ignorés", type(ex).__name__)
+    # 11) rappel macro dans l'heure (Fed, CPI) pour qui a des positions : vérifier ses stops ; sans chiffre de marché
+    try:
+        from zoneinfo import ZoneInfo
+        for e in (((F.get("proj") or {}).get("cal")) or []):
+            if isinstance(e, list) and len(e) == 2 and e[1] in ("FOMC", "CPI") and 0 < float(e[0]) - now * 1000 <= 75 * 60 * 1000:
+                d = datetime.datetime.fromtimestamp(float(e[0]) / 1000, ZoneInfo("Europe/Paris"))
+                hh = f"{d.hour} h" + (f" {d.minute:02d}" if d.minute else "")
+                nm = "Décision de la Fed" if e[1] == "FOMC" else "Inflation US (CPI)"
+                events.append({"k": "macroh:" + e[1] + ":" + str(int(e[0])), "type": "macroh", "title": f"{nm} à {hh}",
+                               "body": "Dans moins d’une heure. Tu as des positions ouvertes : vérifie tes stops.", "tag": "macro", "url": "/"})
+    except Exception as ex:
+        print("notify: rappel macro ignoré", type(ex).__name__)
     for e in events:  # anti-spoil : aucun prix ni pourcentage dans le texte d'une notification
         e["title"], e["body"] = nonum(e["title"]), nonum(e["body"])
     new = [e for e in events if e["k"] not in sent]
@@ -279,6 +312,8 @@ def main():
         mine = [e for e in new if e["type"] == "danger" and p.get("danger", True)]  # alerte grave : même la nuit
         held = {str(x).upper() for x in (p.get("held") or [])}
         mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or "mauvaise nouvelle" in e["body"] or not quiet(p, h))]
+        mine += [e for e in new if e["type"] == "dossier" and p.get("dossier", True) and e.get("asset") in held]  # majeur sur un actif détenu : même la nuit
+        mine += [e for e in new if e["type"] == "macroh" and p.get("macro", True) and held and not quiet(p, h)]
         if not quiet(p, h):
             mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "sig" and p.get("sig", True)) or (e["type"] == "macro" and p.get("macro", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
                      (e["type"] == "heat" and p.get("heat", True) and e["n"] >= int(p.get("heatMin", 3)))]
@@ -317,6 +352,8 @@ def main():
         mine = [e for e in new if e["type"] == "danger" and p.get("danger", True)]
         held = {str(x).upper() for x in (p.get("held") or [])}
         mine += [e for e in new if e["type"] == "hedge" and p.get("hedge", True) and e.get("asset") in held and ("alerte grave" in e["body"] or "mauvaise nouvelle" in e["body"] or not quiet(p, h))]
+        mine += [e for e in new if e["type"] == "dossier" and p.get("dossier", True) and e.get("asset") in held]  # majeur sur un actif détenu : même la nuit
+        mine += [e for e in new if e["type"] == "macroh" and p.get("macro", True) and held and not quiet(p, h)]
         if not quiet(p, h):
             mine += [e for e in new if e["type"] in ("radar", "sig", "trig", "vip", "macro") and p.get(e["type"], True)]
         masked = {str(x).upper() for x in (p.get("mask") or [])}
