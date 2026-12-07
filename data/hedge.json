@@ -1,36 +1,36 @@
 {
- "at": 1796621747363,
+ "at": 1796664496628,
  "fee_side": 0.0008,
  "min_n": 30,
  "raisons": {
   "clôture 4 h sous un support majeur": {
-   "n": 819,
-   "protect": 0.298,
+   "n": 820,
+   "protect": 0.301,
    "protect_ci": [
-    0.268,
-    0.33
+    0.271,
+    0.333
    ],
-   "avg": -0.62,
+   "avg": -0.53,
    "avg_ci": [
-    -1.89,
-    0.61
+    -1.82,
+    0.66
    ],
    "med_h": 32,
    "verdict": "indéterminé"
   },
   "alerte grave active": {
    "n": 5,
-   "protect": 1.0,
+   "protect": 0.8,
    "protect_ci": [
-    0.566,
-    1
+    0.376,
+    0.964
    ],
-   "avg": 33.34,
+   "avg": 28.01,
    "avg_ci": [
-    17.64,
-    49.71
+    8.49,
+    50.89
    ],
-   "med_h": 72,
+   "med_h": 25,
    "verdict": "indéterminé"
   },
   "résultats dans moins de 48 h": {
@@ -39,38 +39,38 @@
    "note": "pas d'historique fiable des dates de résultats"
   },
   "clôture 4 h sous un support majeur, couverture par le S&P 500": {
-   "n": 628,
-   "protect": 0.414,
+   "n": 629,
+   "protect": 0.421,
    "protect_ci": [
-    0.376,
-    0.453
+    0.383,
+    0.46
    ],
-   "avg": 0.84,
+   "avg": 0.92,
    "avg_ci": [
-    0.01,
-    1.7
+    -0.05,
+    1.83
    ],
    "med_h": 32,
-   "verdict": "a protégé en moyenne"
+   "verdict": "indéterminé"
   }
  },
  "betas": {
-  "xyz:NVDA": 3.16,
+  "xyz:NVDA": 3.15,
   "xyz:AAPL": 0.52,
-  "xyz:MSFT": 0.98,
-  "xyz:AMZN": 1.33,
+  "xyz:MSFT": 0.97,
+  "xyz:AMZN": 1.32,
   "xyz:GOOGL": 1.55,
-  "xyz:META": 1.4,
-  "xyz:TSLA": 1.74,
+  "xyz:META": 1.38,
+  "xyz:TSLA": 1.71,
   "xyz:AMD": 3.35,
-  "xyz:PLTR": 2.1,
-  "xyz:COIN": 2.48,
-  "xyz:MSTR": 3.35,
+  "xyz:PLTR": 2.09,
+  "xyz:COIN": 2.44,
+  "xyz:MSTR": 3.34,
   "xyz:NFLX": 0.6,
-  "xyz:HOOD": 2.73,
-  "xyz:ORCL": 2.34,
+  "xyz:HOOD": 2.72,
+  "xyz:ORCL": 2.35,
   "xyz:AVGO": 2.08,
-  "xyz:MU": 3.54,
+  "xyz:MU": 3.53,
   "xyz:INTC": 3.24
  },
  "notes": [
