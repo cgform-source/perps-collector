@@ -68,6 +68,7 @@ async function run(env){const now=Date.now(),m=Math.floor(now/60e3),pick=[],per=
       const b=(cr[0]||g.it[0]);const kind=cr.length?(g.cat==="cleared"?"good":cr[0].kind):"grave";
       const id=g.s+"-"+g.cat+"-"+new Date(Math.min(...g.it.map(i=>i.t))).toISOString().slice(5,13);if(seen.has(id))continue;
       add.push({id,asset:g.s,coin:mk[1],cat:g.cat,kind,first:Math.min(...g.it.map(i=>i.t)),det:now,head:b.txt,src:users.size+" source"+(users.size>1?"s":"")+(cr.length?" dont @"+cr[0].h:""),srcs:[...users].slice(0,6).map(h=>"@"+h+" (StockTwits)"),url:b.url,cred:cr.length,via:"stocktwits",confirm:kind!=="grave"})}}
+  if(add.length){try{await dosFlash(env,add,now)}catch(e){console.log("dosFlash: "+String(e).slice(0,120))}}
   let ch=false;if(add.length){F=add.concat(F).filter(x=>now-x.first<24*36e5).slice(0,40);ch=true}
   for(const x of F.filter(x=>!x.fr&&x.head).slice(0,3)){const fr=await trFr(x.head);if(fr){x.fr=fr;ch=true}}/* 7 déc. : titre traduit en français, une seule fois par info */
   if(ch)await env.F.put("flash",JSON.stringify(F))
@@ -75,57 +76,104 @@ async function run(env){const now=Date.now(),m=Math.floor(now/60e3),pick=[],per=
     let ids={};try{ids=JSON.parse(await env.F.get("xid")||"{}")}catch(e){}
     await env.F.put("st",JSON.stringify({run:now,x:ST.x,xok:ids._ok||null,xerr:ids._err||null,xwait:ids._wait||null,st:ST.st,tk:TK,n:F.length}))}
   return add.length}
-/* ---- 7 déc. : documents officiels (SEC) et communiqués de presse, les minutes impaires ----
-   SEC : flux « derniers dépôts » (8-K toutes les 2 min ; 425, SC 13D, SC TO-T, S-4, DEFM14A à tour de rôle), filtré sur les sociétés suivies.
+/* ---- 7 déc. (v2) : documents officiels, communiqués, presse et alertes → « dossiers » ----
+   SEC : flux « derniers dépôts » (8-K toutes les 2 min ; 425, SC 13D, SC TO-T, S-4, DEFM14A, 424B5 à tour de rôle), filtré sur les sociétés suivies.
    Identité déclarée à la SEC : secret Cloudflare SEC_UA (« Nom contact@domaine »), posé par le fondateur ; sans elle la SEC peut refuser (403).
-   Communiqués : PR Newswire, GlobeNewswire, Business Wire ; gardés seulement si le titre nomme une société suivie.
-   Chaque info reçoit un niveau : 3 Majeur, 2 À suivre, 1 Bruit. Les « dossiers » (fusion, procès, FDA, rachat d'actions…) s'ouvrent
-   et se ferment à partir de ces documents. Sortie : GET /off. Aucune écriture si rien de nouveau (limite gratuite des écritures). */
+   Communiqués : PR Newswire, GlobeNewswire, Business Wire (titre nommant une société suivie).
+   Presse : titres Google Actualités relevés par le collecteur (data/press_heads.json, toutes les 10 min) ; alertes de la voie rapide (X, StockTwits).
+   Un document officiel ou un communiqué ouvre un dossier « confirmé ». La presse et les alertes ouvrent un dossier « non confirmé » seulement
+   avec deux sources différentes en 72 h, ou une source reconnue (Reuters, Bloomberg…). Sans nouvelle depuis 60 jours : « en sommeil ».
+   Chaque info reçoit un niveau : 3 Majeur, 2 À suivre, 1 Bruit. Sortie : GET /off. Aucune écriture si rien ne change. */
 const OCIK={"1045810":"NVDA","320193":"AAPL","789019":"MSFT","1018724":"AMZN","1652044":"GOOGL","1326801":"META","1318605":"TSLA","2488":"AMD","1321655":"PLTR","1679788":"COIN","1050446":"MSTR","1065280":"NFLX","1783879":"HOOD","1341439":"ORCL","1730168":"AVGO","723125":"MU","50863":"INTC","909832":"COST","1769628":"CRWV","1513845":"NBIS","2023554":"SNDK","1577552":"BABA","1973239":"ARM","6951":"AMAT","707549":"LRCX","804328":"QCOM","1835632":"MRVL","1571996":"DELL","51143":"IBM","1535527":"CRWD","1327567":"PANW","1477333":"NET","1373715":"NOW","59478":"LLY","1682852":"MRNA","1773751":"HIMS","1819994":"RKLB","1874178":"RIVN","1326380":"GME","1065088":"EBAY","946581":"TTWO","1883685":"DKNG","1713445":"RDDT","1876042":"CRCL","1829311":"BMNR","1878848":"IREN","106040":"WDC","1996810":"GEV","1664703":"BE","93410":"CVX","1181412":"SPCX","2130357":"ANT","2120882":"SKHY","1046179":"TSM"};
-const SECF=["425","SC 13D","SC TO-T","S-4","DEFM14A"];
+const SECF=["425","SC 13D","SC TO-T","S-4","DEFM14A","424B5"];
 const PRF=[["prn","PR Newswire","https://www.prnewswire.com/rss/news-releases-list.rss"],["gnw","GlobeNewswire","https://www.globenewswire.com/RssFeed/orgclass/1/feedTitle/GlobeNewswire%20-%20News%20about%20Public%20Companies"],["bw","Business Wire","https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeEFtRWA=="]];
+const PHU="https://raw.githubusercontent.com/cgform-source/perps-collector/main/data/press_heads.json";
 const IT3=new Set(["1.02","1.03","2.06","3.01","4.02","5.01"]),IT2=new Set(["1.01","2.01","2.02","2.03","2.04","2.05","3.02","3.03","5.02","8.01"]);
 const ITF={"1.01":"accord important signé","1.02":"fin d'un accord important","1.03":"faillite ou mise sous protection","2.01":"acquisition ou cession d'actifs","2.02":"résultats financiers","2.03":"nouvelle dette importante","2.04":"dette exigible plus tôt","2.05":"restructuration","2.06":"dépréciation importante","3.01":"risque de radiation de la cote","3.02":"vente d'actions non enregistrée","3.03":"droits des actionnaires modifiés","4.01":"changement d'auditeur","4.02":"comptes passés à ne plus utiliser","5.01":"changement de contrôle","5.02":"départ ou arrivée d'un dirigeant","5.03":"modification des statuts","5.07":"vote des actionnaires","7.01":"communication au marché","8.01":"autre événement important"};
-const FORMF={"425":"communication sur une fusion","SC 13D":"un actionnaire passe 5 % avec des intentions","SC TO-T":"offre publique d'achat","S-4":"enregistrement d'actions pour une fusion","DEFM14A":"vote des actionnaires sur une fusion"};
-const DOSRX=[["merger",/\b(?:merger|to\s+acquire|acquisition\s+of|definitive\s+agreement|combination\s+with|takeover|buyout|tender\s+offer|fusion|rapprochement)\b/i],["fda",/\b(?:FDA|PDUFA|complete\s+response\s+letter|marketing\s+authori[sz]ation)\b/i],["buyback",/\b(?:share\s+repurchase|buyback|repurchase\s+program)\b/i],["legal",/\b(?:lawsuit|antitrust|class\s+action|indict\w*|settle(?:s|d|ment)\s+with|verdict|subpoena|investigation)\b/i]];
-const DOSEND=/\b(?:terminat\w*|call(?:s|ed)?\s+off|ends?\s+(?:talks|discussions|merger)|walk(?:s|ed)?\s+away|abandon\w*|complet(?:es|ed|ion\s+of)\s+(?:the\s+|its\s+)?(?:acquisition|merger|combination)|closes?\s+(?:the\s+|its\s+)?(?:acquisition|merger))\b/i;
+const FORMF={"425":"communication sur une fusion","SC 13D":"un actionnaire passe 5 % avec des intentions","SC TO-T":"offre publique d'achat","S-4":"enregistrement d'actions pour une fusion","DEFM14A":"vote des actionnaires sur une fusion","424B5":"émission de titres (prospectus)"};
+const OFFSRC=new Set(["SEC","PR Newswire","GlobeNewswire","Business Wire"]);
+const TRUST=/reuters|bloomberg|wall\s*street\s*journal|\bwsj\b|financial\s*times|\bft\b|cnbc|associated\s*press|\bap\b|barron|the\s*information|nikkei|marketwatch|@deltaone|@walterbloomberg/i;
+/* [catégorie, ouverture, clôture] — le premier motif qui correspond l'emporte */
+const DOSK=[["merger",/\b(?:merger|merge[sd]?\s+with|to\s+acquire|acquisition\s+of|definitive\s+agreement|combination\s+with|takeover|buyout|tender\s+offer|in\s+talks\s+to\s+(?:buy|acquire|merge)|fusion|rapprochement)\b/i,/\b(?:terminat\w*|call(?:s|ed)?\s+off|ends?\s+(?:merger\s+)?(?:talks|discussions)|walk(?:s|ed)?\s+away|abandon\w*|scrap(?:s|ped)?|blocked|complet(?:es|ed|ion\s+of)\s+(?:the\s+|its\s+)?(?:acquisition|merger|combination|deal)|closes?\s+(?:the\s+|its\s+)?(?:acquisition|merger|deal))\b/i],
+ ["offering",/\b(?:public\s+offering|stock\s+offering|share\s+(?:sale|offering)|secondary\s+offering|at-the-market|ATM\s+(?:program|offering)|convertible\s+(?:senior\s+)?(?:notes|bonds?|debt)|private\s+placement|augmentation\s+de\s+capital)\b/i,/\b(?:prices?d?\s+(?:its\s+|upsized\s+)?(?:offering|notes)|closes?\s+(?:its\s+)?(?:offering|placement)|completes?\s+(?:its\s+)?offering)\b/i],
+ ["regulator",/\b(?:SEC\s+(?:probe|investigation|charges?|subpoena)|DOJ|Justice\s+Department|FTC|antitrust|European\s+Commission|EU\s+(?:probe|fine|investigation)|competition\s+(?:regulator|authority)|SAMR|regulators?\s+(?:probe|investigat\w*)|investigation\s+into|enquête)\b/i,/\b(?:settle(?:s|d|ment)|fined|clears?|cleared|drops?\s+(?:the\s+)?(?:probe|investigation|case)|closes?\s+(?:the\s+)?(?:probe|investigation))\b/i],
+ ["legal",/\b(?:lawsuit|sued|sues|class[- ]action|indict\w*|trial|patent\s+(?:suit|infringement)|jury|procès)\b/i,/\b(?:verdict|settle(?:s|d|ment)|dismiss(?:es|ed)|ruled|ruling|acquitt\w*|found\s+(?:guilty|liable|not\s+liable))\b/i],
+ ["export",/\b(?:export\s+(?:controls?|curbs?|ban|restrictions?|licen[cs]es?)|sanctions?|entity\s+list|tariffs?|chip\s+curbs?|droits\s+de\s+douane)\b/i,/\b(?:lift(?:s|ed)?|eas(?:es|ed)|grant(?:s|ed)\s+(?:a\s+)?licen[cs]es?|exempt\w*|waiver)\b/i],
+ ["spinoff",/\b(?:spin[- ]?off|spins?\s+off|split\s+into\s+two|separation\s+of|carve[- ]out|scission|IPO\s+of\s+(?:its|the)\s+\w+\s+(?:unit|division|business)|to\s+sell\s+(?:its|the)\s+\w+\s+(?:unit|division|business))\b/i,/\b(?:complet(?:es|ed|ion\s+of)\s+(?:the\s+)?(?:spin|separation|sale|carve)|begins?\s+trading|abandon\w*)\b/i],
+ ["activist",/\b(?:activist\s+(?:investor|stake|fund|hedge\s+fund)|takes?\s+(?:a\s+)?stake\s+in|builds?\s+(?:a\s+)?stake|proxy\s+fight|board\s+seats?)\b/i,/\b(?:settle(?:s|d|ment)\s+with|exits?\s+(?:its\s+)?stake|sells?\s+(?:its\s+)?stake|wins?\s+(?:board\s+)?seats?)\b/i],
+ ["mgmt",/\b(?:CEO|CFO|chief\s+executive|chief\s+financial\s+officer|chairman|founder)\b.{0,60}\b(?:resign\w*|steps?\s+down|stepping\s+down|ousted|fired|departs?|departure|to\s+leave|to\s+retire|succession)\b/i,/\b(?:names?|named|appoints?|appointed|hires?|hired)\s+(?:a\s+)?(?:new\s+)?(?:CEO|CFO|chief|chairman)\b/i],
+ ["index",/\b(?:to\s+join|will\s+join|added\s+to|to\s+be\s+added\s+to|removed\s+from|dropped\s+from|inclusion\s+in)\s+(?:the\s+)?(?:S&P\s*500|Nasdaq[- ]100|Dow\s+Jones|Russell\s+\d+)\b/i,/\b(?:effective\s+prior\s+to\s+the\s+open|officially\s+joins?|rebalanc\w*\s+(?:effective|completed))\b/i],
+ ["distress",/\b(?:restructuring|going[- ]concern|delist\w*|deficiency\s+notice|non-?compliance\s+notice|chapter\s+(?:11|7)|bankrupt\w*|default(?:s|ed)?\s+on|mass\s+layoffs?|cuts?\s+[\d,]+\s+jobs)\b/i,/\b(?:emerges?\s+from|regain(?:s|ed)\s+compliance|exit(?:s|ed)\s+bankruptcy|completes?\s+(?:the\s+)?restructuring)\b/i],
+ ["incident",/\b(?:recall\w*|cyber\s*attack|data\s+breach|ransomware|outage|strike|walkout|explosion|fire\s+at|grève|panne)\b/i,/\b(?:restor(?:es|ed)|resum(?:es|ed)|ends?\s+(?:the\s+)?strike|reach(?:es|ed)\s+(?:a\s+)?(?:deal|agreement)\s+with\s+(?:the\s+)?unions?)\b/i],
+ ["fda",/\b(?:FDA|PDUFA|complete\s+response\s+letter|advisory\s+committee|EMA|marketing\s+authori[sz]ation|clinical\s+hold)\b/i,/\b(?:approv\w*|reject\w*|complete\s+response\s+letter|grants?\s+(?:accelerated\s+)?approval)\b/i],
+ ["buyback",/\b(?:share\s+repurchase|buyback|repurchase\s+program|rachat\s+d['’]actions)\b/i,null],
+ ["contract",/\b(?:wins?|awarded|secures?|lands?|signs?)\s+(?:a\s+)?(?:\$?[\d.,]+\s*(?:billion|bn|million|B|M)\s+)?(?:[\w-]+\s+){0,3}?(?:contract|deal|agreement|order)\b/i,null],
+ ["hack",/\b(?:exploit(?:ed)?|hacked|hack\s+of|drained|stolen\s+funds|bridge\s+attack|piratage)\b/i,/\b(?:recover(?:s|ed)|returns?\s+(?:the\s+)?funds|reimburs\w*|post[- ]mortem)\b/i],
+ ["listing",/\b(?:Binance|Coinbase|Kraken|OKX|Bybit|Upbit|Robinhood)\b.{0,40}\b(?:to\s+list|will\s+list|lists|listing|delist\w*)\b|\b(?:to\s+list|will\s+list|delist\w*)\b.{0,40}\b(?:Binance|Coinbase|Kraken|OKX|Bybit|Upbit|Robinhood)\b/i,/\b(?:now\s+live|trading\s+(?:begins|opens|is\s+live)|completed\s+delisting)\b/i],
+ ["governance",/\b(?:governance\s+(?:vote|proposal)|DAO\s+vote|snapshot\s+vote|improvement\s+proposal|token\s+burn\s+proposal)\b/i,/\b(?:vote\s+(?:passes|passed|fails|failed|rejected|approved)|proposal\s+(?:passes|passed|rejected|approved))\b/i],
+ ["upgrade",/\b(?:hard\s+fork|network\s+upgrade|mainnet\s+(?:launch|upgrade)|upgrade\s+(?:scheduled|goes\s+live))\b/i,/\b(?:upgrade\s+(?:completed|is\s+live|went\s+live)|successfully\s+(?:activated|upgraded))\b/i],
+ ["etf",/\b(?:spot\s+\w+\s+ETF|ETF\s+(?:filing|application|approval|decision)|files?\s+for\s+(?:a\s+)?\w*\s*ETF)\b/i,/\b(?:approv\w*|reject\w*|deni(?:es|ed)|begins?\s+trading|launch(?:es|ed))\b/i]];
 const XT=(b,tag)=>{const m=b.match(new RegExp("<"+tag+"[^>]*>([\\s\\S]*?)</"+tag+">","i"));return m?ENT(m[1].replace(/^<!\[CDATA\[|\]\]>$/g,"")).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim():""};
-function lvlTxt(t){const c=cls(t).c.map(x=>x[0]);if(c.some(k=>["dealoff","takeover","fraud","halt","hack","export"].includes(k)))return 3;if(c.length||DOSRX.some(r=>r[1].test(t)))return 2;return 1}
-function dosOf(t){for(const [k,r] of DOSRX)if(r.test(t))return k;return null}
+function lvlTxt(t){const c=cls(t).c.map(x=>x[0]);if(c.some(k=>["dealoff","takeover","fraud","halt","hack","export"].includes(k)))return 3;if(c.length||DOSK.some(r=>r[1].test(t)))return 2;return 1}
+function dosCat(t){for(const [k,o,c] of DOSK)if(o.test(t))return {k,end:!!(c&&c.test(t))};for(const [k,o,c] of DOSK)if(c&&c.test(t)&&k!=="contract")return {k,end:true,only:true};return null}
 async function secRead(env,form,st){const ua=(env.SEC_UA&&String(env.SEC_UA).trim())||"Perps Dashboard Collector collecteur@users.noreply.github.com";
   const r=await fetch("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type="+encodeURIComponent(form)+"&company=&dateb=&owner=include&start=0&count=100&output=atom",{headers:{"user-agent":ua,accept:"application/atom+xml,text/xml"}});
   st.sec={t:Date.now(),code:r.status,ok:r.ok,ua:!!env.SEC_UA};if(!r.ok)return [];const x=await r.text();const out=[];
   for(const m of x.matchAll(/<entry>([\s\S]*?)<\/entry>/g)){const b=m[1],ti=XT(b,"title"),cm=ti.match(/\((\d{4,10})\)/);if(!cm)continue;const s=OCIK[String(+cm[1])];if(!s)continue;
-    const fm=(ti.match(/^([^-]+?)\s+-\s/)||[])[1]||form;if(/\/A$/.test(fm)&&fm!=="SC 13D/A")continue;const sum=XT(b,"summary"),its=[...new Set([...sum.matchAll(/Item\s+(\d\.\d\d)/g)].map(z=>z[1]))];
+    const fm=(ti.match(/^([^-]+?)\s+-\s/)||[])[1]||form;if(/\/A$/.test(fm))continue;const sum=XT(b,"summary"),its=[...new Set([...sum.matchAll(/Item\s+(\d\.\d\d)/g)].map(z=>z[1]))];
     const href=(b.match(/<link[^>]*href="([^"]+)"/)||[])[1]||"",t=Date.parse(XT(b,"updated"))||Date.now(),acc=(sum.match(/AccNo:\s*([\d-]+)/)||href.match(/(\d{10}-\d{2}-\d{6})/)||[])[1]||href;
     let lvl=1,head;if(fm.startsWith("8-K")){lvl=its.some(i=>IT3.has(i))?3:its.some(i=>IT2.has(i))?2:1;head="8-K : "+(its.filter(i=>i!=="9.01").map(i=>ITF[i]||("item "+i)).join(", ")||"événement")}
-    else{lvl=2;head=fm+" : "+(FORMF[fm.replace(/\/A$/,"")]||"document")}
-    const dk=fm.startsWith("8-K")?(its.includes("1.02")?"end":its.includes("2.01")||its.includes("1.01")?"merger?":null):["425","SC TO-T","S-4","DEFM14A"].includes(fm)?"merger":null;
-    out.push({id:"sec-"+acc,s,coin:"xyz:"+s,src:"SEC",form:fm,items:its,t,head,url:href,lvl,dk})}
+    else{lvl=2;head=fm+" : "+(FORMF[fm]||"document")}
+    let dc=null;if(fm.startsWith("8-K")){if(its.includes("1.02"))dc={k:"*",end:true,only:true};else if(its.includes("2.01"))dc={k:"merger",end:true,only:true};else if(its.includes("1.03")||its.includes("3.01"))dc={k:"distress",end:false};else if(its.includes("3.02"))dc={k:"offering",end:false}}
+    else if(["425","SC TO-T","S-4","DEFM14A"].includes(fm))dc={k:"merger",end:false};else if(fm==="SC 13D")dc={k:"activist",end:false};else if(fm==="424B5")dc={k:"offering",end:false};
+    out.push({id:"sec-"+acc,s,coin:"xyz:"+s,src:"SEC",form:fm,items:its,t,head,url:href,lvl,dc,off:true})}
   return out}
+const mkFind=t=>MK.filter(k=>hit(k,t));
 async function rssRead(f,st){const r=await fetch(f[2],{headers:{"user-agent":XUA,accept:"application/rss+xml,application/xml,text/xml;q=0.9,*/*;q=0.8","accept-language":"en-US,en;q=0.9"}});st[f[0]]={t:Date.now(),code:r.status,ok:r.ok};if(!r.ok)return [];const x=await r.text(),out=[];
-  for(const m of x.matchAll(/<item[\s>]([\s\S]*?)<\/item>/g)){const b=m[1],ti=XT(b,"title");if(!ti)continue;const ms=MK.filter(k=>k[1].indexOf("xyz:")===0&&hit(k,ti)),mk=ms[0];if(!mk)continue;
-    const url=XT(b,"link")||(b.match(/<link[^>]*href="([^"]+)"/)||[])[1]||"",t=Date.parse(XT(b,"pubDate")||XT(b,"dc:date"))||Date.now(),lvl=lvlTxt(ti);
-    const dk=DOSEND.test(ti)?"end":dosOf(ti);out.push({id:f[0]+"-"+(url||ti).slice(-90),s:mk[0],also:ms.slice(1,4).map(k=>k[0]),coin:mk[1],src:f[1],t,head:ti.slice(0,240),url,lvl,dk})}
+  for(const m of x.matchAll(/<item[\s>]([\s\S]*?)<\/item>/g)){const b=m[1],ti=XT(b,"title");if(!ti)continue;const ms=mkFind(ti),mk=ms[0];if(!mk)continue;
+    const url=XT(b,"link")||(b.match(/<link[^>]*href="([^"]+)"/)||[])[1]||"",t=Date.parse(XT(b,"pubDate")||XT(b,"dc:date"))||Date.now();
+    out.push({id:f[0]+"-"+(url||ti).slice(-90),s:mk[0],also:ms.slice(1,4).map(k=>k[0]),coin:mk[1],src:f[1],t,head:ti.slice(0,240),url,lvl:lvlTxt(ti),dc:dosCat(ti),off:true})}
   return out}
-function dosApply(D,it,now){if(!it.dk)return;const key=it.dk==="end"||it.dk==="merger?"?null:it.dk;const ev={t:it.t,head:it.head,fr:it.fr,src:it.src,url:it.url,lvl:it.lvl};
-  if(it.dk==="end"){const d=D.find(x=>x.st==="open"&&[it.s,...(it.also||[])].some(z=>x.ss.includes(z))&&x.k==="merger");if(d){d.st="closed";d.closed=it.t;d.last=it.t;d.ev.unshift(ev);d.ev=d.ev.slice(0,10);it.lvl=3}return}
-  if(it.dk==="merger?"){const d=D.find(x=>x.st==="open"&&x.ss.includes(it.s)&&x.k==="merger");if(d){d.last=it.t;d.ev.unshift(ev);d.ev=d.ev.slice(0,10)}return}
-  let d=D.find(x=>x.st==="open"&&x.ss.includes(it.s)&&x.k===key);if(!d){d={id:it.s+"-"+key+"-"+new Date(it.t).toISOString().slice(0,10),k:key,ss:[it.s,...(it.also||[])],title:it.head.slice(0,140),fr:it.fr?it.fr.slice(0,160):undefined,st:"open",open:it.t,last:it.t,ev:[]};D.unshift(d)}
-  else d.last=Math.max(d.last,it.t);if(!d.ev.some(e=>e.head===ev.head))d.ev.unshift(ev);d.ev=d.ev.slice(0,10)}
-async function offRun(env,now,m){const st={};let add=[];const form=(m%6===1)?"8-K":SECF[Math.floor(m/6)%SECF.length];
+/* titres de presse du collecteur : jamais affichés comme documents, seulement versés aux dossiers */
+async function pressRead(st){const r=await fetch(PHU,{headers:{"user-agent":"perps-flash"}});st.press={t:Date.now(),code:r.status,ok:r.ok};if(!r.ok)return [];const j=await r.json(),out=[];
+  for(const [s,L] of Object.entries((j&&j.by)||{}))for(const x of (L||[]).slice(0,15)){const ti=String(x.title||"").replace(/\s+-\s+[^-]{2,40}$/,"");const dc=dosCat(ti);if(!dc)continue;const mk=MKS[s];
+    out.push({id:"gn-"+String(x.url||ti).slice(-80),s,also:[],coin:mk?mk[1]:"xyz:"+s,src:String(x.src||"presse").slice(0,40),t:+x.t||Date.now(),head:ti.slice(0,240),url:x.url||"",lvl:lvlTxt(ti),dc,off:false,press:true})}
+  return out}
+const sameDos=(d,s,k)=>(d.ss||[]).includes(s)&&(k==="*"?["merger","contract","activist","spinoff"].includes(d.k):d.k===k);
+function dosApply(O,it,now){const dc=it.dc;if(!dc)return false;const D=O.dos,ss=[it.s,...(it.also||[])];const ev={t:it.t,head:it.head,fr:it.fr,src:it.src,url:it.url,lvl:it.lvl,off:!!it.off};
+  let d=D.find(x=>x.st!=="closed"&&ss.some(s=>sameDos(x,s,dc.k)));
+  const push=x=>{if(!x.ev.some(e=>e.head===ev.head||(e.url&&e.url===ev.url))){x.ev.unshift(ev);x.ev=x.ev.slice(0,12)}x.last=Math.max(x.last||0,it.t);if(it.off)x.conf=true;if(x.st==="dormant")x.st="open";x.srcs=[...new Set([...(x.srcs||[]),it.src])].slice(0,12)};
+  if(d){const confirmed=it.off||TRUST.test(it.src)||(d.srcs||[]).some(s=>s!==it.src&&!OFFSRC.has(s));push(d);
+    if(dc.end&&(it.off||confirmed)){d.st="closed";d.closed=it.t;it.lvl=Math.max(it.lvl,3)}return true}
+  if(dc.only||dc.k==="*")return false;/* une fin sans dossier ouvert ne crée rien */
+  if(!it.off&&!TRUST.test(it.src)){/* presse ou alerte : il faut une 2e source différente en 72 h */
+    const key=ss[0]+"|"+dc.k;O.cand=O.cand||{};const c=O.cand[key]=O.cand[key]||{ev:[],srcs:[]};c.ev=c.ev.filter(e=>now-e.t<72*36e5);c.srcs=[...new Set(c.ev.map(e=>e.src))];
+    if(!c.ev.some(e=>e.head===ev.head))c.ev.unshift(ev);c.srcs=[...new Set(c.ev.map(e=>e.src))];if(c.srcs.length<2)return true;
+    d={id:ss[0]+"-"+dc.k+"-"+new Date(it.t).toISOString().slice(0,10),k:dc.k,ss,title:it.head.slice(0,140),fr:it.fr?it.fr.slice(0,160):undefined,st:"open",conf:false,open:Math.min(...c.ev.map(e=>e.t)),last:it.t,ev:c.ev.slice(0,12),srcs:c.srcs};delete O.cand[key];D.unshift(d);return true}
+  d={id:ss[0]+"-"+dc.k+"-"+new Date(it.t).toISOString().slice(0,10),k:dc.k,ss,title:it.head.slice(0,140),fr:it.fr?it.fr.slice(0,160):undefined,st:dc.end?"closed":"open",conf:!!it.off,open:it.t,last:it.t,ev:[ev],srcs:[it.src]};if(dc.end)d.closed=it.t;D.unshift(d);return true}
+function dosTidy(O,now){const n0=JSON.stringify(O.dos.map(d=>d.st));O.dos.forEach(d=>{if(d.st==="open"&&now-d.last>60*864e5)d.st="dormant"});
+  O.dos=O.dos.filter(d=>d.st==="closed"?now-(d.closed||d.last)<14*864e5:d.st==="dormant"?now-d.last<180*864e5:true).slice(0,80);
+  if(O.cand)for(const k in O.cand)if(!O.cand[k].ev.some(e=>now-e.t<72*36e5))delete O.cand[k];return JSON.stringify(O.dos.map(d=>d.st))!==n0}
+async function offLoad(env){let O={items:[],dos:[]};try{O=JSON.parse(await env.F.get("off")||"null")||O}catch(e){}O.items=O.items||[];O.dos=O.dos||[];O.seen=O.seen||[];return O}
+async function offSave(env,O,now){O.items=O.items.filter(x=>now-x.t<7*864e5).slice(0,200);O.seen=O.seen.slice(-800);O.at=now;await env.F.put("off",JSON.stringify(O))}
+async function offRun(env,now,m){const st={};let add=[];const form=SECF[Math.floor(m/2)%SECF.length];
   try{add=add.concat(await secRead(env,"8-K",st))}catch(e){st.sec={t:now,ok:false,err:String(e).slice(0,60)}}
-  if(m%6!==1){try{add=add.concat(await secRead(env,form,{}))}catch(e){}}
+  if(m%4===3){try{add=add.concat(await secRead(env,form,{}))}catch(e){}}
   for(const f of PRF){try{add=add.concat(await rssRead(f,st))}catch(e){st[f[0]]={t:now,ok:false,err:String(e).slice(0,60)}}}
-  let O={items:[],dos:[]};try{O=JSON.parse(await env.F.get("off")||"null")||O}catch(e){}const seen=new Set(O.items.map(x=>x.id));
-  const nw=add.filter(x=>!seen.has(x.id)&&now-x.t<7*864e5).sort((a,b)=>a.t-b.t);
-  for(const x of nw.filter(x=>x.src!=="SEC").slice(-4)){const fr=await trFr(x.head);if(fr&&fr!==x.head)x.fr=fr}/* titre en français, une fois */
-  for(const it of nw)dosApply(O.dos,it,now);
-  const keep=x=>x.st==="open"?now-x.last<120*864e5:now-(x.closed||x.last)<14*864e5;const nd=O.dos.length;O.dos=O.dos.filter(keep).slice(0,60);
+  if(m%10===5){try{add=add.concat(await pressRead(st))}catch(e){st.press={t:now,ok:false,err:String(e).slice(0,60)}}}
+  const O=await offLoad(env);const seen=new Set([...O.items.map(x=>x.id),...O.seen]);
+  const nw=add.filter(x=>!seen.has(x.id)&&now-x.t<7*864e5).sort((a,b)=>a.t-b.t);let ch=false;
+  let tr=0;for(const x of nw){if(x.src!=="SEC"&&tr<4&&(x.dc||!x.press)){const fr=await trFr(x.head);tr++;if(fr&&fr!==x.head)x.fr=fr}}
+  for(const it of nw){if(dosApply(O,it,now))ch=true;O.seen.push(it.id)}
+  if(dosTidy(O,now))ch=true;
+  const shown=nw.filter(x=>!x.press).map(x=>{const y={...x};delete y.dc;delete y.press;delete y.off;return y});if(shown.length||nw.length)ch=true;
   let prev={};try{prev=JSON.parse(await env.F.get("offst")||"{}")}catch(e){}const flip=Object.keys(st).some(k=>!prev[k]||prev[k].ok!==st[k].ok);
-  if(nw.length||O.dos.length!==nd){O.items=nw.map(x=>{const y={...x};delete y.dk;return y}).reverse().concat(O.items).filter(x=>now-x.t<7*864e5).slice(0,200);O.at=now;await env.F.put("off",JSON.stringify(O))}
-  if(flip||m%10===1){for(const k in st)if(st[k].ok)st[k].last=st[k].t;else if(prev[k]&&prev[k].last)st[k].last=prev[k].last;await env.F.put("offst",JSON.stringify(st))}
+  if(ch){O.items=shown.reverse().concat(O.items);await offSave(env,O,now)}
+  if(flip||m%10===1){const out={...prev,...st};for(const k in st)if(st[k].ok)out[k].last=st[k].t;else if(prev[k]&&prev[k].last)out[k].last=prev[k].last;await env.F.put("offst",JSON.stringify(out))}
   return nw.length}
+/* alertes de la voie rapide (X, StockTwits) versées aux dossiers, comme la presse : non confirmées sans 2e source */
+async function dosFlash(env,add,now){const its=add.map(a=>({id:"fl-"+a.id,s:a.asset,also:[],coin:a.coin,src:(a.srcs&&a.srcs[0])||a.src||"alerte",t:a.first||now,head:String(a.head||"").slice(0,240),fr:a.fr,url:a.url,lvl:a.kind==="grave"?2:3,dc:dosCat(String(a.head||"")),off:false})).filter(x=>x.dc);
+  if(!its.length)return;const O=await offLoad(env);let ch=false;for(const it of its){if(O.seen.includes(it.id))continue;O.seen.push(it.id);if(dosApply(O,it,now))ch=true}if(ch)await offSave(env,O,now)}
 /* ---- vérification de signature Ethereum sans bibliothèque : keccak-256 et récupération de clé secp256k1 (coordonnées jacobiennes) ---- */
 const KRC=[1n,0x8082n,0x800000000000808an,0x8000000080008000n,0x808bn,0x80000001n,0x8000000080008081n,0x8000000000008009n,0x8an,0x88n,0x80008009n,0x8000000an,0x8000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x80000001n,0x8000000080008008n];
 const KRO=[0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14],M64=(1n<<64n)-1n,rotl=(x,n)=>n?((x<<BigInt(n))|(x>>BigInt(64-n)))&M64:x;
@@ -183,7 +231,7 @@ export default{async fetch(req,env){const u=new URL(req.url);
       return J({...st,xacc,stw,stw_ok:[...STW_OK],now:Date.now(),x_on:!!(env.X_AUTH_TOKEN&&env.X_CT0),stats_on:!!env.CF_STATS})}
     if(u.pathname==="/stats")return stats(env);
     if(u.pathname==="/off"){let O={items:[],dos:[]},st={};try{O=JSON.parse(await env.F.get("off")||"null")||O}catch(e){}try{st=JSON.parse(await env.F.get("offst")||"{}")}catch(e){}
-      return new Response(JSON.stringify({...O,st,now:Date.now()}),{headers:{"content-type":"application/json","access-control-allow-origin":"*","cache-control":"max-age=30"}})}
+      return new Response(JSON.stringify({items:O.items||[],dos:O.dos||[],at:O.at,st,now:Date.now()}),{headers:{"content-type":"application/json","access-control-allow-origin":"*","cache-control":"max-age=30"}})}
     const v=u.searchParams.has("probe")?await env.F.get("probe"):await env.F.get("flash");
     return new Response(v||"[]",{headers:{"content-type":"application/json","access-control-allow-origin":"*","cache-control":"max-age=20"}})},
   async scheduled(ev,env,ctx){ctx.waitUntil(run(env).catch(e=>console.log("flash: "+String(e).slice(0,200))));const m=Math.floor(Date.now()/60e3);if(m%2===1)ctx.waitUntil(offRun(env,Date.now(),m).catch(e=>console.log("off: "+String(e).slice(0,200))))}};

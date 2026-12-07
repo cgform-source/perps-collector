@@ -276,7 +276,7 @@ def main():
                     events.append({"k": "off:" + str(x.get("id")) + ":" + str(a_), "type": "dossier", "asset": str(a_).upper(), "title": f"{a_} : document officiel majeur ({src})"[:90],
                                    "body": (str(x.get("fr") or x.get("head") or "") + ". Tu as une position dessus.")[:230], "tag": "off:" + str(a_), "url": "/"})
         for d in (OFF.get("dos") or []):
-            if d.get("st") != "closed" or now * 1000 - float(d.get("closed") or 0) > 2 * 3600 * 1000:
+            if d.get("st") != "closed" or not d.get("conf") or now * 1000 - float(d.get("closed") or 0) > 2 * 3600 * 1000:
                 continue
             for a_ in (d.get("ss") or []):
                 events.append({"k": "dosc:" + str(d.get("id")) + ":" + str(a_), "type": "dossier", "asset": str(a_).upper(), "title": f"{a_} : dossier clos"[:90],
