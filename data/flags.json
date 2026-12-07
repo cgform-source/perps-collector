@@ -1,1 +1,23 @@
-{"v2": {"all": true, "verdict": true, "chart": true, "checklist": true, "radar": true, "why": true}, "note": "Interrupteurs du dashboard (phases 1 et 2). Mettre false pour revenir en arrière, sans nouvel upload."}
+{
+ "v2": {
+  "all": true,
+  "verdict": true,
+  "chart": true,
+  "checklist": true,
+  "radar": true,
+  "why": true,
+  "setups": true,
+  "src": true,
+  "slip": true,
+  "gap": true,
+  "dzact": true,
+  "react": true,
+  "ext": true,
+  "earnmk": true,
+  "ratings": true,
+  "heat": true,
+  "lists": true,
+  "notes": true
+ },
+ "note": "Interrupteurs du dashboard. Mettre false pour revenir en arrière, sans nouvel upload. Ajouts du 7 déc. : setups (figures), src (état des sources et voie rapide), slip (glissement), gap (écart perp/action), dzact (boutons des alertes), react (réaction aux news), ext (trop étiré), earnmk (repères résultats et dividendes), ratings (notes des analystes), heat (carte de chaleur), lists (listes de signaux), notes (notes perso)."
+}
