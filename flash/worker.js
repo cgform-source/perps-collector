@@ -47,6 +47,7 @@ async function xread(env,now,m){if(!env.X_AUTH_TOKEN||!env.X_CT0||m%2)return [];
   const out=[];walk(await r.json(),t=>{const L=t.legacy,tm=Date.parse(L.created_at);if(now-tm<WIN&&!L.retweeted_status_result)out.push({id:t.rest_id,t:tm,h:sn,txt:ENT(L.full_text),url:"https://x.com/"+sn+"/status/"+t.rest_id})});return out}
 const ENT=t=>String(t||"").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");
 function cls(t){const c=[];for(const [k,g,d,r] of CATS)if(r.test(t))c.push([k,g,d]);const clear=RX.CLEAR.test(t)&&RX.LEGALCTX.test(t)&&!RX.CLEAR_NO.test(t)&&c.every(x=>["fraud","legal","export"].includes(x[0]));return {c,clear,deny:RX.DENY.test(t),rumor:RX.RUMOR.test(t)||/\?\s*$/.test(t)}}
+async function trFr(t){try{const q=String(t).replace(/https?:\/\/\S+/g,"").trim().slice(0,450);if(!q)return null;const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=fr&dt=t&q="+encodeURIComponent(q));if(!r.ok)return null;const j=await r.json();if(j&&j[2]==="fr")return q;const o=(j&&j[0]||[]).map(p=>p&&p[0]||"").join("").trim();return o.length>3?o:null}catch(e){return null}}
 async function run(env){const now=Date.now(),m=Math.floor(now/60e3),pick=[],per=(env.X_AUTH_TOKEN&&m%2===0)?1:PER;/* minute de lecture X : une seule action StockTwits, pour rester sous le temps de calcul gratuit */
   let TK=TK0;try{const v=JSON.parse(await env.F.get("stw")||"null");if(Array.isArray(v)&&v.length)TK=v.filter(s=>STW_OK.has(s)).slice(0,30)}catch(e){}if(!TK.length)TK=TK0;
   const base=Math.floor(m/2)*4+(m%2?1:0);for(let i=0;i<per;i++)pick.push(TK[(base+i)%TK.length]);
@@ -67,7 +68,9 @@ async function run(env){const now=Date.now(),m=Math.floor(now/60e3),pick=[],per=
       const b=(cr[0]||g.it[0]);const kind=cr.length?(g.cat==="cleared"?"good":cr[0].kind):"grave";
       const id=g.s+"-"+g.cat+"-"+new Date(Math.min(...g.it.map(i=>i.t))).toISOString().slice(5,13);if(seen.has(id))continue;
       add.push({id,asset:g.s,coin:mk[1],cat:g.cat,kind,first:Math.min(...g.it.map(i=>i.t)),det:now,head:b.txt,src:users.size+" source"+(users.size>1?"s":"")+(cr.length?" dont @"+cr[0].h:""),srcs:[...users].slice(0,6).map(h=>"@"+h+" (StockTwits)"),url:b.url,cred:cr.length,via:"stocktwits",confirm:kind!=="grave"})}}
-  if(add.length){F=add.concat(F).filter(x=>now-x.first<24*36e5).slice(0,40);await env.F.put("flash",JSON.stringify(F))}
+  let ch=false;if(add.length){F=add.concat(F).filter(x=>now-x.first<24*36e5).slice(0,40);ch=true}
+  for(const x of F.filter(x=>!x.fr&&x.head).slice(0,3)){const fr=await trFr(x.head);if(fr){x.fr=fr;ch=true}}/* 7 déc. : titre traduit en français, une seule fois par info */
+  if(ch)await env.F.put("flash",JSON.stringify(F))
   if(m%10===0){/* état de la voie rapide : une écriture toutes les 10 min au plus (limite gratuite : 1 000 écritures par jour) */
     let ids={};try{ids=JSON.parse(await env.F.get("xid")||"{}")}catch(e){}
     await env.F.put("st",JSON.stringify({run:now,x:ST.x,xok:ids._ok||null,xerr:ids._err||null,xwait:ids._wait||null,st:ST.st,tk:TK,n:F.length}))}
