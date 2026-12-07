@@ -1,0 +1,267 @@
+"""Compléments du tableau de bord, calculés à chaque passage :
+- écart perp / vraie action (cours Yahoo différé de la vraie action, écart habituel mesuré sur 30 jours) ;
+- résultats trimestriels passés et à venir (Nasdaq) pour les repères du graphique ;
+- changements de notes des analystes (Finviz, quelques actions par passage, à tour de rôle) ;
+- listes de signaux (plus hauts, plus bas, survendu, trop étiré, volume, figures, supports...) ;
+- état des sources (dernière mise à jour et erreur de chaque source).
+Écrit feed.gap, feed.earn, feed.ratings, feed.lists, feed.status ; états dans data/tableau_state.json."""
+try:
+    import jsonsain  # noqa: F401
+except Exception:
+    pass
+import html, json, os, re, time, urllib.parse, urllib.request, datetime as dt
+
+NOW = int(time.time() * 1000)
+H = 3600000
+UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+      "Accept-Language": "en-US,en;q=0.9"}
+STOCKS = ["AAPL", "AMD", "AMZN", "AVGO", "BABA", "COIN", "COST", "CRWV", "GOOGL", "HOOD", "INTC", "META", "MSFT", "MSTR", "MU", "NBIS",
+          "NFLX", "NVDA", "ORCL", "PLTR", "SNDK", "TSLA"]
+YQ = {s: s for s in STOCKS}
+YQ.update({"GOLD": "GC=F", "SILVER": "SI=F", "SP500": "^GSPC", "XYZ100": "^NDX"})
+ERR = {}
+
+
+def jload(p, d):
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return d
+
+
+def jsave(p, o):
+    json.dump(o, open(p + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    os.replace(p + ".tmp", p)
+
+
+def get(url, timeout=15, accept="application/json"):
+    req = urllib.request.Request(url, headers={**UA, "Accept": accept})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def gaps(F, ST):
+    """cours de la vraie action (Yahoo, différé) comparé au prix du perp ; écart habituel sur 30 jours, marché ouvert ou fermé"""
+    proj = ((F.get("proj") or {}).get("by")) or {}
+    hist = ST.setdefault("gap_hist", {})
+    out = {}
+    for a, ys in YQ.items():
+        coin = "xyz:" + a
+        p = proj.get(coin) or {}
+        px = p.get("px")
+        if not px:
+            continue
+        try:
+            j = json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(ys) + "?range=1d&interval=5m"))
+            m = j["chart"]["result"][0]["meta"]
+            spx, tq = m.get("regularMarketPrice"), m.get("regularMarketTime")
+            per = (m.get("currentTradingPeriod") or {}).get("regular") or {}
+            now_s = NOW / 1000
+            open_ = bool(per.get("start") and per.get("end") and per["start"] <= now_s <= per["end"] and tq and now_s - tq < 1800)
+            time.sleep(0.25)
+        except Exception as e:
+            ERR["cours des actions"] = f"{a}: {type(e).__name__} {getattr(e, 'code', '')}"[:90]
+            continue
+        if not spx:
+            continue
+        g = round((px / spx - 1) * 100, 3)
+        L = hist.setdefault(coin, [])
+        L.append([NOW, g, 1 if open_ else 0])
+        hist[coin] = [x for x in L if NOW - x[0] < 30 * 24 * H][-3000:]
+        op = sorted(abs(x[1]) for x in hist[coin] if x[2])
+        cl = sorted(abs(x[1]) for x in hist[coin] if not x[2])
+        med = lambda v: round(v[len(v) // 2], 3) if v else None
+        out[coin] = {"spx": spx, "t": tq * 1000 if tq else None, "open": open_, "gap": g, "src": "Yahoo, cours différé de la vraie action" + (" (contrat à terme)" if "=F" in ys else ""),
+                     "typ_open": med(op), "typ_closed": med(cl), "n_open": len(op), "n_closed": len(cl)}
+    return out
+
+
+def earn(F, ST):
+    """résultats trimestriels : historique (Nasdaq, recherche du 5 déc.) + dates à venir relevées par le radar, cumulées"""
+    E = ST.setdefault("earn", {})
+    base = (jload("data/earn_hist.json", {}) or {}).get("by") or {}
+    for s, rows in base.items():
+        for r in rows:
+            E.setdefault(s, {})[r[0]] = {"d": r[0], "when": r[1], "eps": r[2], "est": r[3], "surp": r[4]}
+    rc = ((jload("data/radar_state.json", {}) or {}).get("cache") or {}).get("earn") or {}
+    for s, v in (rc.get("by") or {}).items():
+        try:
+            d = dt.datetime.fromtimestamp(v["t"] / 1000, dt.timezone.utc).date().isoformat()
+            x = E.setdefault(s, {}).setdefault(d, {"d": d})
+            x["when"], x["t"] = v.get("when") or x.get("when"), v["t"]
+        except Exception:
+            continue
+    out = {}
+    for s, days in E.items():
+        rows = sorted(days.values(), key=lambda r: r["d"])
+        out["xyz:" + s] = [r for r in rows if r["d"] >= (dt.date.today() - dt.timedelta(days=420)).isoformat()][-8:]
+    return out
+
+
+def ratings(ST):
+    """changements de notes (Finviz) : 5 actions par passage, chaque action relue toutes les 6 h au plus"""
+    R = ST.setdefault("ratings", {})
+    todo = sorted(STOCKS, key=lambda s: (R.get(s) or {}).get("at", 0))
+    n = 0
+    for s in todo:
+        if n >= 5 or NOW - (R.get(s) or {}).get("at", 0) < 6 * H:
+            break
+        n += 1
+        try:
+            t = get("https://finviz.com/quote.ashx?t=" + s + "&p=d", accept="text/html,application/xhtml+xml")
+            rows = []
+            for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, flags=re.S | re.I):
+                cells = [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, flags=re.S | re.I)]
+                cells = [re.sub(r"\s+", " ", c) for c in cells]
+                if len(cells) >= 4 and re.fullmatch(r"[A-Z][a-z]{2}-\d{2}-\d{2}", cells[0]) and re.fullmatch(r"(?i)upgrade|downgrade|reiterated|initiated|resumed|main\w*|target|reit\w*|coverage\w*|added\w*|removed\w*", cells[1].split()[0] if cells[1] else ""):
+                    d = dt.datetime.strptime(cells[0], "%b-%d-%y").date().isoformat()
+                    rows.append([d, cells[1], cells[2][:40], cells[3][:60], (cells[4] if len(cells) > 4 else "")[:40]])
+            R[s] = {"at": NOW, "rows": rows[:25], "ok": bool(rows)}
+            if not rows:
+                ERR["notes des analystes"] = s + ": tableau introuvable"
+            time.sleep(1.2)
+        except Exception as e:
+            R[s] = {"at": NOW - 5 * H, "rows": (R.get(s) or {}).get("rows") or [], "ok": False}
+            ERR["notes des analystes"] = f"{s}: {type(e).__name__} {getattr(e, 'code', '')}"[:90]
+    cut = (dt.date.today() - dt.timedelta(days=180)).isoformat()
+    return {"xyz:" + s: [r for r in (v.get("rows") or []) if r[0] >= cut][:15] for s, v in R.items() if v.get("rows")}
+
+
+def lists(F, gp):
+    proj = ((F.get("proj") or {}).get("by")) or {}
+    setups = ((F.get("setups") or {}).get("by")) or {}
+    d1 = (jload("data/setups_cache.json", {}) or {}).get("d1") or {}
+    L = {k: [] for k in ("hh20", "ll20", "os", "ob", "ext_up", "ext_dn", "vol", "fig", "sup", "res", "gap", "lev")}
+    for c, p in proj.items():
+        x = p.get("x") or {}
+        px = p.get("px")
+        if not px:
+            continue
+        rsi = (x.get("rsi") or {}).get("1j")
+        if rsi is not None and rsi < 30:
+            L["os"].append({"c": c, "v": rsi, "txt": "RSI jour " + str(rsi)})
+        if rsi is not None and rsi > 70:
+            L["ob"].append({"c": c, "v": rsi, "txt": "RSI jour " + str(rsi)})
+        ema, a4, ad = x.get("ema") or {}, p.get("atr4h"), p.get("atr1d")
+        z4 = (px - ema["h20"]) / a4 if ema.get("h20") and a4 else None
+        zd = (px - ema["j20"]) / ad if ema.get("j20") and ad else None
+        z = max([v for v in (z4, zd) if v is not None], key=abs, default=None)
+        if z is not None and z >= 2.5:
+            L["ext_up"].append({"c": c, "v": round(z, 1), "txt": "à " + str(round(z, 1)).replace(".", ",") + " fois la variation habituelle au-dessus de sa moyenne 20"})
+        if z is not None and z <= -2.5:
+            L["ext_dn"].append({"c": c, "v": round(z, 1), "txt": "à " + str(round(-z, 1)).replace(".", ",") + " fois la variation habituelle sous sa moyenne 20"})
+        lv = x.get("lv") or {}
+        if a4:
+            ns = min([px - s[0] for s in lv.get("sup") or [] if s[0] < px] or [None], key=lambda v: v if v is not None else 9e9)
+            nr = min([r[0] - px for r in lv.get("res") or [] if r[0] > px] or [None], key=lambda v: v if v is not None else 9e9)
+            if ns is not None and ns <= 0.3 * a4:
+                L["sup"].append({"c": c, "v": round(ns / a4, 2), "txt": "support à " + str(round(ns / px * 100, 2)).replace(".", ",") + " %"})
+            if nr is not None and nr <= 0.3 * a4:
+                L["res"].append({"c": c, "v": round(nr / a4, 2), "txt": "résistance à " + str(round(nr / px * 100, 2)).replace(".", ",") + " %"})
+        fd = x.get("fund")
+        try:
+            fd = float(fd)
+            if abs(fd) > 15:
+                L["lev"].append({"c": c, "v": round(fd, 1), "txt": "beaucoup de paris à la baisse avec levier" if fd < 0 else "beaucoup de paris à la hausse avec levier"})
+        except (TypeError, ValueError):
+            pass
+        cs = d1.get(c)
+        if cs and len(cs) > 25:
+            done = [k for k in cs if int(k["t"]) + 86400000 <= NOW]
+            if len(done) > 22:
+                last, prev = done[-1], done[-21:-1]
+                if last["c"] > max(k["h"] for k in prev):
+                    L["hh20"].append({"c": c, "v": 0, "txt": "clôture au-dessus des 20 dernières séances"})
+                if last["c"] < min(k["l"] for k in prev):
+                    L["ll20"].append({"c": c, "v": 0, "txt": "clôture sous les 20 dernières séances"})
+                va = sum(k.get("v") or 0 for k in prev) / 20
+                if va > 0 and (last.get("v") or 0) / va >= 2:
+                    L["vol"].append({"c": c, "v": round(last["v"] / va, 1), "txt": "volume du perp ×" + str(round(last["v"] / va, 1)).replace(".", ",") + " hier"})
+    for c, rows in setups.items():
+        for r in rows:
+            if r["state"] in ("formation", "cassure", "confirmee"):
+                L["fig"].append({"c": c, "v": 1 if r.get("valid") else 0, "txt": r["name"] + " · " + {"formation": "en formation", "cassure": "cassure en cours", "confirmee": "cassure confirmée"}[r["state"]]})
+                break
+    for c, g in gp.items():
+        lim = 0.5 if g.get("open") else 1.0
+        if abs(g["gap"]) >= lim:
+            L["gap"].append({"c": c, "v": g["gap"], "txt": ("perp au-dessus" if g["gap"] > 0 else "perp en dessous") + " de la vraie action (" + ("marché ouvert" if g.get("open") else "marché fermé") + ")"})
+    NAMES = {"hh20": "Plus haut de 20 séances", "ll20": "Plus bas de 20 séances", "os": "Survendu", "ob": "Suracheté", "ext_up": "Trop étiré vers le haut",
+             "ext_dn": "Trop étiré vers le bas", "vol": "Volume inhabituel", "fig": "Figure en cours", "sup": "Collé à un support", "res": "Collé à une résistance",
+             "gap": "Écart perp / action", "lev": "Paris à levier déséquilibrés"}
+    out = []
+    for k, rows in L.items():
+        rows.sort(key=lambda r: -abs(r["v"]) if isinstance(r["v"], (int, float)) else 0)
+        out.append({"k": k, "name": NAMES[k], "rows": rows[:12]})
+    return out
+
+
+def status(F, ST):
+    def iso(s):
+        try:
+            return int(dt.datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp() * 1000)
+        except Exception:
+            return None
+
+    def at(v):
+        if isinstance(v, (int, float)):
+            return int(v if v > 1e11 else v * 1000)
+        return iso(v)
+    e = F.get("errors") or {}
+    st_err = [k for k in e if k.startswith("stocktwits:")]
+    xl = ((F.get("x") or {}).get("latest")) or []
+    xt = max([iso(t.get("t")) or 0 for t in xl if isinstance(t, dict)] + [0]) or None
+    xerr = None if (xt and NOW - xt < 3 * H) else (str(e.get("x_guest") or "aucun tweet récent")[:120])
+    rows = [
+        ["collecteur", "Collecteur", at(F.get("generated")), None, 20],
+        ["proj", "Projections et verdicts", at((F.get("proj") or {}).get("at")), None, 30],
+        ["danger", "Alertes", at(F.get("danger_at")), None, 30],
+        ["x", "X (comptes suivis)", xt, xerr, 120],
+        ["stocktwits", "StockTwits", at(F.get("generated")), (str(len(st_err)) + " fil(s) en erreur") if st_err else None, 30],
+        ["presse", "Presse (Google News)", at((F.get("gnews") or {}).get("at")), None, 90],
+        ["sec", "Documents officiels SEC", at((F.get("sec") or {}).get("at")), ((F.get("sec") or {}).get("why") or None), 180],
+        ["setups", "Setups graphiques", at((F.get("setups") or {}).get("at")), None, 30],
+        ["react", "Réaction aux news", at((F.get("react") or {}).get("at")), None, 30],
+        ["cours", "Cours des vraies actions", NOW if "cours des actions" not in ERR else None, ERR.get("cours des actions"), 30],
+        ["notes", "Notes des analystes", max([v.get("at", 0) for v in (ST.get("ratings") or {}).values() if v.get("ok")] or [0]) or None, ERR.get("notes des analystes"), 12 * 60],
+        ["analystes", "Objectifs des analystes", at((F.get("analyst") or {}).get("at")), (F.get("analyst") or {}).get("fail"), 26 * 60],
+        ["signaux", "Signaux du point", at((F.get("signals") or {}).get("at")), None, 30],
+    ]
+    out = []
+    for k, name, t, err, lim in rows:
+        age = (NOW - t) / 60000 if t else None
+        lvl = "ok" if (t and age <= lim and not err) else ("vieux" if t and not err else "erreur")
+        out.append({"k": k, "name": name, "at": t, "err": err, "lvl": lvl, "lim": lim})
+    return out
+
+
+def main():
+    F = jload("data/feed.json", None)
+    if not F:
+        return
+    ST = jload("data/tableau_state.json", {})
+    out = {}
+    for name, fn in (("gap", lambda: gaps(F, ST)), ("earn", lambda: earn(F, ST)), ("ratings", lambda: ratings(ST))):
+        try:
+            out[name] = fn()
+        except Exception as ex:
+            ERR[name] = f"{type(ex).__name__}: {str(ex)[:80]}"
+            out[name] = {}
+    try:
+        lst = lists(F, out["gap"])
+    except Exception as ex:
+        ERR["listes"] = f"{type(ex).__name__}: {str(ex)[:80]}"
+        lst = []
+    F2 = jload("data/feed.json", None) or F
+    F2["gap"] = {"at": NOW, "by": out["gap"], "note": "Cours de la vraie action : Yahoo, différé jusqu'à 15 min. Écart habituel : médiane sur 30 jours de relevés, marché ouvert ou fermé."}
+    F2["earn"] = {"at": NOW, "by": out["earn"], "src": "Nasdaq, calendrier des résultats"}
+    F2["ratings"] = {"at": NOW, "by": out["ratings"], "src": "Finviz, changements de notes des analystes"}
+    F2["lists"] = {"at": NOW, "rows": lst}
+    F2["status"] = {"at": NOW, "rows": status(F2, ST), "err": ERR}
+    jsave("data/feed.json", F2)
+    jsave("data/tableau_state.json", ST)
+    print("tableau:", len(out["gap"]), "écarts ;", len(out["earn"]), "calendriers ;", len(out["ratings"]), "actions notées ;", sum(len(x["rows"]) for x in lst), "lignes de listes ; erreurs", ERR)
+
+
+if __name__ == "__main__":
+    main()

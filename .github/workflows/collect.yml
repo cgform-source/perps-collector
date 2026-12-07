@@ -78,6 +78,15 @@ jobs:
       - name: Projections façon trader + suivi
         continue-on-error: true
         run: timeout 400 python proj.py || echo "projections indisponibles"
+      - name: Cache des bougies jour (setups graphiques)
+        uses: actions/cache@v4
+        with:
+          path: data/setups_cache.json
+          key: setups-cache-${{ github.run_id }}
+          restore-keys: setups-cache-
+      - name: Setups graphiques (figures journalières, cassures, suivi)
+        continue-on-error: true
+        run: timeout 240 python setups.py || echo "setups indisponibles"
       - name: Stratégie EliZ en test fictif (une fois par heure, aucun ordre)
         continue-on-error: true
         run: timeout 240 python eliz.py || echo "stratégie EliZ indisponible"
@@ -134,6 +143,12 @@ jobs:
       - name: Signaux du point (seuils, bougies 1 h des actifs suivis)
         continue-on-error: true
         run: timeout 120 python signals.py || echo "signaux indisponibles"
+      - name: Réaction du prix aux news (apprentissage)
+        continue-on-error: true
+        run: timeout 180 python react.py || echo "réactions indisponibles"
+      - name: Compléments (écart perp/action, résultats, notes des analystes, listes, état des sources)
+        continue-on-error: true
+        run: timeout 200 python tableau.py || echo "compléments indisponibles"
       - name: Notifications (iPad)
         continue-on-error: true
         run: |
@@ -150,7 +165,7 @@ jobs:
           git config user.email "collecteur@users.noreply.github.com"
           if [ "${{ steps.collect.outcome }}" = "success" ]; then rm -f data/collect_error.txt; fi
           git add -A data/collect_error.txt 2>/dev/null || true
-          for f in data/feed.json data/x_guest.json data/notify_state.json data/following.json data/first_calls.json data/tr_cache.json data/analyst.json data/proj_open.json data/danger_state.json data/radar_state.json data/scen_log.json data/demarre_log.json data/extras_state.json data/extras_keep.json data/signals_state.json data/eliz.json data/eliz_state.json data/news_archive.json data/dosrond.json data/nuit.json config.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/feed.json data/x_guest.json data/notify_state.json data/following.json data/first_calls.json data/tr_cache.json data/analyst.json data/proj_open.json data/setups_track.json data/setups_lab.json data/react.json data/tableau_state.json data/earn_hist.json data/danger_state.json data/radar_state.json data/scen_log.json data/demarre_log.json data/extras_state.json data/extras_keep.json data/signals_state.json data/eliz.json data/eliz_state.json data/news_archive.json data/dosrond.json data/nuit.json config.json; do [ -f "$f" ] && git add "$f"; done
           [ -f data/unlocks_study.json ] && git add data/unlocks_study.json || true
           for f in data/agenda.json data/weekend.json data/sec_seen.json; do [ -f "$f" ] && git add "$f"; done; true
           [ -d data/perf ] && git add data/perf || true

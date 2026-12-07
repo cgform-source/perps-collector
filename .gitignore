@@ -2,3 +2,5 @@ node_modules/
 package-lock.json
 data/proj_cache.json
 __pycache__/
+data/setups_cache.json
+*.tmp

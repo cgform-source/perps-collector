@@ -196,6 +196,15 @@ def main():
                            "body": str(e.get("body") or "")[:230], "tag": "sig:" + str(e.get("asset") or ""), "url": "/"})
         except Exception:
             continue
+    # 8) setups graphiques (setups.py) : cassure confirmée d'une figure journalière ; textes sans prix
+    for e in (((F.get("setups") or {}).get("push")) or []):
+        try:
+            if now * 1000 - float(e.get("t") or 0) > 6 * 3600 * 1000:
+                continue
+            events.append({"k": str(e["k"]), "type": "sig", "asset": str(e.get("asset") or ""), "title": str(e.get("title") or "")[:90],
+                           "body": str(e.get("body") or "")[:230], "tag": "setup:" + str(e.get("asset") or ""), "url": "/"})
+        except Exception:
+            continue
     for e in events:  # anti-spoil : aucun prix ni pourcentage dans le texte d'une notification
         e["title"], e["body"] = nonum(e["title"]), nonum(e["body"])
     new = [e for e in events if e["k"] not in sent]
