@@ -21,7 +21,8 @@
   "fb": true,
   "demo": true,
   "macro": true,
-  "fx": true
+  "fx": true,
+  "tscroll": true
  },
- "note": "Interrupteurs du dashboard. Mettre false pour revenir en arrière, sans nouvel upload. Ajouts du 7 déc. : setups (figures), src (état des sources et voie rapide), slip (glissement), gap (écart perp/action), dzact (boutons des alertes), react (réaction aux news), ext (trop étiré), earnmk (repères résultats et dividendes), ratings (notes des analystes), heat (carte de chaleur), lists (listes de signaux), notes (notes perso). Ajout du 7 déc. (2) : fb (bouton « Signaler un bug ou une idée » dans l’assistant). demo (profil Démo d’une heure sur un appareil sans profil réel). macro (rendez-vous Fed et CPI : bandeau 3 jours avant ; notifications réglables dans Réglages › Notifications). fx (trade fictif depuis le profil réel)."
+ "note": "Interrupteurs du dashboard. Mettre false pour revenir en arrière, sans nouvel upload. Ajouts du 7 déc. : setups (figures), src (état des sources et voie rapide), slip (glissement), gap (écart perp/action), dzact (boutons des alertes), react (réaction aux news), ext (trop étiré), earnmk (repères résultats et dividendes), ratings (notes des analystes), heat (carte de chaleur), lists (listes de signaux), notes (notes perso). Ajout du 7 déc. (2) : fb (bouton « Signaler un bug ou une idée » dans l’assistant). demo (profil Démo d’une heure sur un appareil sans profil réel). macro (rendez-vous Fed et CPI : bandeau 3 jours avant ; notifications réglables dans Réglages › Notifications). fx (trade fictif depuis le profil réel). tscroll (flèches de défilement de la barre du graphique)."
 }
