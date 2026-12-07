@@ -52,7 +52,11 @@ if (LOGGED_OK && (cfg.x_accounts || []).length) {
   } catch (e) { out.errors.news_search = String(e).slice(0, 160); }
 }
 if (SKIP_NEWS && !out.news_search) out.tweets = prevAll.tweets;
+// 7 déc. : le compte secondaire sert aussi à la voie rapide (Cloudflare, ~8 lectures par quart d'heure).
+// X accorde environ 50 lectures de fil par quart d'heure : le collecteur s'arrête à 28 pour ne jamais lui couper l'accès.
+const BUDGET = LOGGED_OK ? 28 : Infinity; let nRead = 0;
 for (const a of (SKIP_NEWS ? [] : cfg.x_accounts || [])) {
+  nRead++;
   try {
     let n = 0; const NMAX = String(a).toLowerCase() === 'elonmusk' ? 20 : 12;
     for await (const t of s.getTweets(a, NMAX)) {
@@ -131,7 +135,7 @@ if (LOGGED_OK) {
   let okG = 0, nT = 0;
   let zero = 0;
   for (const g of groups) {
-    if (zero >= 2 && !okG) { out.errors.balayage = 'recherche X vide : lecture compte par compte'; break; }  // la recherche ne renvoie rien : on n'use pas le quota
+    if ((zero >= 2 && !okG) || out.errors.news_search) { out.errors.balayage = 'recherche X vide : lecture compte par compte'; break; }  // la recherche ne renvoie rien : on n'use pas le quota
     try {
       const seen = new Set(); let cursor, nG = 0;
       for (let page = 0; page < 2; page++) {
@@ -144,7 +148,7 @@ if (LOGGED_OK) {
         cursor = r.next; await new Promise(rr => setTimeout(rr, 800));
       }
       if (nG) { g.forEach(h => covered.add(h.toLowerCase())); okG++; } else zero++;  // groupe sans tweet : ses comptes restent lus un par un
-    } catch (e) { out.errors.balayage = String(e).slice(0, 160); if (/status: 429|Too Many Requests|Rate limit exceeded/i.test(String(e).split('| headers')[0])) break; }
+    } catch (e) { zero++; out.errors.balayage = String(e).slice(0, 160); if (/status: 429|Too Many Requests|Rate limit exceeded/i.test(String(e).split('| headers')[0])) break; }
     await new Promise(rr => setTimeout(rr, 900));
   }
   out.sweep = { groups: groups.length, ok: okG, tweets: nT, covered: covered.size };
@@ -152,6 +156,8 @@ if (LOGGED_OK) {
 // filet de sécurité : 8 comptes de la rotation sont quand même relus directement (un compte peut être absent de la recherche X)
 const direct = covered.size ? [...new Set([...slice.filter(h => !covered.has(h.toLowerCase())), ...order.slice(0, 8)])] : slice;
 for (const a of direct) {
+  if (nRead >= BUDGET) { if (!hot.includes(a)) out.rot_next = a; out.budget_stop = a; break; }
+  nRead++;
   if (!hot.includes(a)) { const k = order.indexOf(a); out.rot_next = order[(k + 1) % order.length]; }
   try {
     let n = 0;
@@ -180,5 +186,6 @@ for (const a of direct) {
 }
 mergeInflu();
 fs.mkdirSync('data', { recursive: true });
+out.reads = nRead;
 fs.writeFileSync('data/x_guest.json', JSON.stringify(out, REP));
 console.log('x_guest', out.tweets.length, Object.keys(out.errors).length);

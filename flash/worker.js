@@ -19,13 +19,16 @@ function xh(env){const ct=String(env.X_CT0).trim();return {authorization:"Bearer
 function walk(o,f){if(!o||typeof o!=="object")return;if(o.legacy&&typeof o.legacy.full_text==="string"&&o.rest_id){f(o);return}for(const k in o)walk(o[k],f)}
 async function xread(env,now,m){if(!env.X_AUTH_TOKEN||!env.X_CT0||m%2)return [];let XACC=XACC0;try{const v=JSON.parse(await env.F.get("xacc")||"null");if(Array.isArray(v)&&v.length&&v.length<=4)XACC=v}catch(e){}const sn=XACC[(m/2)%XACC.length|0];
   let ids={};try{ids=JSON.parse(await env.F.get("xid")||"{}")}catch(e){}
-  if(!ids[sn]){const r=await fetch(XUB+encodeURIComponent(JSON.stringify({screen_name:sn,withGrokTranslatedBio:true}))+XUBR,{headers:xh(env)});const tx=await r.text();const mm=tx.match(/"rest_id":"(\d+)"/);if(!mm){await env.F.put("xerr",sn+" "+r.status+" "+new Date(now).toISOString());return []}ids[sn]=mm[1];await env.F.put("xid",JSON.stringify(ids))}
+  if(ids._wait&&now<ids._wait)return [];/* X a répondu « trop de demandes » : pause de 8 min, une seule écriture */
+  if(!ids[sn]){const r=await fetch(XUB+encodeURIComponent(JSON.stringify({screen_name:sn,withGrokTranslatedBio:true}))+XUBR,{headers:xh(env)});const tx=await r.text();const mm=tx.match(/"rest_id":"(\d+)"/);if(!mm){ids._wait=now+8*60e3;ids._err=sn+" "+r.status+" "+new Date(now).toISOString();await env.F.put("xid",JSON.stringify(ids));return []}ids[sn]=mm[1];await env.F.put("xid",JSON.stringify(ids))}
   const r=await fetch(XUT+encodeURIComponent(JSON.stringify({userId:ids[sn],count:20,includePromotedContent:false,withQuickPromoteEligibilityTweetFields:false,withVoice:false}))+XUTR,{headers:xh(env)});
-  if(!r.ok){await env.F.put("xerr",sn+" "+r.status+" "+new Date(now).toISOString());return []}
+  if(!r.ok){ids._wait=now+8*60e3;ids._err=sn+" "+r.status+" "+new Date(now).toISOString();await env.F.put("xid",JSON.stringify(ids));return []}
+  if(ids._wait){delete ids._wait;ids._ok=new Date(now).toISOString();await env.F.put("xid",JSON.stringify(ids))}
   const out=[];walk(await r.json(),t=>{const L=t.legacy,tm=Date.parse(L.created_at);if(now-tm<WIN&&!L.retweeted_status_result)out.push({id:t.rest_id,t:tm,h:sn,txt:ENT(L.full_text),url:"https://x.com/"+sn+"/status/"+t.rest_id})});return out}
 const ENT=t=>String(t||"").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");
 function cls(t){const c=[];for(const [k,g,d,r] of CATS)if(r.test(t))c.push([k,g,d]);const clear=RX.CLEAR.test(t)&&RX.LEGALCTX.test(t)&&!RX.CLEAR_NO.test(t)&&c.every(x=>["fraud","legal","export"].includes(x[0]));return {c,clear,deny:RX.DENY.test(t),rumor:RX.RUMOR.test(t)||/\?\s*$/.test(t)}}
-async function run(env){const now=Date.now(),m=Math.floor(now/60e3),pick=[];for(let i=0;i<PER;i++)pick.push(TK[(m*PER+i)%TK.length]);
+async function run(env){const now=Date.now(),m=Math.floor(now/60e3),pick=[],per=(env.X_AUTH_TOKEN&&m%2===0)?1:PER;/* minute de lecture X : une seule action StockTwits, pour rester sous le temps de calcul gratuit */
+  const base=Math.floor(m/2)*4+(m%2?1:0);for(let i=0;i<per;i++)pick.push(TK[(base+i)%TK.length]);
   let F=[];try{F=JSON.parse(await env.F.get("flash")||"[]")}catch(e){}const seen=new Set(F.map(x=>x.id));let add=[];
   let X=[];try{X=await xread(env,now,m)}catch(e){}
   for(const x of X){const k_=cls(x.txt);if(!k_.clear&&!k_.c.length)continue;const off=OFFQ.test(x.txt);
