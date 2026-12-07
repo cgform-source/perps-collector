@@ -39,7 +39,7 @@ AL_I = {
     "META": r"\bfacebook\b|\binstagram\b|\bwhatsapp\b|zuckerberg", "TSLA": r"\btesla\b|cybertruck|robotaxi",
     "AMD": r"advanced\s+micro\s+devices|\blisa\s+su\b", "PLTR": r"palantir", "NFLX": r"netflix", "COIN": r"coinbase",
     "MSTR": r"microstrategy|\bsaylor\b", "HOOD": r"robinhood", "ORCL": r"larry\s+ellison", "AVGO": r"broadcom",
-    "COST": r"\bcostco\b", "MU": r"\bmicron\b", "INTC": r"\bintel\s+(?:corp|shares?|stock|chips?|foundry)", "UBER": r"\buber\b",
+    "COST": r"\bcostco\b", "SPCX": r"\bspace\s?x\b", "MU": r"\bmicron\b", "INTC": r"\bintel\s+(?:corp|shares?|stock|chips?|foundry)", "UBER": r"\buber\b",
     "SHOP": r"shopify", "BABA": r"alibaba", "CRWV": r"coreweave", "NBIS": r"nebius", "SNOW": r"snowflake\s+(?:inc|shares?|stock|earnings)",
     "SNDK": r"sandisk", "BTC": r"\bbitcoin\b|\bbtc\b", "ETH": r"\bethereum\b|\bether\b", "SOL": r"\bsolana\b",
     "HYPE": r"hyperliquid", "XRP": r"\bxrp\b|\bripple\b", "DOGE": r"dogecoin", "BNB": r"\bbnb\b|\bbinance\b",
@@ -125,6 +125,15 @@ CATS = [
         (r"\bto\s+be\s+(?:acquired|bought|taken\s+private)\b|(?:takeover|buyout|acquisition)\s+(?:bid|offer|proposal)\s+(?:for|to\s+buy)"
          r"|tender\s+offer\s+for|offre\s+publique\s+d'achat|\bOPA\s+sur", None),
     ]),
+    ("dealoff", "deal", 3, -1, [  # 7 déc. : fusion ou rachat abandonné (sens inconnu : alerte grave, « dans un sens comme dans l'autre »)
+        (r"(?:\bends?|\bended|\bterminat(?:es?|ed|ing)|call(?:s|ed)?\s+off|scrap(?:s|ped)?|abandon(?:s|ed)?|walk(?:s|ed)?\s+away\s+from|pull(?:s|ed)?\s+out\s+of|cancel(?:s|led|ed)?)\s+"
+         r"(?:(?!(?:after|as|while|amid|following|despite|before|on|with|higher|lower|up|down|strong|weak|quarter|year|session|day)\b)[\w$'’&.-]+\s+){0,3}?"
+         r"(?:merger|acquisition|takeover|buyout|combination)\b"
+         r"|(?:\bends?|\bended|\bterminat(?:es?|ed|ing)|call(?:s|ed)?\s+off|scrap(?:s|ped)?|abandon(?:s|ed)?|cancel(?:s|led|ed)?|walk(?:s|ed)?\s+away\s+from|pull(?:s|ed)?\s+out\s+of)\s+(?:the\s+|its\s+|their\s+)?deal(?:\s+talks)?\b"
+         r"|\b(?:merger|acquisition|takeover|buyout)\s+(?:talks\s+|negotiations\s+|discussions\s+|plans?\s+|agreement\s+|deal\s+)?(?:have\s+|has\s+|is\s+|was\s+)?(?:end(?:s|ed)?|collapse[sd]?|broke\s+down|break\s+down|fell\s+through|falls?\s+through|terminated|called\s+off|cancell?ed|scrapped|abandoned|off)\b"
+         r"|(?:met(?:tent)?\s+fin|mettent\s+un\s+terme|renonc\w*|abandonn\w*|annul\w*|romp\w*)\s+" + WS + r"{0,4}?(?:fusion|rachat|acquisition|n[ée]gociations?\s+de\s+fusion|projet\s+de\s+fusion)"
+         r"|(?:fusion|rachat|acquisition)\s+(?:est\s+)?(?:annul[ée]e?|abandonn[ée]e?|rompue?)|fin\s+des\s+n[ée]gociations\s+de\s+(?:fusion|rachat)", None),
+    ]),
     ("guidance", "earnings", 2, -1, [
         (r"(?:cuts?|lowers?|lowered|slash(?:es|ed)?|reduc(?:es|ed)|withdraws?|withdrew|pulls?|pulled|suspends?)\s+(?:its\s+|the\s+|full[- ]year\s+|annual\s+|quarterly\s+|q[1-4]\s+)?(?:guidance|forecast|outlook|dividend)"
          r"|profit\s+warning|misses?\s+" + WS + r"{0,2}?(?:estimates|expectations|consensus)|(?:revenue|sales|earnings|profit)\s+(?:miss|plunge|collapse|warning)"
@@ -152,9 +161,9 @@ CATS = [
 CATS = [(k, fam, g, d, [(re.compile(p, I), c) for p, c in pats]) for k, fam, g, d, pats in CATS]
 CAT_FR = {"export": "exportations illégales / puces restreintes", "export_pol": "contrôles à l'exportation", "fraud": "fraude ou poursuites pénales",
           "halt": "suspension de cotation, faillite ou retraits bloqués", "hack": "piratage", "rug": "effondrement ou perte d'ancrage", "ban": "interdiction ou sanctions",
-          "takeover": "rachat annoncé (hausse brutale possible)", "guidance": "objectifs abaissés / résultats décevants", "legal": "enquête ou procès",
+          "takeover": "rachat annoncé (hausse brutale possible)", "dealoff": "fusion ou rachat abandonné", "guidance": "objectifs abaissés / résultats décevants", "legal": "enquête ou procès",
           "mgmt": "départ d'un dirigeant", "cleared": "mis hors de cause par la justice", "macro": "choc géopolitique ou de marché", "move": "chute brutale signalée"}
-FAM_FR = {"export": "exportations", "legal": "justice", "clear": "justice (mise hors de cause)", "halt": "cotation", "hack": "piratage", "ban": "sanctions", "takeover": "rachat",
+FAM_FR = {"export": "exportations", "legal": "justice", "clear": "justice (mise hors de cause)", "halt": "cotation", "hack": "piratage", "ban": "sanctions", "takeover": "rachat", "deal": "fusion / rachat",
           "earnings": "résultats", "mgmt": "direction", "macro": "marché", "move": "prix"}
 REACT = re.compile(r"erases?\s+(?:all\s+)?(?:its\s+|earlier\s+|early\s+|session\s+|intraday\s+|pre-?market\s+)?gains|turns?\s+(?:negative|red|lower)|wipes?\s+out\s+(?:its\s+)?gains"
                    r"|extends?\s+(?:its\s+)?(?:losses|declines?|slide|drop|fall)|\b(?:plunge|plummet|tumble|crash|sink|slump|nosedive|crater|tank)(?:s|ed|ing)?\b|sell-?off"
@@ -840,7 +849,7 @@ KIND_M = {"good": "▲", "bad": "▼", "grave": MARK}
 
 def kind_of(a):
     """good / bad : sens connu et confirmé par une source fiable ; grave : rumeur sans source fiable ou choc de marché (sens inconnu)."""
-    if a.get("fam") == "macro":
+    if a.get("fam") in ("macro", "deal"):
         return "grave"
     if a.get("fam") == "clear":
         return "good"
