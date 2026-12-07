@@ -145,7 +145,7 @@ def main():
                 if tid not in TR["seen"]:
                     TR["seen"][tid] = NOW
                     TR["open"][tid] = {"c": coin, "k": k, "d": r["dir"], "t": S.t[r["b"]], "en": r["en"], "inv": r["inv"], "tg": r["tg"], "valid": bool(valid)}
-                    if r["state"] == "confirmee":
+                    if r["state"] == "confirmee" and valid is True:  # notification seulement pour une figure validée par le laboratoire
                         push.append({"k": "setup:" + tid, "t": NOW, "asset": a,
                                      "title": a + " : " + TITLES.get(k, "cassure d’une figure"),
                                      "body": ("Figure validée par le laboratoire." if valid else "Figure à titre indicatif : elle ne compte pas dans le verdict.") + " Ouvre le dashboard en vue Jour."})

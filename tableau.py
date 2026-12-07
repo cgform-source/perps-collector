@@ -40,8 +40,37 @@ def get(url, timeout=15, accept="application/json"):
         return r.read().decode("utf-8", "replace")
 
 
+def nasdaq_quote(s):
+    """cours de la vraie action chez Nasdaq (même source que les clôtures du radar)"""
+    j = json.loads(get("https://api.nasdaq.com/api/quote/" + s + "/info?assetclass=stocks"))
+    d = (j or {}).get("data") or {}
+    st = str(d.get("marketStatus") or "")
+    pd, sd = d.get("primaryData") or {}, d.get("secondaryData") or {}
+    num = lambda v: float(str(v).replace("$", "").replace(",", "")) if v not in (None, "", "N/A") else None
+    open_ = "open" in st.lower() and "pre" not in st.lower() and "after" not in st.lower()
+    px = num(pd.get("lastSalePrice")) if open_ else (num(sd.get("lastSalePrice")) or num(pd.get("lastSalePrice")))
+    return px, open_, (pd.get("lastTradeTimestamp") if open_ else (sd.get("lastTradeTimestamp") or pd.get("lastTradeTimestamp"))), st
+
+
+def yahoo_quote(ys):
+    last = None
+    for host in ("query2", "query1"):
+        try:
+            j = json.loads(get("https://" + host + ".finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(ys) + "?range=1d&interval=5m"))
+            m = j["chart"]["result"][0]["meta"]
+            per = (m.get("currentTradingPeriod") or {}).get("regular") or {}
+            tq, now_s = m.get("regularMarketTime"), NOW / 1000
+            open_ = bool(per.get("start") and per.get("end") and per["start"] <= now_s <= per["end"] and tq and now_s - tq < 1800)
+            return m.get("regularMarketPrice"), open_, tq * 1000 if tq else None, ""
+        except Exception as e:
+            last = e
+            time.sleep(1.5)
+    raise last
+
+
 def gaps(F, ST):
-    """cours de la vraie action (Yahoo, différé) comparé au prix du perp ; écart habituel sur 30 jours, marché ouvert ou fermé"""
+    """cours de la vraie action (Nasdaq pour les actions, Yahoo pour l'or, l'argent et les indices) comparé au prix du perp ;
+    écart habituel sur 30 jours, marché ouvert ou fermé"""
     proj = ((F.get("proj") or {}).get("by")) or {}
     hist = ST.setdefault("gap_hist", {})
     out = {}
@@ -52,18 +81,19 @@ def gaps(F, ST):
         if not px:
             continue
         try:
-            j = json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(ys) + "?range=1d&interval=5m"))
-            m = j["chart"]["result"][0]["meta"]
-            spx, tq = m.get("regularMarketPrice"), m.get("regularMarketTime")
-            per = (m.get("currentTradingPeriod") or {}).get("regular") or {}
-            now_s = NOW / 1000
-            open_ = bool(per.get("start") and per.get("end") and per["start"] <= now_s <= per["end"] and tq and now_s - tq < 1800)
-            time.sleep(0.25)
+            if a in STOCKS:
+                spx, open_, tq, sess = nasdaq_quote(a)
+                src = "Nasdaq, cours de la vraie action"
+            else:
+                spx, open_, tq, sess = yahoo_quote(ys)
+                src = "Yahoo, cours différé" + (" du contrat à terme" if "=F" in ys else " de l’indice")
+            time.sleep(0.3)
         except Exception as e:
             ERR["cours des actions"] = f"{a}: {type(e).__name__} {getattr(e, 'code', '')}"[:90]
             continue
         if not spx:
             continue
+        t_ms = tq if isinstance(tq, (int, float)) else None
         g = round((px / spx - 1) * 100, 3)
         L = hist.setdefault(coin, [])
         L.append([NOW, g, 1 if open_ else 0])
@@ -71,7 +101,7 @@ def gaps(F, ST):
         op = sorted(abs(x[1]) for x in hist[coin] if x[2])
         cl = sorted(abs(x[1]) for x in hist[coin] if not x[2])
         med = lambda v: round(v[len(v) // 2], 3) if v else None
-        out[coin] = {"spx": spx, "t": tq * 1000 if tq else None, "open": open_, "gap": g, "src": "Yahoo, cours différé de la vraie action" + (" (contrat à terme)" if "=F" in ys else ""),
+        out[coin] = {"spx": spx, "t": t_ms, "tq": tq if not t_ms else None, "open": open_, "sess": sess, "gap": g, "src": src,
                      "typ_open": med(op), "typ_closed": med(cl), "n_open": len(op), "n_closed": len(cl)}
     return out
 
@@ -119,6 +149,9 @@ def ratings(ST):
             R[s] = {"at": NOW, "rows": rows[:25], "ok": bool(rows)}
             if not rows:
                 ERR["notes des analystes"] = s + ": tableau introuvable"
+                k = t.find("Upgrade") if "Upgrade" in t else t.find("Downgrade")
+                ST["ratings_dbg"] = {"s": s, "len": len(t), "title": (re.search(r"<title>(.*?)</title>", t, re.S | re.I) or [None, ""])[1][:80] if re.search(r"<title>", t, re.I) else "",
+                                     "snip": re.sub(r"\s+", " ", t[max(0, k - 600):k + 400]) if k >= 0 else ""}
             time.sleep(1.2)
         except Exception as e:
             R[s] = {"at": NOW - 5 * H, "rows": (R.get(s) or {}).get("rows") or [], "ok": False}
