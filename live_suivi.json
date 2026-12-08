@@ -6,19 +6,26 @@
 "perp": "xyz:EBAY",
 "entree": "2026-12-03",
 "t_ms": 1796333968285.1792,
-"seances": 1,
+"seances": 2,
 "action_entree": 107.38999938964844,
 "perp_entree": 106.89
-},
+}
+],
+"fermees": [
 {
 "regle": "F4",
 "sous_jacent": "AAPL",
 "perp": "xyz:AAPL",
 "entree": "2026-12-04",
 "t_ms": 1796420442361.0562,
-"seances": 0,
+"seances": 1,
 "action_entree": 345.8699951171875,
-"perp_entree": 345.82
+"perp_entree": 345.82,
+"sortie": "2026-12-08",
+"action_pct": 2.365,
+"perp_pct": 1.981,
+"funding_pct": -0.0073,
+"net_pct": 1.858
 },
 {
 "regle": "F4",
@@ -26,12 +33,16 @@
 "perp": "xyz:MSFT",
 "entree": "2026-12-04",
 "t_ms": 1796420442361.0562,
-"seances": 0,
+"seances": 1,
 "action_entree": 450.0,
-"perp_entree": 450.15
+"perp_entree": 450.15,
+"sortie": "2026-12-08",
+"action_pct": 5.973,
+"perp_pct": 4.745,
+"funding_pct": 0.0457,
+"net_pct": 4.569
 }
 ],
-"fermees": [],
 "portage": [
 [
 "2026-12-03",
@@ -81,17 +92,17 @@
 [
 "2026-12-08",
 "HYPE",
-0.0193
+0.0227
 ],
 [
 "2026-12-08",
 "BTC",
-0.0194
+0.0257
 ],
 [
 "2026-12-08",
 "ETH",
-0.0132
+0.0275
 ]
 ],
 "journal": [
@@ -129,10 +140,17 @@
 "portage HYPE : 3 jours, funding encaissé cumulé +0.108 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 3 jours, funding encaissé cumulé +0.072 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 3 jours, funding encaissé cumulé +0.084 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-08 : 111 sous-jacents lus, 13 avec une séance aujourd'hui",
 "calendrier des résultats du 2026-12-23 : 0 sociétés, 0 tradables en HIP-3",
 "portage HYPE : 4 jours, funding encaissé cumulé +0.127 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 4 jours, funding encaissé cumulé +0.091 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 4 jours, funding encaissé cumulé +0.098 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 4 jours, funding encaissé cumulé +0.098 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-08 : 111 sous-jacents lus, 110 avec une séance aujourd'hui",
+"fermée F4 xyz:AAPL : perp net 1.858 %",
+"fermée F4 xyz:MSFT : perp net 4.569 %",
+"calendrier des résultats du 2026-12-23 : 0 sociétés, 0 tradables en HIP-3",
+"bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %",
+"portage HYPE : 4 jours, funding encaissé cumulé +0.131 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 4 jours, funding encaissé cumulé +0.097 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 4 jours, funding encaissé cumulé +0.112 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
