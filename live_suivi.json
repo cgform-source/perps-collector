@@ -6,9 +6,19 @@
 "perp": "xyz:EBAY",
 "entree": "2026-12-03",
 "t_ms": 1796333968285.1792,
-"seances": 3,
+"seances": 4,
 "action_entree": 107.38999938964844,
 "perp_entree": 106.89
+},
+{
+"regle": "F4",
+"sous_jacent": "COST",
+"perp": "xyz:COST",
+"entree": "2026-12-10",
+"t_ms": 1796939714429.5547,
+"seances": 0,
+"action_entree": 1066.3199462890625,
+"perp_entree": 1068.8
 }
 ],
 "fermees": [
@@ -122,17 +132,17 @@
 [
 "2026-12-10",
 "HYPE",
-0.0214
+0.0271
 ],
 [
 "2026-12-10",
 "BTC",
-0.0084
+0.0134
 ],
 [
 "2026-12-10",
 "ETH",
--0.0025
+0.0007
 ]
 ],
 "journal": [
@@ -193,11 +203,17 @@
 "portage HYPE : 5 jours, funding encaissé cumulé +0.152 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 5 jours, funding encaissé cumulé +0.110 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 5 jours, funding encaissé cumulé +0.113 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-10 : 111 sous-jacents lus, 13 avec une séance aujourd'hui",
 "calendrier des résultats du 2026-12-25 : 0 sociétés, 0 tradables en HIP-3",
 "bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %",
 "portage HYPE : 6 jours, funding encaissé cumulé +0.174 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 6 jours, funding encaissé cumulé +0.118 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 6 jours, funding encaissé cumulé +0.111 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 6 jours, funding encaissé cumulé +0.111 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-10 : 111 sous-jacents lus, 110 avec une séance aujourd'hui",
+"ouverte F4 xyz:COST",
+"calendrier des résultats du 2026-12-25 : 0 sociétés, 0 tradables en HIP-3",
+"bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %",
+"portage HYPE : 6 jours, funding encaissé cumulé +0.179 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 6 jours, funding encaissé cumulé +0.123 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 6 jours, funding encaissé cumulé +0.114 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
