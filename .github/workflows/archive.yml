@@ -1,0 +1,87 @@
+name: Archive des bougies 1 min et du funding (labo historique)
+on:
+  schedule:
+    - cron: "43 0 * * *"   # chaque nuit (UTC) : les 2 derniers jours complets, bougies 1 min + funding
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "jour (bougies 1 min + funding) ou fund (rattrapage du funding seul)"
+        required: false
+        default: "jour"
+      days:
+        description: "Nombre de jours (jour : 2 à 3 ; fund : jusqu'à 230)"
+        required: false
+        default: ""
+      shards:
+        description: "Parts en parallèle (1 à 6)"
+        required: false
+        default: "3"
+permissions:
+  contents: write
+concurrency:
+  group: archive
+  cancel-in-progress: false
+env:
+  PYTHONPATH: ${{ github.workspace }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.m.outputs.m }}
+    steps:
+      - id: m
+        env:
+          N: ${{ inputs.shards || '3' }}
+        run: python3 -c "import json,os;n=max(1,min(6,int(os.environ.get('N') or 3)));print('m='+json.dumps(list(range(n))))" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Télécharger (données publiques Hyperliquid)
+        env:
+          RSHARD: ${{ matrix.shard }}
+          RNSHARDS: ${{ inputs.shards || '3' }}
+          ARCH_DAYS: ${{ inputs.days }}
+          MODE: ${{ inputs.mode || 'jour' }}
+        run: |
+          case "$MODE" in jour|fund) ;; *) echo "mode refusé"; exit 1;; esac
+          python archive.py "$MODE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: arch/
+          retention-days: 2
+          if-no-files-found: ignore
+  publish:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/parts
+      - name: Publier sur la branche archive (jamais sur main)
+        run: |
+          cp archive.py /tmp/archive.py
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          [ -n "$(find /tmp/parts -name '*.json.gz' 2>/dev/null)" ] || { echo "aucune part"; exit 0; }
+          for i in 1 2 3 4; do
+            if git fetch -q --depth=1 origin archive; then git checkout -q -f -B archive FETCH_HEAD; else git checkout -q -f --orphan archive; git rm -rfq --cached . ; git clean -fdxq; fi
+            python3 /tmp/archive.py publier /tmp/parts .
+            git add -A m1 f index.json 2>/dev/null || git add -A
+            git commit -qm "archive $(date -u +%F_%H%M)" || exit 0
+            git push -q origin archive && exit 0
+            sleep $((10 * i))
+          done
+          exit 1
