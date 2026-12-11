@@ -1,0 +1,30 @@
+name: Relevé des positions ouvertes (labo historique)
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # toutes les 15 min
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: oi
+  cancel-in-progress: false
+jobs:
+  oi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relever et publier sur la branche archive (jamais sur main)
+        run: |
+          cp oi.py /tmp/oi.py
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q --depth=1 origin archive && git checkout -q -f -B archive FETCH_HEAD || exit 1
+            python3 /tmp/oi.py . || exit 1
+            git add oi
+            git commit -qm "positions ouvertes $(date -u +%F_%H%M)" || exit 0
+            git push -q origin archive && exit 0
+            sleep $((5 * i))
+          done
+          exit 1
