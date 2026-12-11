@@ -6,7 +6,7 @@
 "perp": "xyz:EBAY",
 "entree": "2026-12-03",
 "t_ms": 1796333968285.1792,
-"seances": 4,
+"seances": 5,
 "action_entree": 107.38999938964844,
 "perp_entree": 106.89
 },
@@ -16,9 +16,19 @@
 "perp": "xyz:COST",
 "entree": "2026-12-10",
 "t_ms": 1796939714429.5547,
-"seances": 0,
+"seances": 1,
 "action_entree": 1066.3199462890625,
 "perp_entree": 1068.8
+},
+{
+"regle": "F4",
+"sous_jacent": "CVX",
+"perp": "xyz:CVX",
+"entree": "2026-12-11",
+"t_ms": 1797025697125.7703,
+"seances": 0,
+"action_entree": 198.47000122070312,
+"perp_entree": 198.85
 }
 ],
 "fermees": [
@@ -147,17 +157,17 @@
 [
 "2026-12-11",
 "HYPE",
-0.0228
+0.0229
 ],
 [
 "2026-12-11",
 "BTC",
-0.0138
+0.0128
 ],
 [
 "2026-12-11",
 "ETH",
-0.0155
+0.0186
 ]
 ],
 "journal": [
@@ -230,11 +240,17 @@
 "portage HYPE : 6 jours, funding encaissé cumulé +0.179 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 6 jours, funding encaissé cumulé +0.123 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 6 jours, funding encaissé cumulé +0.114 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-11 : 111 sous-jacents lus, 13 avec une séance aujourd'hui",
 "calendrier des résultats du 2026-12-28 : 4 sociétés, 0 tradables en HIP-3",
 "bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %",
 "portage HYPE : 7 jours, funding encaissé cumulé +0.202 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 7 jours, funding encaissé cumulé +0.137 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 7 jours, funding encaissé cumulé +0.130 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 7 jours, funding encaissé cumulé +0.130 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-11 : 111 sous-jacents lus, 110 avec une séance aujourd'hui",
+"ouverte F4 xyz:CVX",
+"calendrier des résultats du 2026-12-28 : 4 sociétés, 0 tradables en HIP-3",
+"bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %",
+"portage HYPE : 7 jours, funding encaissé cumulé +0.202 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 7 jours, funding encaissé cumulé +0.136 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 7 jours, funding encaissé cumulé +0.133 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
