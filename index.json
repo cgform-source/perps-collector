@@ -1,0 +1,1 @@
+{"m1":["2026-12-08","2026-12-09","2026-12-10"],"f":["2026-12-08","2026-12-09","2026-12-10"],"at":"2026-12-11T02:51:00Z","format":"m1 : par actif, p/q = décimales des prix/volumes ; t minutes (1re puis écarts) ; c clôture (1re puis écarts) ; o = ouverture − clôture ; h = haut − max(o, c) ; l = min(o, c) − bas ; v volume entier. f : par actif, [heure ms, taux horaire]."}
