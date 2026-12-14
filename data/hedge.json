@@ -1,36 +1,33 @@
 {
- "at": 1796664496628,
+ "at": 1797227088590,
  "fee_side": 0.0008,
  "min_n": 30,
  "raisons": {
   "clôture 4 h sous un support majeur": {
-   "n": 820,
-   "protect": 0.301,
+   "n": 823,
+   "protect": 0.299,
    "protect_ci": [
-    0.271,
-    0.333
+    0.269,
+    0.331
    ],
-   "avg": -0.53,
+   "avg": -0.58,
    "avg_ci": [
-    -1.82,
-    0.66
+    -1.88,
+    0.58
    ],
    "med_h": 32,
    "verdict": "indéterminé"
   },
   "alerte grave active": {
-   "n": 5,
-   "protect": 0.8,
+   "n": 1,
+   "protect": 0.0,
    "protect_ci": [
-    0.376,
-    0.964
+    0,
+    0.793
    ],
-   "avg": 28.01,
-   "avg_ci": [
-    8.49,
-    50.89
-   ],
-   "med_h": 25,
+   "avg": -0.49,
+   "avg_ci": null,
+   "med_h": 47,
    "verdict": "indéterminé"
   },
   "résultats dans moins de 48 h": {
@@ -39,39 +36,39 @@
    "note": "pas d'historique fiable des dates de résultats"
   },
   "clôture 4 h sous un support majeur, couverture par le S&P 500": {
-   "n": 629,
-   "protect": 0.421,
+   "n": 632,
+   "protect": 0.418,
    "protect_ci": [
-    0.383,
-    0.46
+    0.38,
+    0.457
    ],
-   "avg": 0.92,
+   "avg": 0.93,
    "avg_ci": [
-    -0.05,
-    1.83
+    0.11,
+    1.84
    ],
    "med_h": 32,
-   "verdict": "indéterminé"
+   "verdict": "a protégé en moyenne"
   }
  },
  "betas": {
-  "xyz:NVDA": 3.15,
-  "xyz:AAPL": 0.52,
-  "xyz:MSFT": 0.97,
+  "xyz:NVDA": 2.96,
+  "xyz:AAPL": 0.59,
+  "xyz:MSFT": 1.11,
   "xyz:AMZN": 1.32,
-  "xyz:GOOGL": 1.55,
-  "xyz:META": 1.38,
-  "xyz:TSLA": 1.71,
-  "xyz:AMD": 3.35,
-  "xyz:PLTR": 2.09,
-  "xyz:COIN": 2.44,
-  "xyz:MSTR": 3.34,
-  "xyz:NFLX": 0.6,
-  "xyz:HOOD": 2.72,
-  "xyz:ORCL": 2.35,
-  "xyz:AVGO": 2.08,
-  "xyz:MU": 3.53,
-  "xyz:INTC": 3.24
+  "xyz:GOOGL": 1.5,
+  "xyz:META": 1.45,
+  "xyz:TSLA": 1.55,
+  "xyz:AMD": 3.15,
+  "xyz:PLTR": 2.1,
+  "xyz:COIN": 2.52,
+  "xyz:MSTR": 3.32,
+  "xyz:NFLX": 0.8,
+  "xyz:HOOD": 2.61,
+  "xyz:ORCL": 2.38,
+  "xyz:AVGO": 2.11,
+  "xyz:MU": 3.47,
+  "xyz:INTC": 2.98
  },
  "notes": [
   "Effet en dollars pour 1 000 $ détenus, couverture de la moitié par un short du perp, frais d'entrée et de sortie compris.",
