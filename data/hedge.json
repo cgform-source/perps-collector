@@ -1,33 +1,33 @@
 {
- "at": 1797227088590,
+ "at": 1797289752834,
  "fee_side": 0.0008,
  "min_n": 30,
  "raisons": {
   "clôture 4 h sous un support majeur": {
-   "n": 823,
-   "protect": 0.299,
+   "n": 829,
+   "protect": 0.302,
    "protect_ci": [
-    0.269,
-    0.331
+    0.271,
+    0.334
    ],
-   "avg": -0.58,
+   "avg": -0.56,
    "avg_ci": [
-    -1.88,
-    0.58
+    -1.86,
+    0.59
    ],
    "med_h": 32,
    "verdict": "indéterminé"
   },
   "alerte grave active": {
-   "n": 1,
-   "protect": 0.0,
+   "n": 2,
+   "protect": 1.0,
    "protect_ci": [
-    0,
-    0.793
+    0.342,
+    1
    ],
-   "avg": -0.49,
+   "avg": 14.54,
    "avg_ci": null,
-   "med_h": 47,
+   "med_h": 65,
    "verdict": "indéterminé"
   },
   "résultats dans moins de 48 h": {
@@ -36,39 +36,39 @@
    "note": "pas d'historique fiable des dates de résultats"
   },
   "clôture 4 h sous un support majeur, couverture par le S&P 500": {
-   "n": 632,
-   "protect": 0.418,
+   "n": 637,
+   "protect": 0.425,
    "protect_ci": [
-    0.38,
-    0.457
+    0.388,
+    0.464
    ],
-   "avg": 0.93,
+   "avg": 0.98,
    "avg_ci": [
-    0.11,
-    1.84
+    0.19,
+    1.88
    ],
    "med_h": 32,
    "verdict": "a protégé en moyenne"
   }
  },
  "betas": {
-  "xyz:NVDA": 2.96,
+  "xyz:NVDA": 2.93,
   "xyz:AAPL": 0.59,
-  "xyz:MSFT": 1.11,
-  "xyz:AMZN": 1.32,
-  "xyz:GOOGL": 1.5,
-  "xyz:META": 1.45,
-  "xyz:TSLA": 1.55,
-  "xyz:AMD": 3.15,
-  "xyz:PLTR": 2.1,
-  "xyz:COIN": 2.52,
-  "xyz:MSTR": 3.32,
-  "xyz:NFLX": 0.8,
-  "xyz:HOOD": 2.61,
-  "xyz:ORCL": 2.38,
-  "xyz:AVGO": 2.11,
-  "xyz:MU": 3.47,
-  "xyz:INTC": 2.98
+  "xyz:MSFT": 1.09,
+  "xyz:AMZN": 1.31,
+  "xyz:GOOGL": 1.49,
+  "xyz:META": 1.44,
+  "xyz:TSLA": 1.54,
+  "xyz:AMD": 3.14,
+  "xyz:PLTR": 2.08,
+  "xyz:COIN": 2.48,
+  "xyz:MSTR": 3.25,
+  "xyz:NFLX": 0.76,
+  "xyz:HOOD": 2.56,
+  "xyz:ORCL": 2.4,
+  "xyz:AVGO": 2.14,
+  "xyz:MU": 3.49,
+  "xyz:INTC": 2.97
  },
  "notes": [
   "Effet en dollars pour 1 000 $ détenus, couverture de la moitié par un short du perp, frais d'entrée et de sortie compris.",
