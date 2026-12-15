@@ -93,3 +93,10 @@ bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
 portage HYPE : 9 jours, funding encaissé cumulé +0.246 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 9 jours, funding encaissé cumulé +0.181 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 9 jours, funding encaissé cumulé +0.164 % (coûts d'entrée/sortie 0,29 % non déduits)
+2026-12-15 : 112 sous-jacents lus, 106 avec une séance aujourd'hui
+ouverte F4 xyz:ACN
+calendrier des résultats du 2026-12-30 : 4 sociétés, 0 tradables en HIP-3
+bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
+portage HYPE : 10 jours, funding encaissé cumulé +0.255 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage BTC : 10 jours, funding encaissé cumulé +0.195 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage ETH : 10 jours, funding encaissé cumulé +0.176 % (coûts d'entrée/sortie 0,29 % non déduits)

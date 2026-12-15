@@ -6,7 +6,7 @@
 "perp": "xyz:EBAY",
 "entree": "2026-12-03",
 "t_ms": 1796333968285.1792,
-"seances": 6,
+"seances": 7,
 "action_entree": 107.38999938964844,
 "perp_entree": 106.89
 },
@@ -16,7 +16,7 @@
 "perp": "xyz:COST",
 "entree": "2026-12-10",
 "t_ms": 1796939714429.5547,
-"seances": 2,
+"seances": 3,
 "action_entree": 1066.3199462890625,
 "perp_entree": 1068.8
 },
@@ -26,7 +26,7 @@
 "perp": "xyz:CVX",
 "entree": "2026-12-11",
 "t_ms": 1797025697125.7703,
-"seances": 1,
+"seances": 2,
 "action_entree": 198.47000122070312,
 "perp_entree": 198.85
 },
@@ -36,7 +36,7 @@
 "perp": "xyz:AAPL",
 "entree": "2026-12-14",
 "t_ms": 1797285337598.2031,
-"seances": 0,
+"seances": 1,
 "action_entree": 332.6700134277344,
 "perp_entree": 332.93
 },
@@ -46,9 +46,19 @@
 "perp": "xyz:MRNA",
 "entree": "2026-12-14",
 "t_ms": 1797285337598.2031,
-"seances": 0,
+"seances": 1,
 "action_entree": 227.1750030517578,
 "perp_entree": 227.68
+},
+{
+"regle": "F4",
+"sous_jacent": "ACN",
+"perp": "xyz:ACN",
+"entree": "2026-12-15",
+"t_ms": 1797349323663.1418,
+"seances": 0,
+"action_entree": 227.52999877929688,
+"perp_entree": 228.0
 }
 ],
 "fermees": [
@@ -218,6 +228,21 @@
 "2026-12-14",
 "ETH",
 0.014
+],
+[
+"2026-12-15",
+"HYPE",
+0.0084
+],
+[
+"2026-12-15",
+"BTC",
+0.0142
+],
+[
+"2026-12-15",
+"ETH",
+0.012
 ]
 ],
 "journal": [
@@ -315,6 +340,13 @@
 "bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %",
 "portage HYPE : 9 jours, funding encaissé cumulé +0.246 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 9 jours, funding encaissé cumulé +0.181 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 9 jours, funding encaissé cumulé +0.164 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 9 jours, funding encaissé cumulé +0.164 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-15 : 112 sous-jacents lus, 106 avec une séance aujourd'hui",
+"ouverte F4 xyz:ACN",
+"calendrier des résultats du 2026-12-30 : 4 sociétés, 0 tradables en HIP-3",
+"bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %",
+"portage HYPE : 10 jours, funding encaissé cumulé +0.255 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 10 jours, funding encaissé cumulé +0.195 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 10 jours, funding encaissé cumulé +0.176 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
