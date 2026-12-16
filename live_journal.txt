@@ -105,9 +105,17 @@ bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
 portage HYPE : 10 jours, funding encaissé cumulé +0.264 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 10 jours, funding encaissé cumulé +0.195 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 10 jours, funding encaissé cumulé +0.178 % (coûts d'entrée/sortie 0,29 % non déduits)
-2026-12-16 : 112 sous-jacents lus, 13 avec une séance aujourd'hui
 calendrier des résultats du 2026-12-31 : 0 sociétés, 0 tradables en HIP-3
 bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
 portage HYPE : 11 jours, funding encaissé cumulé +0.288 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 11 jours, funding encaissé cumulé +0.206 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 11 jours, funding encaissé cumulé +0.202 % (coûts d'entrée/sortie 0,29 % non déduits)
+2026-12-16 : 113 sous-jacents lus, 112 avec une séance aujourd'hui
+ouverte F3 xyz:AAPL
+ouverte F4 xyz:ICE
+ouverte F4 xyz:LLY
+calendrier des résultats du 2026-12-31 : 0 sociétés, 0 tradables en HIP-3
+bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
+portage HYPE : 11 jours, funding encaissé cumulé +0.287 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage BTC : 11 jours, funding encaissé cumulé +0.202 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage ETH : 11 jours, funding encaissé cumulé +0.207 % (coûts d'entrée/sortie 0,29 % non déduits)
