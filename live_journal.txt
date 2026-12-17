@@ -119,9 +119,17 @@ bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
 portage HYPE : 11 jours, funding encaissé cumulé +0.287 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 11 jours, funding encaissé cumulé +0.202 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 11 jours, funding encaissé cumulé +0.207 % (coûts d'entrée/sortie 0,29 % non déduits)
-2026-12-17 : 111 sous-jacents lus, 5 avec une séance aujourd'hui
 calendrier des résultats du 2027-01-01 : 0 sociétés, 0 tradables en HIP-3
 bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
 portage HYPE : 12 jours, funding encaissé cumulé +0.309 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 12 jours, funding encaissé cumulé +0.214 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage ETH : 12 jours, funding encaissé cumulé +0.236 % (coûts d'entrée/sortie 0,29 % non déduits)
+2026-12-17 : 113 sous-jacents lus, 112 avec une séance aujourd'hui
+fermée F4 xyz:EBAY : perp net -6.7 %
+fermée F4 xyz:CVX : perp net -0.232 %
+fermée F4 xyz:MRNA : perp net 7.336 %
+calendrier des résultats indisponible : The read operation timed out
+bilan F4 : 5 trades fermés, net moyen +1.366 %, gagnants 60 %
+portage HYPE : 12 jours, funding encaissé cumulé +0.316 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage BTC : 12 jours, funding encaissé cumulé +0.228 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 12 jours, funding encaissé cumulé +0.236 % (coûts d'entrée/sortie 0,29 % non déduits)
