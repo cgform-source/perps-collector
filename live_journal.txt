@@ -119,3 +119,9 @@ bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
 portage HYPE : 11 jours, funding encaissé cumulé +0.287 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 11 jours, funding encaissé cumulé +0.202 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 11 jours, funding encaissé cumulé +0.207 % (coûts d'entrée/sortie 0,29 % non déduits)
+2026-12-17 : 111 sous-jacents lus, 5 avec une séance aujourd'hui
+calendrier des résultats du 2027-01-01 : 0 sociétés, 0 tradables en HIP-3
+bilan F4 : 2 trades fermés, net moyen +3.213 %, gagnants 100 %
+portage HYPE : 12 jours, funding encaissé cumulé +0.309 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage BTC : 12 jours, funding encaissé cumulé +0.214 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage ETH : 12 jours, funding encaissé cumulé +0.236 % (coûts d'entrée/sortie 0,29 % non déduits)
