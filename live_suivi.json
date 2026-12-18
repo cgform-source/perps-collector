@@ -2,31 +2,11 @@
 "ouvertes": [
 {
 "regle": "F4",
-"sous_jacent": "COST",
-"perp": "xyz:COST",
-"entree": "2026-12-10",
-"t_ms": 1796939714429.5547,
-"seances": 6,
-"action_entree": 1066.3199462890625,
-"perp_entree": 1068.8
-},
-{
-"regle": "F4",
-"sous_jacent": "AAPL",
-"perp": "xyz:AAPL",
-"entree": "2026-12-14",
-"t_ms": 1797285337598.2031,
-"seances": 4,
-"action_entree": 332.6700134277344,
-"perp_entree": 332.93
-},
-{
-"regle": "F4",
 "sous_jacent": "ACN",
 "perp": "xyz:ACN",
 "entree": "2026-12-15",
 "t_ms": 1797349323663.1418,
-"seances": 3,
+"seances": 4,
 "action_entree": 227.52999877929688,
 "perp_entree": 228.0
 },
@@ -36,19 +16,9 @@
 "perp": "xyz:AAPL",
 "entree": "2026-12-16",
 "t_ms": 1797457385552.9692,
-"seances": 1,
+"seances": 2,
 "action_entree": 326.57000732421875,
 "perp_entree": 327.0
-},
-{
-"regle": "F4",
-"sous_jacent": "ICE",
-"perp": "xyz:ICE",
-"entree": "2026-12-16",
-"t_ms": 1797457385552.9692,
-"seances": 1,
-"action_entree": 173.58999633789062,
-"perp_entree": 174.1
 },
 {
 "regle": "F4",
@@ -56,7 +26,7 @@
 "perp": "xyz:LLY",
 "entree": "2026-12-16",
 "t_ms": 1797457385552.9692,
-"seances": 1,
+"seances": 2,
 "action_entree": 1331.1099853515625,
 "perp_entree": 1331.3
 }
@@ -136,6 +106,51 @@
 "perp_pct": 7.467,
 "funding_pct": 0.0013,
 "net_pct": 7.336
+},
+{
+"regle": "F4",
+"sous_jacent": "COST",
+"perp": "xyz:COST",
+"entree": "2026-12-10",
+"t_ms": 1796939714429.5547,
+"seances": 7,
+"action_entree": 1066.3199462890625,
+"perp_entree": 1068.8,
+"sortie": "2026-12-18",
+"action_pct": -2.373,
+"perp_pct": -2.601,
+"funding_pct": -0.0753,
+"net_pct": -2.656
+},
+{
+"regle": "F4",
+"sous_jacent": "AAPL",
+"perp": "xyz:AAPL",
+"entree": "2026-12-14",
+"t_ms": 1797285337598.2031,
+"seances": 5,
+"action_entree": 332.6700134277344,
+"perp_entree": 332.93,
+"sortie": "2026-12-18",
+"action_pct": 1.53,
+"perp_pct": 1.439,
+"funding_pct": 0.0416,
+"net_pct": 1.267
+},
+{
+"regle": "F4",
+"sous_jacent": "ICE",
+"perp": "xyz:ICE",
+"entree": "2026-12-16",
+"t_ms": 1797457385552.9692,
+"seances": 2,
+"action_entree": 173.58999633789062,
+"perp_entree": 174.1,
+"sortie": "2026-12-18",
+"action_pct": 1.567,
+"perp_pct": 1.735,
+"funding_pct": 0.5526,
+"net_pct": 1.052
 }
 ],
 "portage": [
@@ -322,17 +337,17 @@
 [
 "2026-12-18",
 "HYPE",
-0.03
+0.0256
 ],
 [
 "2026-12-18",
 "BTC",
-0.0266
+0.0254
 ],
 [
 "2026-12-18",
 "ETH",
-0.0273
+0.0173
 ]
 ],
 "journal": [
@@ -471,11 +486,19 @@
 "portage HYPE : 12 jours, funding encaissé cumulé +0.316 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 12 jours, funding encaissé cumulé +0.228 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 12 jours, funding encaissé cumulé +0.236 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-18 : 113 sous-jacents lus, 5 avec une séance aujourd'hui",
 "calendrier des résultats indisponible : The read operation timed out",
 "bilan F4 : 5 trades fermés, net moyen +1.366 %, gagnants 60 %",
 "portage HYPE : 13 jours, funding encaissé cumulé +0.346 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 13 jours, funding encaissé cumulé +0.255 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 13 jours, funding encaissé cumulé +0.263 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 13 jours, funding encaissé cumulé +0.263 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-18 : 113 sous-jacents lus, 112 avec une séance aujourd'hui",
+"fermée F4 xyz:COST : perp net -2.656 %",
+"fermée F4 xyz:AAPL : perp net 1.267 %",
+"fermée F4 xyz:ICE : perp net 1.052 %",
+"calendrier des résultats indisponible : The read operation timed out",
+"bilan F4 : 8 trades fermés, net moyen +0.812 %, gagnants 62 %",
+"portage HYPE : 13 jours, funding encaissé cumulé +0.342 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 13 jours, funding encaissé cumulé +0.254 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 13 jours, funding encaissé cumulé +0.253 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
