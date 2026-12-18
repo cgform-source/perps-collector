@@ -318,6 +318,21 @@
 "2026-12-17",
 "ETH",
 0.0288
+],
+[
+"2026-12-18",
+"HYPE",
+0.03
+],
+[
+"2026-12-18",
+"BTC",
+0.0266
+],
+[
+"2026-12-18",
+"ETH",
+0.0273
 ]
 ],
 "journal": [
@@ -455,6 +470,12 @@
 "bilan F4 : 5 trades fermés, net moyen +1.366 %, gagnants 60 %",
 "portage HYPE : 12 jours, funding encaissé cumulé +0.316 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 12 jours, funding encaissé cumulé +0.228 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 12 jours, funding encaissé cumulé +0.236 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 12 jours, funding encaissé cumulé +0.236 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-18 : 113 sous-jacents lus, 5 avec une séance aujourd'hui",
+"calendrier des résultats indisponible : The read operation timed out",
+"bilan F4 : 5 trades fermés, net moyen +1.366 %, gagnants 60 %",
+"portage HYPE : 13 jours, funding encaissé cumulé +0.346 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 13 jours, funding encaissé cumulé +0.255 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 13 jours, funding encaissé cumulé +0.263 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
