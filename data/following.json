@@ -1,8 +1,1104 @@
 {
  "user": "analyserxxx",
- "at": "2026-12-18T23:34:00.569Z",
+ "at": "2026-12-19T05:41:19.929Z",
  "logged": true,
- "profile": null,
- "following": [],
- "error": "profile: Error: Response status: 403 | headers: \"access-control-allow-credentials: true\\naccess-control-allow-origin: https://x.com\\naccess-control-expose-headers: Backoff-Policy,Content-Length,X-TD-Mtime,X-Acted-As-User-Id,X-Rate-Limit-Limit,X-Rate-Limit-Remaining,X-Rate-Limit-Reset,X-Response-Time,X-Transa"
+ "profile": {
+  "id": "952632658575659009",
+  "name": "Analyser.",
+  "following": 218,
+  "followers": 9082
+ },
+ "following": [
+  {
+   "h": "CryptoWizardd",
+   "fol": 805587,
+   "bio": "$ZIG  $WOO  $TAO $INJ  $NPC 🥷\nhttps://t.co/69g0ooXSSg\nWatch out for scammers !! discord is closed since 2020"
+  },
+  {
+   "h": "crypto_bitlord7",
+   "fol": 429245,
+   "bio": "Crypto, memes, market commentary, breaking global trends, news and level 10,000 satire. Dm inquiries.\n\n24/7 online posting the latest insigh"
+  },
+  {
+   "h": "IncomeSharks",
+   "fol": 745358,
+   "bio": "Stock and crypto, analysis & predictions. Be careful of impersonators. Trades/education on Slice: https://t.co/HKRP4lGWFN."
+  },
+  {
+   "h": "CryptoTony__",
+   "fol": 566087,
+   "bio": "Crypto .. 99% will lose money invested. Educational Content only. Not financial advice. Tweets do not endorse buying Crypto or directed to A"
+  },
+  {
+   "h": "LilMoonLambo",
+   "fol": 213739,
+   "bio": "Building @GetCreamApp"
+  },
+  {
+   "h": "SatoshiFlipper",
+   "fol": 237224,
+   "bio": "Futures Trader ⎮ MBA @KelloggSchool\n\nBuilding @BaseCampMarkets"
+  },
+  {
+   "h": "EricCryptoman",
+   "fol": 269487,
+   "bio": "Crypto OG & Shitcoin connoisseur\n3x bear market survivor\nMore 100x calls than I can count\nRank #6 ByBit futures"
+  },
+  {
+   "h": "moonshilla",
+   "fol": 152489,
+   "bio": "CT since '13 🫂"
+  },
+  {
+   "h": "Paddy_Stash",
+   "fol": 52098,
+   "bio": "I beat late stage cancer now I'm ready to take on the world | Fan of Logic and big cats 🐈 | golf + softball + food + fitness"
+  },
+  {
+   "h": "MuroCrypto",
+   "fol": 397429,
+   "bio": "Early Crypto Trader | Discord @EarnEliteCrypto"
+  },
+  {
+   "h": "ja1405_ja",
+   "fol": 24714,
+   "bio": "Crypto Enthusiast Since 2017 | Web3 is the Future | Advocating for RWA Tokenization | Nothing I say is Financial Advice DYOR | I won’t DM 🚨"
+  },
+  {
+   "h": "KadunaBull",
+   "fol": 189704,
+   "bio": "Everything I buy could go to zero | NFA | No paid groups | No other socials |"
+  },
+  {
+   "h": "chirocrypto",
+   "fol": 87194,
+   "bio": "Crypto Education | CHURCH spaces ⛪️🤍🔱 Retired D.C. 🩻 | DMs open 🪬 | TA course 🔜"
+  },
+  {
+   "h": "ElonTrades",
+   "fol": 187081,
+   "bio": "Founder @SignalLabsHQ ⚡️\nFinding asymmetric bets and where capital consolidates next"
+  },
+  {
+   "h": "cryptoskullx",
+   "fol": 151404,
+   "bio": "experienced altcoin and shitcoin connoisseur | survivor of 3 bear markets | trader for @CCOLLECTIV3 | content is not financial advice"
+  },
+  {
+   "h": "woofBIGDAWG",
+   "fol": 25928,
+   "bio": "PODCAST ▶️ https://t.co/90TJwpBuK6 GDA Capital Astra Labs"
+  },
+  {
+   "h": "ZenRacc00n",
+   "fol": 22012,
+   "bio": "2017 Crypto OG 🧙🏻‍♂️ Gem Hunter 💎 Crypto Advisor 🌍👾 Nothing I Say Is Ever Financial Advice, DYOR, Trade Responsibly 🙏🦝"
+  },
+  {
+   "h": "iambroots",
+   "fol": 114735,
+   "bio": "$BTC Since 2013 | 1st Caller Of $SHIB | #1 Robinhood Kol | Founder of Proud Profits & Moon King University | Signals & Education | Nothing i"
+  },
+  {
+   "h": "MacroCRG",
+   "fol": 193862,
+   "bio": "Trader, investor, husband, father\n\nTweets are not financial advice, markets and crypto are high risk."
+  },
+  {
+   "h": "CryptoGirlNova",
+   "fol": 142554,
+   "bio": "Analyst since 2016 - Former physics teacher turned trader - Achieved freedom in 2025"
+  },
+  {
+   "h": "RoyalKane_X",
+   "fol": 208512,
+   "bio": "Stocks & Crypto investor since 2016 | Trading just for fun and enjoyment | Long-term financial investor | Doing business in Singapore 🇸🇬 a"
+  },
+  {
+   "h": "deg_ape",
+   "fol": 85496,
+   "bio": "Making my followers rich from inception\nhttps://t.co/6aRRk5s9hl"
+  },
+  {
+   "h": "Crypto_Alch",
+   "fol": 51719,
+   "bio": "Some people call me Nostradamus's 7th Son. I often miss the tops but never miss a play.\nhttps://t.co/AYEj9OOlkT"
+  },
+  {
+   "h": "JuliusElum",
+   "fol": 114585,
+   "bio": "A writer, coach and intelligence expert —Founder @CoreNexglobal. Binance Alpha TGEs 🔶 , AI and QUANTUM Narrative Trader & Investor. Tweets "
+  },
+  {
+   "h": "cryptoknight890",
+   "fol": 78121,
+   "bio": "Crypto Trader. Mentoring sessions available . Dm me for business inquiries Bybit REF LINK https://t.co/bUi9RAT1VC"
+  },
+  {
+   "h": "thealeemempire",
+   "fol": 550,
+   "bio": "📊 Active Since 2016 | Verified on CMC  \n📈 Crypto Trader & Analyst | TA & FA Expert ✍️  Not a financial adviser\n📨 Telegram:  https://t.co/"
+  },
+  {
+   "h": "Crypto__Haris",
+   "fol": 157489,
+   "bio": "10+ years in crypto | 80k+ followers on Binance Square | Binance Creator of the Year 2024 | @SmartXTerminal | Market Insider | trades, insig"
+  },
+  {
+   "h": "WizardingFans",
+   "fol": 937,
+   "bio": "Unofficial home for wizarding world fans. Gryffindor 🦁 Hufflepuff 🦡 Ravenclaw 🦅 Slytherin 🐍 Which house are you?"
+  },
+  {
+   "h": "jumperapp",
+   "fol": 213771,
+   "bio": "the super-app for onchain finance"
+  },
+  {
+   "h": "SunupLabs",
+   "fol": 72,
+   "bio": "First light on what's next onchain\nFollow for project reviews & interviews\n\nNever financial advice, crypto is risky, you will lose all your "
+  },
+  {
+   "h": "JumperWave",
+   "fol": 67193,
+   "bio": "Locked in. \nhttps://t.co/v2To3xg1EG\n\nTrade on EXFIL with 10% off fees: https://t.co/FbwBbBtV8y"
+  },
+  {
+   "h": "great_martis",
+   "fol": 204422,
+   "bio": "Cursed with knowledge."
+  },
+  {
+   "h": "DrRitikaS",
+   "fol": 22263,
+   "bio": "#Trader 💎• #KOLs Strategist• Bridging #crypto projects with 5000+ 🌏 KOLs • 7+ yrs Expertise• 600+ #Web3 Campaigns • Ex-Med •@kolsklub http"
+  },
+  {
+   "h": "abhilashi",
+   "fol": 4255,
+   "bio": "Winner @alliance MVP hackathon, Co-founder @reclaimprotocol @exfildotfun"
+  },
+  {
+   "h": "exfildotfun",
+   "fol": 1452,
+   "bio": "you're not the only one chasing a 100x by @abhilashi"
+  },
+  {
+   "h": "0xLeendude",
+   "fol": 6470,
+   "bio": "100X Gem hunter | Crypto Enthusiast | AI Developer | My tweets are my thoughts only | I  get rekt all the time | Don’t use my tweets as any "
+  },
+  {
+   "h": "BiTSHaMMy",
+   "fol": 23283,
+   "bio": "@TheGemHunters / investor / trader : Tiktok: https://t.co/l0CKzFEqse Not financial advice, always DYOR"
+  },
+  {
+   "h": "fergalpha",
+   "fol": 180423,
+   "bio": "Crypto since 2016 | Investor & Trader | NFA & DYOR"
+  },
+  {
+   "h": "astekz",
+   "fol": 112425,
+   "bio": "I post opinions on trades, intraday scalps and football. \n\nhttps://t.co/H0FQMWYLIn\n\nBybit #11 all time \n\nTrades 👇"
+  },
+  {
+   "h": "gsmferrari",
+   "fol": 10595,
+   "bio": "Challenge copy trading from 100K to 2M$. \nRichard Wyckoff chartist, Gann & cycle analyst"
+  },
+  {
+   "h": "BasharHaddadin",
+   "fol": 75,
+   "bio": "Don’t invest what you can’t lose Holding my Stocks,Crypto,Gold, Silver for  many years ."
+  },
+  {
+   "h": "Tareeq_23",
+   "fol": 39482,
+   "bio": "💹 26/ Trader at @WealthGroup / 🤝Partner- @Bybit_Official  / 📈Sharing crypto market insights and trading strategies"
+  },
+  {
+   "h": "mert",
+   "fol": 2272750,
+   "bio": "cyphercapitalist — building Solana's infrastructure & privacy layer @helius"
+  },
+  {
+   "h": "CryptoLady_M",
+   "fol": 182454,
+   "bio": "Officially #Binance Ambassador #Crypto Trader #btc #bnb #dyor #web3 #Memecoins 宝石を捕まえたいなら、私に 従ってください・ホワイトリストの特典、100倍の通 話、教育スレッド、無料のお金を時々共有しま"
+  },
+  {
+   "h": "RyDawg42",
+   "fol": 3509,
+   "bio": "$HOOD Gold Member est. 2018\nI make Grok Bot do my chores | $HOOD UI & Tech\nRH Social is RyDawg42 | $Robincat is the real cat\nGet a Free Stoc"
+  },
+  {
+   "h": "YieldFields_RH",
+   "fol": 26100,
+   "bio": "Live on Robinhood 🪶\nDeeds: https://t.co/eolDehQTXJ\n$YIELD: 0x5cdb7aff68bf216cc4cfbf42771c54312cf6eea1\nDiscord: https://t.co/LQSq1LVS64"
+  },
+  {
+   "h": "0xSweep",
+   "fol": 250418,
+   "bio": "Co-Founder @GlydeGG | Programmable Money & AI | Dubai 🇦🇪 | Contact me here: https://t.co/ZoZklGlttF"
+  },
+  {
+   "h": "Adam_thompson21",
+   "fol": 6669,
+   "bio": "Breaking down market trends, earnings opportunities, and risk management. Always learning, always sharing. Trade smarter and grow your portf"
+  },
+  {
+   "h": "JamesEastonUK",
+   "fol": 47696,
+   "bio": "Analyst & MACRO Investor 🌎| Former Army Ranger 🪖| Free Tools & Reports 👇🏼"
+  },
+  {
+   "h": "playtowin2026",
+   "fol": 613,
+   "bio": ""
+  },
+  {
+   "h": "martypartymusic",
+   "fol": 242284,
+   "bio": "Crypto and Macro Commentator⚡️Music Producer ⚡️Computer Scientist⚡️Singularity & Uniboo dev⚡️Gym Rat Trader⚡️Host of Spaces ⚡️ Education, no"
+  },
+  {
+   "h": "nirajhodler",
+   "fol": 23961,
+   "bio": "10Y Crypto |Survived 3 bear markets\nFound multiple 100–1000x gems\nI bet SIZE on conviction My portfolio • Join VIP👉 https://t.co/Ijvbk7EaRk"
+  },
+  {
+   "h": "SeffafNet",
+   "fol": 155868,
+   "bio": "Bilgiler ve Analizler Paylaşılır Yatırım Tavsiyesi Verilmez!   |\n\nÜcretsiz Telegram İşlem Kanalımız Açıldı👇\n\nhttps://t.co/IRGmY3ja1w"
+  },
+  {
+   "h": "Okada_DeFi0x",
+   "fol": 20642,
+   "bio": "Degen mode ON | Researcher & deep diver in DeFi | Hunting alpha in memecoins and Low - Mid Cap I @Virtuals_io Maxi I\n\nTG: https://t.co/OikRR"
+  },
+  {
+   "h": "MavrosResearch",
+   "fol": 469986,
+   "bio": "Independent research on businesses, markets and the global economy. For serious investors."
+  },
+  {
+   "h": "ArkhasFlow",
+   "fol": 1036,
+   "bio": "Execution & Orderflow\n\ncoming soon..."
+  },
+  {
+   "h": "TapeSurfApp",
+   "fol": 13819,
+   "bio": "See the Markets. All at Once.\nYour personal crypto analysis workstation.\n\n(formerly Okotoki)"
+  },
+  {
+   "h": "marketlens_app",
+   "fol": 3455,
+   "bio": "Unified market analytics and execution for modern markets. See clearly what others don't"
+  },
+  {
+   "h": "InTheAssembly",
+   "fol": 574788,
+   "bio": "Macro analysis, market structure, and the trades nobody else is showing you. Join 3700+ members here: https://t.co/7MRsMQIemM"
+  },
+  {
+   "h": "BeatTheInsider",
+   "fol": 45117,
+   "bio": "Beat The Insider LLC Official X page. The Fastest Alerts sent out for both Politicians and Insider Trades every day. Note: This is not finan"
+  },
+  {
+   "h": "MaxCrypto",
+   "fol": 144171,
+   "bio": "BULLieve in something"
+  },
+  {
+   "h": "CW8900",
+   "fol": 28635,
+   "bio": "Crypto investor & Data analyst\nCryptoQuant verified author\nMaterials Science & Engineering Ph.D\n\nKey on-chain data and chart analysis are po"
+  },
+  {
+   "h": "NoLimitGains",
+   "fol": 1640910,
+   "bio": "Value investor | 10+ years of finding undervalued stocks | Founder & CEO @InTheAssembly"
+  },
+  {
+   "h": "MetaMask",
+   "fol": 1415228,
+   "bio": "🦊 The self-custodial crypto app where your money is always working. Trade anything, earn more.\n \nNeed help? https://t.co/JQawpDxiJo | @Meta"
+  },
+  {
+   "h": "tradingjip",
+   "fol": 28082,
+   "bio": "Ex-pro footballer → full-time trader\nOne rule-based system, no interpretation\nEvery trade posted, wins and losses"
+  },
+  {
+   "h": "KillaXBT",
+   "fol": 244072,
+   "bio": "Quantitative trader. \n\nKillaLabs: https://t.co/1jjvSeI8KW (Opens every 3M)"
+  },
+  {
+   "h": "cz_binance",
+   "fol": 12900269,
+   "bio": "Buy the book (proceeds go to charity):\nEnglish: https://t.co/UxgYxYJ3NF\nChinese: https://t.co/ItFd8FEyuK \n\n@binance\n@BNBchain\n@YZiLabs\n@Gigg"
+  },
+  {
+   "h": "ByzGeneral",
+   "fol": 242749,
+   "bio": "Cartoon tiger pressing buttons.\n\n@liquidtrading partner\n\n@Bybit_Official partner\n\n@Velo_xyz advisor"
+  },
+  {
+   "h": "BigCheds",
+   "fol": 375022,
+   "bio": "Author (Trading Wisdom) https://t.co/FLH4v5NDKb Cancer Survivor (Stage 3) Founding Analyst #Bitcoin Live https://t.co/YKuigAt2rT $BTC - CMT "
+  },
+  {
+   "h": "trader__sam",
+   "fol": 6879,
+   "bio": "|Swing and Intraday Price Action Trader| -\n\nJoin Discord: https://t.co/de0wOGnGla"
+  },
+  {
+   "h": "ChifoiCristian",
+   "fol": 119406,
+   "bio": "Yes, I'm from Romania, are you perfect? See my weekly market reports here: https://t.co/y49V1RcfFA"
+  },
+  {
+   "h": "SuperBitcoinBro",
+   "fol": 31705,
+   "bio": "Technical analysis should be made as simple as possible, but no simpler. --Albert Einstein, probably\n\n*not financial advice*\n\n👇👇 free open"
+  },
+  {
+   "h": "thuhkang",
+   "fol": 17295,
+   "bio": "Full time options trader & Army vet. I 👀 for setups & #options flow @ #BlackBoxStocks."
+  },
+  {
+   "h": "Stefan_B_Trades",
+   "fol": 34040,
+   "bio": "Executing on Fibonacci, Range, PA and Liquidity hunter NFA DYOR | Live Sessions | Not a financial advisor, all trades are personal ideas and"
+  },
+  {
+   "h": "elonmusk",
+   "fol": 239247625,
+   "bio": "https://t.co/ZdBx5WABYx"
+  },
+  {
+   "h": "AltcoinDaily",
+   "fol": 2595473,
+   "bio": "🎥 The #1 most-watched crypto news & media channel! Follow for DAILY news & opinion videos covering Bitcoin, Ethereum, Solana, & more!"
+  },
+  {
+   "h": "trump_repost",
+   "fol": 279284,
+   "bio": "Recreating your favorite president Donald J. Trump's Truth Social feed using X posts when possible. Fan-managed."
+  },
+  {
+   "h": "Tradingalpha_",
+   "fol": 32463,
+   "bio": "We make industry leading indictors built for structured trading framework. Purchase our indictors from https://t.co/W5mC4e64s9 (TradingView "
+  },
+  {
+   "h": "ABaradez",
+   "fol": 55001,
+   "bio": "📈 Chief Market Analyst \n\n(Analyses et opinions personnelles. Toute activité de trading comporte des risques)"
+  },
+  {
+   "h": "Coachkcrypto",
+   "fol": 131431,
+   "bio": "Ichimoku + mean reversion trader since 2004. Every setup comes with a level, a catalyst and where I'm wrong. Coaching traders from Phuket 🇹"
+  },
+  {
+   "h": "MirMuneeb999",
+   "fol": 19915,
+   "bio": "Full-time dreamer, a part-time doer | #Gold Trader |  #Bitcoin holder since 2014"
+  },
+  {
+   "h": "btc_charlie",
+   "fol": 130776,
+   "bio": "Bitcoin '17. Alt rotations. \n\nJoin: @TheParagonGrp\n\nNot financial advice. I am a cartoon character online.\n\nCrypto = high risk."
+  },
+  {
+   "h": "metaversejoji",
+   "fol": 263183,
+   "bio": "manifesting abundance @lairfnf @dabalfnf"
+  },
+  {
+   "h": "moneymancalls",
+   "fol": 29173,
+   "bio": ""
+  },
+  {
+   "h": "MoneyLord",
+   "fol": 101132,
+   "bio": "I came, I saw, I conquered\n\nCEO @TwoStrangersx"
+  },
+  {
+   "h": "blockchain_goat",
+   "fol": 30391,
+   "bio": "DURO Low cap “Crypto GEM Hunter”  DYOR NFA AKA  “THE GOAT” 🔥🔥🔥🔥🔥🔥\n\nhttps://t.co/sJiSWRyTwo"
+  },
+  {
+   "h": "crypto_ideology",
+   "fol": 50885,
+   "bio": "Crypto Connoisseur 💡 | Gems Hunter 💎 | Investor of Narratives | Dropping insights, not advice."
+  },
+  {
+   "h": "PappyVanCrypto9",
+   "fol": 23200,
+   "bio": "Crypto-trader, chart reader, actuarial analyst. My tweets are opinions only and not financial advice ✍️"
+  },
+  {
+   "h": "breadnbutter247",
+   "fol": 11747,
+   "bio": "Market-moving events and narratives daily | By @art_xbt"
+  },
+  {
+   "h": "Eljaboom",
+   "fol": 675080,
+   "bio": "#Bitcoin Defi & #Altcoins Expert | Forbes 40U40\nMy TG: https://t.co/8st9e0DY7n\n\nTG Channel: https://t.co/YXKk88JwJP"
+  },
+  {
+   "h": "WatcherGuru",
+   "fol": 4948148,
+   "bio": "Watcher Guru gives you unparalleled, unbiased coverage of all-things crypto & finance in real-time | Posts Are Not Financial Advice | @BTCPr"
+  },
+  {
+   "h": "WealthGroup",
+   "fol": 173969,
+   "bio": "Trade alongside named traders, live. Every call is logged on a public tracker, losses included. Crypto, stocks & prediction markets. Not fin"
+  },
+  {
+   "h": "CryptoNaija042",
+   "fol": 11726,
+   "bio": "Entrepreneur|Investor|Finance Professional-ACA|Educational Crypto Content|Finding those 100x-1000x Alpha so you can have financial freedom|@"
+  },
+  {
+   "h": "MaciejTomczyk3",
+   "fol": 98546,
+   "bio": "CEO @KryptoEkipa @cryptoeventpl #Chiliz Alliance I @SuperteamPOL MEMBER I Private opinions only ☀ Współpraca/ Cooperation macieknetwork@gmai"
+  },
+  {
+   "h": "CryptoFuegoYT",
+   "fol": 11667,
+   "bio": "Investisseur 🎯 l Je partage mes analyses et mes convictions crypto 🔥 I YouTube 15k 📹 l"
+  },
+  {
+   "h": "MerlinLayer2",
+   "fol": 344974,
+   "bio": "A Native Bitcoin Layer2, building upon the native assets, protocols, and products on Bitcoin Layer1, to Make #Bitcoin Fun Again"
+  },
+  {
+   "h": "mrc_sfr",
+   "fol": 148,
+   "bio": "Crypto Maxi | Startup Investor | Gem Finder | Community Manager"
+  },
+  {
+   "h": "MaxBecauseBTC",
+   "fol": 61780,
+   "bio": "CEO/Founder @BecauseBitcoin | @BB_TraderX | @MarketVitalsAI"
+  },
+  {
+   "h": "MEXC",
+   "fol": 1565452,
+   "bio": "Through Change, Toward Better｜#BetterIsBuilt\nYour 0-Fee Gateway to Infinite Opportunities\nSupport: @MEXC_CST"
+  },
+  {
+   "h": "abu_crypto1",
+   "fol": 59590,
+   "bio": "dubai whale - AI & ETH maxi | Exclusive TG Channel: https://t.co/Ij5ImphHTp"
+  },
+  {
+   "h": "AscendEX_",
+   "fol": 247750,
+   "bio": "Start your crypto ascent here, with simple solutions that let you Invest, Earn, and Trade 300’s of crypto assets in one place. ⛰️🚀🌕🤝🏻"
+  },
+  {
+   "h": "coinyeezy",
+   "fol": 37454,
+   "bio": "Adventure Capitalist. Collector. CEO @twetchapp @ordinalswallet"
+  },
+  {
+   "h": "King10core",
+   "fol": 1238,
+   "bio": "Full Time Degen ⛏️ | Gem Hunter 💎"
+  },
+  {
+   "h": "CryptocapoOO",
+   "fol": 71775,
+   "bio": "👇💥 ACCESO GRATIS A OPERATIVAS CRYPTO 💥👇\n\nhttps://t.co/oAJewKxTcE\n\nNADA ES ASESORAMIENTO FINANCIERO ‼️"
+  },
+  {
+   "h": "sjdedic",
+   "fol": 51570,
+   "bio": "Founder & Managing Partner @MoonrockCapital"
+  },
+  {
+   "h": "gemCrawler",
+   "fol": 6608,
+   "bio": "Aiding Degens that are willing to put in the work 🦾 | Get rich or die shitcoining 💯 | 🇵🇸"
+  },
+  {
+   "h": "_BrotherBigG",
+   "fol": 109,
+   "bio": "土狗小子｜想成为知行合一💎👋｜亏钱能手"
+  },
+  {
+   "h": "Paul250889",
+   "fol": 21493,
+   "bio": "Crypto Degen Hunter🕵️‍♂️ | NFA - DYOR |🪢 𝐌𝐲 𝐍𝐨𝐝𝐞 in #Realio Network👉𝐑𝐞𝐚𝐥𝐢𝐨 𝐈𝐭𝐚𝐥𝐲 🇮🇹 🌏 | 7NeHbro57CXkFqv44qjkyb5ZBVQim"
+  },
+  {
+   "h": "Cryptogether_",
+   "fol": 10696,
+   "bio": "Articles crypto & IA ✍️ • Analyse fonda & lowcaps 🔍 \nJe build mes outils avec Claude 🛠️• DM ouverts ☕"
+  },
+  {
+   "h": "Thecryptolord_",
+   "fol": 98693,
+   "bio": "The Crypto Lord 🌑 | Full-time believer since 2017 | Alpha & conviction plays only | | NFA - TG: https://t.co/ddOW1qJehE"
+  },
+  {
+   "h": "sebmauclair",
+   "fol": 8347,
+   "bio": "Building Perp DEX & Prediction Market tools 🛠️ 🧱"
+  },
+  {
+   "h": "Brrrraad",
+   "fol": 28731,
+   "bio": ""
+  },
+  {
+   "h": "Lfg0x1",
+   "fol": 3891,
+   "bio": "a dignified degen. \nall nodes lead to Bitcoin Core"
+  },
+  {
+   "h": "HTX_Global",
+   "fol": 1712162,
+   "bio": "Trade Crypto Only on HTX! Telegram: https://t.co/UGe1b3rX2Y"
+  },
+  {
+   "h": "ordinalswallet",
+   "fol": 108108,
+   "bio": "The official X of Ordinals Wallet. Wallet and Marketplace for Bitcoin NFTs | Ordinals, NAT, Runes, BRC-20, Alkanes | Support: support@ordina"
+  },
+  {
+   "h": "mcwhalescalls",
+   "fol": 5730,
+   "bio": "Back to McDonald's thanks crypto"
+  },
+  {
+   "h": "arceusol",
+   "fol": 2401,
+   "bio": "Financially supercycle  designed self-organizing chaos, level 2 liquid gold bootstrap up only"
+  },
+  {
+   "h": "heisenberg_btc",
+   "fol": 3165,
+   "bio": "nft degen since august 2021\nordinals degen since april 2023\nwhitehat  (Immunefi: https://t.co/a9P3ule7J5)"
+  },
+  {
+   "h": "biggie_btc",
+   "fol": 3692,
+   "bio": "Escaped the sim. poking around in root\nFlow, not fear 🌍🕊️"
+  },
+  {
+   "h": "cryptofrosty_",
+   "fol": 1418,
+   "bio": "𝙃𝙚𝙧𝙚 𝙛𝙤𝙧 𝙛𝙞𝙣𝙖𝙣𝙘𝙞𝙖𝙡 𝙛𝙧𝙚𝙚𝙙𝙤𝙢 𝙤𝙣𝙡𝙮… 🐺 📈 🚀 🌕 💰"
+  },
+  {
+   "h": "CryptoMocro_",
+   "fol": 80632,
+   "bio": "My peak 2022-2024 called multiple x100 now im just here for fun."
+  },
+  {
+   "h": "BraverCrypto",
+   "fol": 82771,
+   "bio": "2010 Markets Pro | Stocks & Crypto | FA + TA \nTop Tier Advisor & Marketer - DM for partnerships 🤝\nSubscribers get trades & alpha $1/month\n❤"
+  },
+  {
+   "h": "swapski",
+   "fol": 10644,
+   "bio": "Art • Blockchain • Culture | @OrdinalPixels"
+  },
+  {
+   "h": "PriestThePumper",
+   "fol": 45706,
+   "bio": "✝️🥷 not your local priest • PRAY FOR PROFITS • KOLs Lead # My trades are not financial advice • code: IFDEFIPRIEST on @Vest"
+  },
+  {
+   "h": "ismPrinter",
+   "fol": 15018,
+   "bio": "Juste un mec simple qui farm l’argent magique d’internet"
+  },
+  {
+   "h": "CryptArchitect_",
+   "fol": 12006,
+   "bio": "Building the very best market intelligence terminal. ✨\n\nFounder of @QuantarHQ\nhttps://t.co/XLz7l0Q81A"
+  },
+  {
+   "h": "coinesper",
+   "fol": 33379,
+   "bio": "Strategic Advisor | Researcher | Spaceman"
+  },
+  {
+   "h": "Hayess5178",
+   "fol": 70857,
+   "bio": "Daily crypto insights | Not FA | DM for collabs | Charts & fundamentals. \nI post, therefore I am."
+  },
+  {
+   "h": "KAPOTHEGOAT01",
+   "fol": 165218,
+   "bio": "KAPO | NOT FINANCIAL ADVICE. Do your own research. \n\nTrenching 100x’s on Altcoinist: https://t.co/YL3WSdrIBI"
+  },
+  {
+   "h": "HanzoYasunaga",
+   "fol": 19682,
+   "bio": "Desci / Privacy / Blockchain\n\nMicro caps hunter"
+  },
+  {
+   "h": "KnightsInvest",
+   "fol": 8884,
+   "bio": "Crypto Investor 💰 - Trader 📈 - Gem Finder 💎 - Join Crypto Knights - We All Eat Together - Full Time Crypto ⏲️"
+  },
+  {
+   "h": "BlockchainDete3",
+   "fol": 66,
+   "bio": "Be patient, kind and always helpful to other people. 🎣\nProud holder of rarity #16 Hochi Nft\n📔 https://t.co/3NbIRL3nFs…\n🖼️ https://t.co/Uu"
+  },
+  {
+   "h": "asedd72",
+   "fol": 78018,
+   "bio": "BD @BasedBot || alt: @aseddegen || building @gowatchoor || calls: https://t.co/z1V91H31Ex"
+  },
+  {
+   "h": "cryptokans",
+   "fol": 63339,
+   "bio": "play the game or get played"
+  },
+  {
+   "h": "Yo_CAJ",
+   "fol": 9282,
+   "bio": "💻💰📈"
+  },
+  {
+   "h": "shintosworld",
+   "fol": 5662,
+   "bio": "crypto nerd //// - https://t.co/8i9eKqo50I"
+  },
+  {
+   "h": "el_crypto_prof",
+   "fol": 163395,
+   "bio": "#Bitcoin & 𝗖𝗿𝘆𝗽𝘁𝗼 𝘀𝗶𝗻𝗰𝗲 𝟮𝟬𝟭𝟱|𝗧𝗿𝗮𝗱𝗲𝗿/𝗔𝗻𝗮𝗹𝘆𝘀𝘁|𝗡𝗼𝘁 𝗙𝗶𝗻𝗮𝗻𝗰𝗶𝗮𝗹 𝗔𝗱𝘃𝗶𝘀𝗲\n\n𝗧𝗲𝗹𝗲𝗴𝗿𝗮𝗺:https://t.c"
+  },
+  {
+   "h": "ka1n0s",
+   "fol": 11228,
+   "bio": "Coding since the age of 8. Stopped typing code at age 44.\nAuthor of Blockhead: https://t.co/On7EvSBeus\nGithub: https://t.co/br741hOhPL"
+  },
+  {
+   "h": "CryptoRezeh",
+   "fol": 26786,
+   "bio": "Full time trader - Professional shit poster"
+  },
+  {
+   "h": "TraderShaoor",
+   "fol": 1917,
+   "bio": "Full time trader, Sniper @21m_ALPHA"
+  },
+  {
+   "h": "RaverCrypto",
+   "fol": 5681,
+   "bio": "Just a simple girl, no drama needed😋\n\n#Bitcoin Life, Altcoin Trader.\n\nFirst Bitcoin in 2015, Trader Since then. \n\nLife is all about family,"
+  },
+  {
+   "h": "CRyptOracl3",
+   "fol": 52003,
+   "bio": "Crypto Researching & Investment Diary 📚 No paid partnerships 🤝 Do not follow my investments/ Threads/ Tweets/RT's r' not endorsements or f"
+  },
+  {
+   "h": "LongtermR",
+   "fol": 31604,
+   "bio": "📊 Technical Analysis | Crypto & Stocks\n💰 Helping you spot high-conviction setups before they happen\n🌐 YouTube educational channel: 👇🏼"
+  },
+  {
+   "h": "crypto_TomTom",
+   "fol": 34318,
+   "bio": "full-time crypto investor/trader • advisor • blockchain analyst • 10-100x shills only |  \nTG: @crypto_tomtom |  \ntweets are NFA 🎃"
+  },
+  {
+   "h": "the_real_snack",
+   "fol": 11719,
+   "bio": "Fundamental Analyst | Not financial advice | Own opinion | Please do your own research"
+  },
+  {
+   "h": "tier10k",
+   "fol": 1086941,
+   "bio": "Monkey business @ DB News"
+  },
+  {
+   "h": "V_Chaponnay",
+   "fol": 95069,
+   "bio": "Fondateur Wealthim | J’aide les CSP+ à internationaliser leur patrimoine | CGP indépendant, enregistré ORIAS"
+  },
+  {
+   "h": "i_am_jackis",
+   "fol": 146371,
+   "bio": "🟨 NEWSLETTER:  https://t.co/hHLTk94FnC\n🟨 Premium Discord: https://t.co/uTtuxg2bTf"
+  },
+  {
+   "h": "cryptowhitewalk",
+   "fol": 23718,
+   "bio": "higher lows | #bitcoin"
+  },
+  {
+   "h": "CryptoNadine",
+   "fol": 13885,
+   "bio": "Onchain Queen | Partner - @dci_crypto | @OzaruLTD Tweets Are Not Financial Advice"
+  },
+  {
+   "h": "0xFitz",
+   "fol": 34758,
+   "bio": "Slop Maintainer. Living proof of what AI can do in the right hands."
+  },
+  {
+   "h": "crypto_g0at",
+   "fol": 3492,
+   "bio": "Crypto since ‘17\nCurrently indulging in stocks"
+  },
+  {
+   "h": "CryptoMatt87",
+   "fol": 41401,
+   "bio": "foo·ga·zee \n\nThis is my shitcoin journal. My tweets are NEVER financial advice. \n\nPlease do your own research!"
+  },
+  {
+   "h": "BlocksNThoughts",
+   "fol": 103002,
+   "bio": "▪️ APRN, PMHNP-BC\n▪️ Regenerative Psychiatry and Cognitive Performance Medicine\n▪️ Husband & Father\n▪️ Macro Trends\n▪️ Crypto"
+  },
+  {
+   "h": "KashKysh",
+   "fol": 65388,
+   "bio": "Profit Maximalist | Diluting the alpha for 4 years+ | Attention trader | Keep clicking until it happens | \n\nhttps://t.co/wM2LJ1qide"
+  },
+  {
+   "h": "CozomoMedici",
+   "fol": 305656,
+   "bio": "·|· relentless pursuit of iconic artworks ·|· \n·|· team: @kdean @gbmedici ·|·\n·|· view collection + join medici minutes newsletter ·↓·"
+  },
+  {
+   "h": "TeddyCleps",
+   "fol": 144689,
+   "bio": "Professional cryptocurrency gambling since 2016\n\nBuilding @BaseCampMarkets"
+  },
+  {
+   "h": "CirrusNFT",
+   "fol": 103881,
+   "bio": ""
+  },
+  {
+   "h": "jollygreenmoney",
+   "fol": 119352,
+   "bio": "Investing. Building. Crypto, Stocks, τ. Invest with the future of the 🌍 and your 💰 in mind. 1 million followers across socials."
+  },
+  {
+   "h": "Bleeding_Crypto",
+   "fol": 81563,
+   "bio": "This is not financial advice. Game theory only."
+  },
+  {
+   "h": "Crypto_Gambit_",
+   "fol": 32066,
+   "bio": "advisory."
+  },
+  {
+   "h": "anger_trading",
+   "fol": 17213,
+   "bio": "Personal TG low cap alpha: https://t.co/CkR90H22LM"
+  },
+  {
+   "h": "StarkCrypto3",
+   "fol": 7567,
+   "bio": "Defi Maximalist & Degen Master | Perma Bull | 👁️@watchers_FNF"
+  },
+  {
+   "h": "dazai_0x",
+   "fol": 21035,
+   "bio": "retired degen and threadorr\n\nex @wormhole @outlierventures @sedaprotocol @ChainstackHQ"
+  },
+  {
+   "h": "0xforeverblind",
+   "fol": 20352,
+   "bio": "buying the fear since the tourists left. crypto, stocks & making money online. real numbers, no guru act. long-term bull. nfa."
+  },
+  {
+   "h": "thebreadmakerx",
+   "fol": 40753,
+   "bio": "Data analyst exploring algorithmic trading automation, strategy development, and market analysis"
+  },
+  {
+   "h": "eliz883",
+   "fol": 603594,
+   "bio": "Italian Crypto Trader & Investor ✍️ Contact / Assistant: @CryptoTyborg Discord: @WealthGroup"
+  },
+  {
+   "h": "CryptoGodJohn",
+   "fol": 929878,
+   "bio": "👑 For first access to all my trades, onchain plays, and daily market insights signup to @wealthgroup 🔥 My posts are not financial advice"
+  },
+  {
+   "h": "George1Trader",
+   "fol": 131525,
+   "bio": "Full time #btc since 2017\nFree discord access by using partner link: https://t.co/XYkNefAlFG"
+  },
+  {
+   "h": "Trader_XO",
+   "fol": 553130,
+   "bio": "Strictly 2σ-3σ"
+  },
+  {
+   "h": "Crypt0xNinja",
+   "fol": 3063,
+   "bio": "Digital Solutions Builder⚙️\nDev | Web3 | AI integrations\nCrypto OG • NFT-native • ❤️ ART\nSelf-driven • Ship fast • ROI-focused • EN/FR"
+  },
+  {
+   "h": "JiraiyaReal",
+   "fol": 27121,
+   "bio": "Crypto growth since '17 · We only market what we'd use ourselves · Then build systems to scale that conviction · Founder @TailoredWeb3"
+  },
+  {
+   "h": "etheriche",
+   "fol": 537,
+   "bio": ""
+  },
+  {
+   "h": "ape_rture",
+   "fol": 15938,
+   "bio": "Head of Research @indexingco 🟩 | Onchain and payment data streams through The Neighborhood"
+  },
+  {
+   "h": "CryptoZbou",
+   "fol": 291,
+   "bio": "Lil guy who diving into the crypto world #Crypto #DeFi #NFT"
+  },
+  {
+   "h": "TheCoffeeBlock",
+   "fol": 54796,
+   "bio": "Retired 2021 Rugpull Survivor"
+  },
+  {
+   "h": "cobie",
+   "fol": 1244235,
+   "bio": "@echodotxyz @coinbase @uponlytv"
+  },
+  {
+   "h": "ChadCaff",
+   "fol": 129963,
+   "bio": "Degen"
+  },
+  {
+   "h": "_BartoCrypto",
+   "fol": 14696,
+   "bio": "On chasse les tendances et les connaissances 🧚‍♀️ | Aide pour les débutants  | 😮‍💨"
+  },
+  {
+   "h": "CryptoNewton",
+   "fol": 265677,
+   "bio": "Founder https://t.co/BbLrGzX8Pj"
+  },
+  {
+   "h": "ChrisSmiiic",
+   "fol": 68658,
+   "bio": "derivatives trader, onchain fumbloor & a lot of European things for @OKX"
+  },
+  {
+   "h": "Livercoin",
+   "fol": 104942,
+   "bio": "Cryptocurrency trader and enthusiast 📈"
+  },
+  {
+   "h": "TheEuroSniper",
+   "fol": 85588,
+   "bio": "Revolution starts in the mind. Question everything! Trading this endless game of liquidity Ping Pong & chasing x's on DEX's  -  $TIBBIR  🎯"
+  },
+  {
+   "h": "JJcycles",
+   "fol": 133424,
+   "bio": "An engineer trying to find a way in the wicked world of crypto and central banking"
+  },
+  {
+   "h": "Matt__Bitcoin",
+   "fol": 9376,
+   "bio": "Bitcoin"
+  },
+  {
+   "h": "TCryptomonnaies",
+   "fol": 61466,
+   "bio": "Organisateur du Polynesian Islands Crypto Summit (PICS) de Tahiti. Heureux CEO de @thedinovox. Ne me croyez pas, vérifiez ! #GRAOU"
+  },
+  {
+   "h": "Pentosh1",
+   "fol": 938012,
+   "bio": "full time larp"
+  },
+  {
+   "h": "insiliconot",
+   "fol": 70165,
+   "bio": "Aka Viscosity Solution. Founder @InsilicoTrading\n\nEducational:Pin & https://t.co/2ACXzeYV45\nIdentify as market broom\nPronouns : Swoop/sweep "
+  },
+  {
+   "h": "trader1sz",
+   "fol": 714044,
+   "bio": "If i throw a dog a bone, i dont wanna know if it tastes good or not! https://t.co/YqnR3Ge9D9"
+  },
+  {
+   "h": "100trillionUSD",
+   "fol": 2154074,
+   "bio": "All models are wrong, some are useful. DYOR! 👉 https://t.co/4UQOQ8eRA3"
+  },
+  {
+   "h": "AltstreetBet",
+   "fol": 161881,
+   "bio": "Rug proof TA . Technical Macro first .\nTrade setups in X subs.\nNFA"
+  },
+  {
+   "h": "MacnBTC",
+   "fol": 512817,
+   "bio": ""
+  },
+  {
+   "h": "Gem_Flair",
+   "fol": 7346,
+   "bio": "REKT OR MOON, POST STAY |DYOR|#BTC|#BNB|\n\nNot an expert, Just another CT clown with more rekt stories and some decent calls. Trade or fade, "
+  },
+  {
+   "h": "blazing420s",
+   "fol": 13000,
+   "bio": "Head of Business Development - Rarestone Compass | Fundamental Analyst | Crypto Investor | Blockchain Author"
+  },
+  {
+   "h": "CryptoKaleo",
+   "fol": 724365,
+   "bio": "καλέω: to call  This is my journal Co-Founder - @LedgArt_io"
+  },
+  {
+   "h": "realsch1",
+   "fol": 9826,
+   "bio": "It's a Mindset Game | Early Investor || Telegram ID - @realsch $FI $VANRY $NXRA"
+  },
+  {
+   "h": "CryptoRebel5",
+   "fol": 2868,
+   "bio": ".og"
+  },
+  {
+   "h": "GainsAssociates",
+   "fol": 51790,
+   "bio": "Whitelabel & SaaS solutions. Build bold. Build fast. Build cheaper."
+  },
+  {
+   "h": "cryptolimbo",
+   "fol": 142015,
+   "bio": "Crypto Investor l Technical Analyst l Ichimoku Cloud Trader l Scalping+ Swing Trading | Uniswap Degen"
+  },
+  {
+   "h": "inmortalcrypto",
+   "fol": 230684,
+   "bio": "| Being the best at something is a very rare thing, dont squander that potential\n| Building @simetriagroup"
+  },
+  {
+   "h": "AngeloBTC",
+   "fol": 281337,
+   "bio": "Whale Whisperer | Semi-Retired Trader | Former Bitmex & FTX Leaderboard"
+  },
+  {
+   "h": "gMAKcrypto",
+   "fol": 39088,
+   "bio": "profit maximalist - TG Group: https://t.co/przYVi21IG"
+  },
+  {
+   "h": "galaxyBTC",
+   "fol": 112776,
+   "bio": "perma bull galactic cat"
+  },
+  {
+   "h": "ShardiB2",
+   "fol": 247165,
+   "bio": "Trader- turned over 5k to 5m on X- I share my daily/long term trades with my X subscription along with a free @signatrading membership\n\nNo D"
+  },
+  {
+   "h": "thebull_crypto",
+   "fol": 135024,
+   "bio": "#Bitcoin #BNB  None of my tweets are financial advice. Its my observation and opinion. Do your own research."
+  },
+  {
+   "h": "MoonOverlord",
+   "fol": 299224,
+   "bio": "cryptocurrency trader | tech support @EclipseCharts  | sometimes plants 🌱 | gardening 👨‍🌾"
+  },
+  {
+   "h": "thecryptocactus",
+   "fol": 64411,
+   "bio": "value investor"
+  },
+  {
+   "h": "crypto_birb",
+   "fol": 705414,
+   "bio": "Millionaire Speedrun"
+  },
+  {
+   "h": "CryptoJelleNL",
+   "fol": 117217,
+   "bio": "Christian. Husband. Long-term investor with a clear goal: a simpler, more fulfilling life. My number 1 advice: keep it simple, and stick to "
+  },
+  {
+   "h": "StackingUSD",
+   "fol": 66789,
+   "bio": "Bitcoin since 2016 • Featured in @Forbes"
+  },
+  {
+   "h": "CM_X_CM",
+   "fol": 12075,
+   "bio": "Everything AI, mostly stocks, sometimes crypto. CMX 3.0. Particular interest in AI Data Centers and every bottleneck that is attached to tha"
+  },
+  {
+   "h": "RookieXBT",
+   "fol": 496289,
+   "bio": ""
+  },
+  {
+   "h": "antropicpx",
+   "fol": 9812,
+   "bio": ""
+  },
+  {
+   "h": "blackbeardXBT",
+   "fol": 125703,
+   "bio": "Lost in the trenches. Do not buy all the shit I Tweet about."
+  },
+  {
+   "h": "TheCryptoDog",
+   "fol": 839817,
+   "bio": "STEM PhD dropout / $crypto-trading dog🐕 Started mining #bitcoin in 2011. Investor / market commentator. Health & wellness e-com https://t.c"
+  },
+  {
+   "h": "scottmelker",
+   "fol": 1081425,
+   "bio": "The Wolf Of All Streets | The Daily Wolf On @YahooFinance | Media Host | Author | Markets | Hot Takes | Bitcoin | Married up to @emimelker A"
+  },
+  {
+   "h": "0xBackwards",
+   "fol": 96305,
+   "bio": "Born in 2046, going backwards since."
+  },
+  {
+   "h": "Brownmoose",
+   "fol": 43898,
+   "bio": "Fulltime trader since 2017 🇨🇦\nCanada top 1% trader.\nSubscribers Get access to Discord and live trading sessions."
+  }
+ ],
+ "error": null
 }
