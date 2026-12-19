@@ -147,3 +147,9 @@ bilan F4 : 8 trades fermés, net moyen +0.812 %, gagnants 62 %
 portage HYPE : 13 jours, funding encaissé cumulé +0.342 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 13 jours, funding encaissé cumulé +0.254 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 13 jours, funding encaissé cumulé +0.253 % (coûts d'entrée/sortie 0,29 % non déduits)
+2026-12-19 : 113 sous-jacents lus, 0 avec une séance aujourd'hui
+calendrier des résultats indisponible : The read operation timed out
+bilan F4 : 8 trades fermés, net moyen +0.812 %, gagnants 62 %
+portage HYPE : 14 jours, funding encaissé cumulé +0.367 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage BTC : 14 jours, funding encaissé cumulé +0.279 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage ETH : 14 jours, funding encaissé cumulé +0.272 % (coûts d'entrée/sortie 0,29 % non déduits)
