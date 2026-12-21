@@ -153,3 +153,10 @@ bilan F4 : 8 trades fermés, net moyen +0.812 %, gagnants 62 %
 portage HYPE : 14 jours, funding encaissé cumulé +0.367 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage BTC : 14 jours, funding encaissé cumulé +0.279 % (coûts d'entrée/sortie 0,29 % non déduits)
 portage ETH : 14 jours, funding encaissé cumulé +0.272 % (coûts d'entrée/sortie 0,29 % non déduits)
+2026-12-21 : 115 sous-jacents lus, 114 avec une séance aujourd'hui
+ouverte F4 xyz:NATGAS
+calendrier des résultats indisponible : The read operation timed out
+bilan F4 : 8 trades fermés, net moyen +0.812 %, gagnants 62 %
+portage HYPE : 15 jours, funding encaissé cumulé +0.397 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage BTC : 15 jours, funding encaissé cumulé +0.292 % (coûts d'entrée/sortie 0,29 % non déduits)
+portage ETH : 15 jours, funding encaissé cumulé +0.293 % (coûts d'entrée/sortie 0,29 % non déduits)

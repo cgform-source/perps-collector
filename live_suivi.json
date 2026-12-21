@@ -6,7 +6,7 @@
 "perp": "xyz:ACN",
 "entree": "2026-12-15",
 "t_ms": 1797349323663.1418,
-"seances": 4,
+"seances": 5,
 "action_entree": 227.52999877929688,
 "perp_entree": 228.0
 },
@@ -16,7 +16,7 @@
 "perp": "xyz:AAPL",
 "entree": "2026-12-16",
 "t_ms": 1797457385552.9692,
-"seances": 2,
+"seances": 3,
 "action_entree": 326.57000732421875,
 "perp_entree": 327.0
 },
@@ -26,9 +26,19 @@
 "perp": "xyz:LLY",
 "entree": "2026-12-16",
 "t_ms": 1797457385552.9692,
-"seances": 2,
+"seances": 3,
 "action_entree": 1331.1099853515625,
 "perp_entree": 1331.3
+},
+{
+"regle": "F4",
+"sous_jacent": "NG=F",
+"perp": "xyz:NATGAS",
+"entree": "2026-12-21",
+"t_ms": 1797889440442.9263,
+"seances": 0,
+"action_entree": 3.4769999980926514,
+"perp_entree": 3.1339
 }
 ],
 "fermees": [
@@ -363,6 +373,21 @@
 "2026-12-19",
 "ETH",
 0.0188
+],
+[
+"2026-12-21",
+"HYPE",
+0.0292
+],
+[
+"2026-12-21",
+"BTC",
+0.0135
+],
+[
+"2026-12-21",
+"ETH",
+0.021
 ]
 ],
 "journal": [
@@ -520,6 +545,13 @@
 "bilan F4 : 8 trades fermés, net moyen +0.812 %, gagnants 62 %",
 "portage HYPE : 14 jours, funding encaissé cumulé +0.367 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 14 jours, funding encaissé cumulé +0.279 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 14 jours, funding encaissé cumulé +0.272 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 14 jours, funding encaissé cumulé +0.272 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-21 : 115 sous-jacents lus, 114 avec une séance aujourd'hui",
+"ouverte F4 xyz:NATGAS",
+"calendrier des résultats indisponible : The read operation timed out",
+"bilan F4 : 8 trades fermés, net moyen +0.812 %, gagnants 62 %",
+"portage HYPE : 15 jours, funding encaissé cumulé +0.397 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 15 jours, funding encaissé cumulé +0.292 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 15 jours, funding encaissé cumulé +0.293 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
