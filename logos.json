@@ -1,0 +1,1258 @@
+{
+ "lus": 170,
+ "mesures": {
+  "0G": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.491,
+   "plein": 0.269,
+   "sombre": 0.0
+  },
+  "2Z": {
+   "clair": 0.43,
+   "coins_vides": 4,
+   "lum": 0.612,
+   "plein": 0.393,
+   "sombre": 0.098
+  },
+  "AAVE": {
+   "clair": 0.143,
+   "coins_vides": 4,
+   "lum": 0.559,
+   "plein": 0.74,
+   "sombre": 0.0
+  },
+  "ACE": {
+   "clair": 0.895,
+   "coins_vides": 2,
+   "lum": 0.806,
+   "plein": 0.298,
+   "sombre": 0.0
+  },
+  "ADA": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.192,
+   "plein": 0.149,
+   "sombre": 1.0
+  },
+  "AERO": {
+   "clair": 0.916,
+   "coins_vides": 4,
+   "lum": 0.849,
+   "plein": 0.79,
+   "sombre": 0.029
+  },
+  "AIXBT": {
+   "clair": 0.141,
+   "coins_vides": 4,
+   "lum": 0.333,
+   "plein": 0.792,
+   "sombre": 0.519
+  },
+  "ALGO": {
+   "clair": 0.114,
+   "coins_vides": 4,
+   "lum": 0.12,
+   "plein": 0.784,
+   "sombre": 0.864
+  },
+  "ALT": {
+   "clair": 0.019,
+   "coins_vides": 4,
+   "lum": 0.52,
+   "plein": 0.54,
+   "sombre": 0.0
+  },
+  "ANIME": {
+   "clair": 0.618,
+   "coins_vides": 4,
+   "lum": 0.668,
+   "plein": 0.789,
+   "sombre": 0.0
+  },
+  "APE": {
+   "clair": 0.275,
+   "coins_vides": 4,
+   "lum": 0.48,
+   "plein": 0.79,
+   "sombre": 0.023
+  },
+  "APT": {
+   "clair": 0.432,
+   "coins_vides": 4,
+   "lum": 0.437,
+   "plein": 0.769,
+   "sombre": 0.543
+  },
+  "AR": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.137,
+   "plein": 0.27,
+   "sombre": 1.0
+  },
+  "ARB": {
+   "clair": 0.293,
+   "coins_vides": 4,
+   "lum": 0.428,
+   "plein": 0.79,
+   "sombre": 0.536
+  },
+  "ASTER": {
+   "clair": 0.798,
+   "coins_vides": 4,
+   "lum": 0.7,
+   "plein": 0.791,
+   "sombre": 0.172
+  },
+  "ATOM": {
+   "clair": 0.019,
+   "coins_vides": 4,
+   "lum": 0.222,
+   "plein": 0.79,
+   "sombre": 0.801
+  },
+  "AVAX": {
+   "clair": 0.171,
+   "coins_vides": 4,
+   "lum": 0.493,
+   "plein": 0.788,
+   "sombre": 0.0
+  },
+  "AVNT": {
+   "clair": 0.172,
+   "coins_vides": 4,
+   "lum": 0.355,
+   "plein": 0.794,
+   "sombre": 0.0
+  },
+  "AXS": {
+   "clair": 0.127,
+   "coins_vides": 4,
+   "lum": 0.386,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "AZTEC": {
+   "clair": 0.17,
+   "coins_vides": 4,
+   "lum": 0.209,
+   "plein": 0.778,
+   "sombre": 0.79
+  },
+  "BABY": {
+   "clair": 0.167,
+   "coins_vides": 4,
+   "lum": 0.165,
+   "plein": 0.791,
+   "sombre": 0.808
+  },
+  "BANANA": {
+   "clair": 0.076,
+   "coins_vides": 0,
+   "lum": 0.105,
+   "plein": 1.0,
+   "sombre": 0.837
+  },
+  "BCH": {
+   "clair": 0.202,
+   "coins_vides": 4,
+   "lum": 0.659,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "BERA": {
+   "clair": 0.175,
+   "coins_vides": 4,
+   "lum": 0.431,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "BIGTIME": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.0,
+   "plein": 0.505,
+   "sombre": 1.0
+  },
+  "BIO": {
+   "clair": 0.242,
+   "coins_vides": 4,
+   "lum": 0.391,
+   "plein": 0.792,
+   "sombre": 0.0
+  },
+  "BLUR": {
+   "clair": 0.009,
+   "coins_vides": 4,
+   "lum": 0.135,
+   "plein": 0.791,
+   "sombre": 0.787
+  },
+  "BNB": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.785,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "BOME": {
+   "clair": 0.027,
+   "coins_vides": 4,
+   "lum": 0.407,
+   "plein": 0.79,
+   "sombre": 0.113
+  },
+  "BRETT": {
+   "clair": 0.361,
+   "coins_vides": 4,
+   "lum": 0.505,
+   "plein": 0.605,
+   "sombre": 0.033
+  },
+  "BSV": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.751,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "BTC": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.693,
+   "plein": 0.789,
+   "sombre": 0.0
+  },
+  "CAKE": {
+   "clair": 0.099,
+   "coins_vides": 4,
+   "lum": 0.516,
+   "plein": 0.717,
+   "sombre": 0.191
+  },
+  "CASHCAT": {
+   "clair": 0.227,
+   "coins_vides": 4,
+   "lum": 0.504,
+   "plein": 0.309,
+   "sombre": 0.004
+  },
+  "CC": {
+   "clair": 0.057,
+   "coins_vides": 4,
+   "lum": 0.333,
+   "plein": 0.448,
+   "sombre": 0.177
+  },
+  "CELO": {
+   "clair": 0.782,
+   "coins_vides": 4,
+   "lum": 0.746,
+   "plein": 0.79,
+   "sombre": 0.211
+  },
+  "CFX": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.094,
+   "plein": 0.178,
+   "sombre": 1.0
+  },
+  "CHIP": {
+   "clair": 0.049,
+   "coins_vides": 4,
+   "lum": 0.108,
+   "plein": 0.79,
+   "sombre": 0.838
+  },
+  "COMP": {
+   "clair": 0.162,
+   "coins_vides": 4,
+   "lum": 0.151,
+   "plein": 0.79,
+   "sombre": 0.799
+  },
+  "CRV": {
+   "clair": 0.619,
+   "coins_vides": 4,
+   "lum": 0.632,
+   "plein": 0.69,
+   "sombre": 0.082
+  },
+  "DASH": {
+   "clair": 0.256,
+   "coins_vides": 4,
+   "lum": 0.589,
+   "plein": 0.788,
+   "sombre": 0.0
+  },
+  "DOGE": {
+   "clair": 0.822,
+   "coins_vides": 4,
+   "lum": 0.72,
+   "plein": 0.79,
+   "sombre": 0.01
+  },
+  "DOT": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.226,
+   "plein": 0.357,
+   "sombre": 0.0
+  },
+  "DYDX": {
+   "clair": 0.091,
+   "coins_vides": 4,
+   "lum": 0.217,
+   "plein": 0.962,
+   "sombre": 0.867
+  },
+  "DYM": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.128,
+   "plein": 0.364,
+   "sombre": 1.0
+  },
+  "EIGEN": {
+   "clair": 0.802,
+   "coins_vides": 0,
+   "lum": 0.822,
+   "plein": 1.0,
+   "sombre": 0.173
+  },
+  "ENA": {
+   "clair": 0.114,
+   "coins_vides": 4,
+   "lum": 0.235,
+   "plein": 0.788,
+   "sombre": 0.862
+  },
+  "ENS": {
+   "clair": 0.366,
+   "coins_vides": 4,
+   "lum": 0.545,
+   "plein": 0.265,
+   "sombre": 0.0
+  },
+  "ETC": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.465,
+   "plein": 0.284,
+   "sombre": 0.0
+  },
+  "ETH": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.255,
+   "plein": 0.154,
+   "sombre": 0.668
+  },
+  "ETHFI": {
+   "clair": 0.044,
+   "coins_vides": 4,
+   "lum": 0.476,
+   "plein": 0.201,
+   "sombre": 0.0
+  },
+  "FARTCOIN": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.083,
+   "plein": 0.791,
+   "sombre": 0.99
+  },
+  "FET": {
+   "clair": 0.058,
+   "coins_vides": 0,
+   "lum": 0.209,
+   "plein": 0.991,
+   "sombre": 0.921
+  },
+  "FIL": {
+   "clair": 0.102,
+   "coins_vides": 4,
+   "lum": 0.522,
+   "plein": 0.787,
+   "sombre": 0.0
+  },
+  "FOGO": {
+   "clair": 0.103,
+   "coins_vides": 0,
+   "lum": 0.427,
+   "plein": 1.0,
+   "sombre": 0.0
+  },
+  "GALA": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.023,
+   "plein": 0.187,
+   "sombre": 1.0
+  },
+  "GAS": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.68,
+   "plein": 0.102,
+   "sombre": 0.0
+  },
+  "GMT": {
+   "clair": 0.802,
+   "coins_vides": 4,
+   "lum": 0.646,
+   "plein": 0.792,
+   "sombre": 0.126
+  },
+  "GMX": {
+   "clair": 0.796,
+   "coins_vides": 4,
+   "lum": 0.866,
+   "plein": 0.79,
+   "sombre": 0.011
+  },
+  "GOAT": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.05,
+   "plein": 0.796,
+   "sombre": 0.976
+  },
+  "GRAM": {
+   "clair": 0.257,
+   "coins_vides": 4,
+   "lum": 0.663,
+   "plein": 0.778,
+   "sombre": 0.0
+  },
+  "GRASS": {
+   "clair": 0.882,
+   "coins_vides": 0,
+   "lum": 0.744,
+   "plein": 1.0,
+   "sombre": 0.097
+  },
+  "GRIFFAIN": {
+   "clair": 0.067,
+   "coins_vides": 4,
+   "lum": 0.072,
+   "plein": 0.791,
+   "sombre": 0.903
+  },
+  "HBAR": {
+   "clair": 0.103,
+   "coins_vides": 4,
+   "lum": 0.106,
+   "plein": 0.79,
+   "sombre": 0.89
+  },
+  "HEMI": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.51,
+   "plein": 0.723,
+   "sombre": 0.0
+  },
+  "HMSTR": {
+   "clair": 0.533,
+   "coins_vides": 4,
+   "lum": 0.622,
+   "plein": 0.789,
+   "sombre": 0.0
+  },
+  "HYPE": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.897,
+   "plein": 0.432,
+   "sombre": 0.0
+  },
+  "HYPER": {
+   "clair": 0.188,
+   "coins_vides": 4,
+   "lum": 0.484,
+   "plein": 0.789,
+   "sombre": 0.0
+  },
+  "ICP": {
+   "clair": 0.137,
+   "coins_vides": 4,
+   "lum": 0.483,
+   "plein": 0.212,
+   "sombre": 0.0
+  },
+  "IMX": {
+   "clair": 0.12,
+   "coins_vides": 4,
+   "lum": 0.128,
+   "plein": 0.79,
+   "sombre": 0.849
+  },
+  "INIT": {
+   "clair": 0.042,
+   "coins_vides": 4,
+   "lum": 0.042,
+   "plein": 0.794,
+   "sombre": 0.955
+  },
+  "INJ": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.307,
+   "plein": 0.421,
+   "sombre": 0.0
+  },
+  "IO": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 1.0,
+   "plein": 0.154,
+   "sombre": 0.0
+  },
+  "IOTA": {
+   "clair": 0.147,
+   "coins_vides": 4,
+   "lum": 0.168,
+   "plein": 0.79,
+   "sombre": 0.788
+  },
+  "JTO": {
+   "clair": 0.191,
+   "coins_vides": 4,
+   "lum": 0.2,
+   "plein": 0.792,
+   "sombre": 0.762
+  },
+  "JUP": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.771,
+   "plein": 0.363,
+   "sombre": 0.0
+  },
+  "KAITO": {
+   "clair": 0.211,
+   "coins_vides": 4,
+   "lum": 0.183,
+   "plein": 0.79,
+   "sombre": 0.766
+  },
+  "KAS": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.81,
+   "plein": 0.783,
+   "sombre": 0.0
+  },
+  "LAYER": {
+   "clair": 0.166,
+   "coins_vides": 4,
+   "lum": 0.359,
+   "plein": 0.791,
+   "sombre": 0.0
+  },
+  "LDO": {
+   "clair": 0.921,
+   "coins_vides": 4,
+   "lum": 0.713,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "LINEA": {
+   "clair": 0.906,
+   "coins_vides": 0,
+   "lum": 0.717,
+   "plein": 0.969,
+   "sombre": 0.078
+  },
+  "LINK": {
+   "clair": 0.26,
+   "coins_vides": 4,
+   "lum": 0.517,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "LIT": {
+   "clair": 0.15,
+   "coins_vides": 4,
+   "lum": 0.153,
+   "plein": 0.79,
+   "sombre": 0.827
+  },
+  "LTC": {
+   "clair": 0.179,
+   "coins_vides": 4,
+   "lum": 0.46,
+   "plein": 0.791,
+   "sombre": 0.0
+  },
+  "MANTA": {
+   "clair": 0.151,
+   "coins_vides": 4,
+   "lum": 0.535,
+   "plein": 0.264,
+   "sombre": 0.0
+  },
+  "ME": {
+   "clair": 0.854,
+   "coins_vides": 4,
+   "lum": 0.884,
+   "plein": 0.791,
+   "sombre": 0.0
+  },
+  "MEGA": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.098,
+   "plein": 0.424,
+   "sombre": 1.0
+  },
+  "MELANIA": {
+   "clair": 0.339,
+   "coins_vides": 4,
+   "lum": 0.41,
+   "plein": 0.792,
+   "sombre": 0.383
+  },
+  "MEME": {
+   "clair": 0.426,
+   "coins_vides": 4,
+   "lum": 0.474,
+   "plein": 0.662,
+   "sombre": 0.221
+  },
+  "MERL": {
+   "clair": 0.155,
+   "coins_vides": 4,
+   "lum": 0.438,
+   "plein": 0.792,
+   "sombre": 0.004
+  },
+  "MET": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.411,
+   "plein": 0.392,
+   "sombre": 0.0
+  },
+  "MINA": {
+   "clair": 0.277,
+   "coins_vides": 0,
+   "lum": 0.418,
+   "plein": 1.0,
+   "sombre": 0.623
+  },
+  "MNT": {
+   "clair": 0.602,
+   "coins_vides": 4,
+   "lum": 0.654,
+   "plein": 0.384,
+   "sombre": 0.0
+  },
+  "MON": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.488,
+   "plein": 0.421,
+   "sombre": 0.0
+  },
+  "MOODENG": {
+   "clair": 0.246,
+   "coins_vides": 0,
+   "lum": 0.433,
+   "plein": 1.0,
+   "sombre": 0.152
+  },
+  "MORPHO": {
+   "clair": 0.192,
+   "coins_vides": 4,
+   "lum": 0.516,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "MOVE": {
+   "clair": 0.753,
+   "coins_vides": 4,
+   "lum": 0.567,
+   "plein": 0.79,
+   "sombre": 0.216
+  },
+  "NEAR": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.0,
+   "plein": 0.168,
+   "sombre": 1.0
+  },
+  "NEO": {
+   "clair": 0.661,
+   "coins_vides": 4,
+   "lum": 0.634,
+   "plein": 0.291,
+   "sombre": 0.0
+  },
+  "NIL": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.072,
+   "plein": 0.253,
+   "sombre": 1.0
+  },
+  "NOT": {
+   "clair": 0.095,
+   "coins_vides": 0,
+   "lum": 0.096,
+   "plein": 1.0,
+   "sombre": 0.894
+  },
+  "NXPC": {
+   "clair": 0.539,
+   "coins_vides": 4,
+   "lum": 0.648,
+   "plein": 0.796,
+   "sombre": 0.017
+  },
+  "ONDO": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.0,
+   "plein": 0.436,
+   "sombre": 1.0
+  },
+  "OP": {
+   "clair": 0.096,
+   "coins_vides": 4,
+   "lum": 0.306,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "ORDI": {
+   "clair": 0.233,
+   "coins_vides": 4,
+   "lum": 0.235,
+   "plein": 0.786,
+   "sombre": 0.743
+  },
+  "PAXG": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.76,
+   "plein": 0.472,
+   "sombre": 0.0
+  },
+  "PENDLE": {
+   "clair": 0.783,
+   "coins_vides": 4,
+   "lum": 0.725,
+   "plein": 0.792,
+   "sombre": 0.179
+  },
+  "PENGU": {
+   "clair": 0.937,
+   "coins_vides": 4,
+   "lum": 0.88,
+   "plein": 0.792,
+   "sombre": 0.021
+  },
+  "POL": {
+   "clair": 0.165,
+   "coins_vides": 4,
+   "lum": 0.471,
+   "plein": 0.778,
+   "sombre": 0.0
+  },
+  "POLYX": {
+   "clair": 0.684,
+   "coins_vides": 4,
+   "lum": 0.778,
+   "plein": 0.796,
+   "sombre": 0.048
+  },
+  "PONS": {
+   "clair": 0.845,
+   "coins_vides": 4,
+   "lum": 0.719,
+   "plein": 0.359,
+   "sombre": 0.001
+  },
+  "POPCAT": {
+   "clair": 0.3,
+   "coins_vides": 4,
+   "lum": 0.425,
+   "plein": 0.695,
+   "sombre": 0.339
+  },
+  "PROVE": {
+   "clair": 0.851,
+   "coins_vides": 4,
+   "lum": 0.885,
+   "plein": 0.787,
+   "sombre": 0.0
+  },
+  "PUMP": {
+   "clair": 0.89,
+   "coins_vides": 4,
+   "lum": 0.888,
+   "plein": 0.791,
+   "sombre": 0.0
+  },
+  "PURR": {
+   "clair": 0.687,
+   "coins_vides": 3,
+   "lum": 0.712,
+   "plein": 0.546,
+   "sombre": 0.132
+  },
+  "PYTH": {
+   "clair": 0.155,
+   "coins_vides": 4,
+   "lum": 0.215,
+   "plein": 0.789,
+   "sombre": 0.821
+  },
+  "RENDER": {
+   "clair": 0.146,
+   "coins_vides": 4,
+   "lum": 0.334,
+   "plein": 0.79,
+   "sombre": 0.002
+  },
+  "RESOLV": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.0,
+   "plein": 0.748,
+   "sombre": 1.0
+  },
+  "REZ": {
+   "clair": 0.372,
+   "coins_vides": 0,
+   "lum": 0.32,
+   "plein": 1.0,
+   "sombre": 0.574
+  },
+  "RSR": {
+   "clair": 0.162,
+   "coins_vides": 4,
+   "lum": 0.169,
+   "plein": 0.79,
+   "sombre": 0.819
+  },
+  "RUNE": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.727,
+   "plein": 0.124,
+   "sombre": 0.0
+  },
+  "S": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.961,
+   "plein": 0.518,
+   "sombre": 0.0
+  },
+  "SAGA": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.999,
+   "plein": 0.452,
+   "sombre": 0.0
+  },
+  "SAND": {
+   "clair": 0.252,
+   "coins_vides": 4,
+   "lum": 0.617,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "SEI": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.225,
+   "plein": 0.561,
+   "sombre": 0.0
+  },
+  "SKR": {
+   "clair": 0.249,
+   "coins_vides": 4,
+   "lum": 0.263,
+   "plein": 0.79,
+   "sombre": 0.713
+  },
+  "SKY": {
+   "clair": 0.585,
+   "coins_vides": 4,
+   "lum": 0.62,
+   "plein": 0.637,
+   "sombre": 0.0
+  },
+  "SNX": {
+   "clair": 0.156,
+   "coins_vides": 4,
+   "lum": 0.165,
+   "plein": 0.79,
+   "sombre": 0.808
+  },
+  "SOL": {
+   "clair": 0.045,
+   "coins_vides": 4,
+   "lum": 0.113,
+   "plein": 0.79,
+   "sombre": 0.787
+  },
+  "SOPH": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 1.0,
+   "plein": 0.158,
+   "sombre": 0.0
+  },
+  "SPX": {
+   "clair": 0.765,
+   "coins_vides": 4,
+   "lum": 0.628,
+   "plein": 0.741,
+   "sombre": 0.113
+  },
+  "STABLE": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.967,
+   "plein": 0.422,
+   "sombre": 0.0
+  },
+  "STBL": {
+   "clair": 0.099,
+   "coins_vides": 4,
+   "lum": 0.537,
+   "plein": 0.33,
+   "sombre": 0.0
+  },
+  "STRK": {
+   "clair": 0.191,
+   "coins_vides": 4,
+   "lum": 0.289,
+   "plein": 0.79,
+   "sombre": 0.694
+  },
+  "STX": {
+   "clair": 0.151,
+   "coins_vides": 4,
+   "lum": 0.438,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "SUI": {
+   "clair": 0.188,
+   "coins_vides": 4,
+   "lum": 0.653,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "SUPER": {
+   "clair": 0.648,
+   "coins_vides": 0,
+   "lum": 0.492,
+   "plein": 1.0,
+   "sombre": 0.316
+  },
+  "SUSHI": {
+   "clair": 0.778,
+   "coins_vides": 4,
+   "lum": 0.721,
+   "plein": 0.716,
+   "sombre": 0.084
+  },
+  "SYRUP": {
+   "clair": 0.147,
+   "coins_vides": 4,
+   "lum": 0.617,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "TAO": {
+   "clair": 0.904,
+   "coins_vides": 0,
+   "lum": 0.903,
+   "plein": 1.0,
+   "sombre": 0.087
+  },
+  "TIA": {
+   "clair": 0.197,
+   "coins_vides": 0,
+   "lum": 0.428,
+   "plein": 1.0,
+   "sombre": 0.0
+  },
+  "TNSR": {
+   "clair": 0.167,
+   "coins_vides": 4,
+   "lum": 0.163,
+   "plein": 0.791,
+   "sombre": 0.822
+  },
+  "TRB": {
+   "clair": 0.095,
+   "coins_vides": 4,
+   "lum": 0.086,
+   "plein": 0.79,
+   "sombre": 0.884
+  },
+  "TRUMP": {
+   "clair": 0.429,
+   "coins_vides": 4,
+   "lum": 0.45,
+   "plein": 0.792,
+   "sombre": 0.426
+  },
+  "TRX": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.233,
+   "plein": 0.675,
+   "sombre": 0.0
+  },
+  "TURBO": {
+   "clair": 0.746,
+   "coins_vides": 4,
+   "lum": 0.714,
+   "plein": 0.787,
+   "sombre": 0.061
+  },
+  "UMA": {
+   "clair": 0.114,
+   "coins_vides": 4,
+   "lum": 0.496,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "UNI": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.247,
+   "plein": 0.127,
+   "sombre": 0.0
+  },
+  "USELESS": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.79,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "USUAL": {
+   "clair": 0.051,
+   "coins_vides": 4,
+   "lum": 0.109,
+   "plein": 0.774,
+   "sombre": 0.848
+  },
+  "VIRTUAL": {
+   "clair": 0.014,
+   "coins_vides": 4,
+   "lum": 0.508,
+   "plein": 0.192,
+   "sombre": 0.0
+  },
+  "VVV": {
+   "clair": 0.888,
+   "coins_vides": 4,
+   "lum": 0.919,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "W": {
+   "clair": 0.302,
+   "coins_vides": 4,
+   "lum": 0.601,
+   "plein": 0.687,
+   "sombre": 0.0
+  },
+  "WCT": {
+   "clair": 0.186,
+   "coins_vides": 4,
+   "lum": 0.552,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "WIF": {
+   "clair": 0.707,
+   "coins_vides": 0,
+   "lum": 0.636,
+   "plein": 1.0,
+   "sombre": 0.038
+  },
+  "WLD": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.0,
+   "plein": 0.426,
+   "sombre": 1.0
+  },
+  "WLFI": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 0.68,
+   "plein": 0.094,
+   "sombre": 0.0
+  },
+  "XAI": {
+   "clair": 0.181,
+   "coins_vides": 4,
+   "lum": 0.351,
+   "plein": 0.79,
+   "sombre": 0.802
+  },
+  "XLM": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.0,
+   "plein": 0.308,
+   "sombre": 1.0
+  },
+  "XMR": {
+   "clair": 0.27,
+   "coins_vides": 4,
+   "lum": 0.575,
+   "plein": 0.796,
+   "sombre": 0.0
+  },
+  "XPL": {
+   "clair": 1.0,
+   "coins_vides": 4,
+   "lum": 1.0,
+   "plein": 0.196,
+   "sombre": 0.0
+  },
+  "XRP": {
+   "clair": 0.0,
+   "coins_vides": 4,
+   "lum": 0.157,
+   "plein": 0.229,
+   "sombre": 1.0
+  },
+  "XTEN": {
+   "clair": 0.0,
+   "coins_vides": 0,
+   "lum": 0.06,
+   "plein": 1.0,
+   "sombre": 0.888
+  },
+  "YGG": {
+   "clair": 0.135,
+   "coins_vides": 4,
+   "lum": 0.189,
+   "plein": 0.793,
+   "sombre": 0.808
+  },
+  "ZEC": {
+   "clair": 0.341,
+   "coins_vides": 4,
+   "lum": 0.29,
+   "plein": 0.789,
+   "sombre": 0.556
+  },
+  "ZEN": {
+   "clair": 0.504,
+   "coins_vides": 4,
+   "lum": 0.56,
+   "plein": 0.785,
+   "sombre": 0.329
+  },
+  "ZETA": {
+   "clair": 0.159,
+   "coins_vides": 4,
+   "lum": 0.382,
+   "plein": 0.79,
+   "sombre": 0.0
+  },
+  "ZK": {
+   "clair": 0.829,
+   "coins_vides": 4,
+   "lum": 0.821,
+   "plein": 0.79,
+   "sombre": 0.158
+  },
+  "ZORA": {
+   "clair": 0.194,
+   "coins_vides": 4,
+   "lum": 0.393,
+   "plein": 0.793,
+   "sombre": 0.267
+  },
+  "ZRO": {
+   "clair": 0.094,
+   "coins_vides": 0,
+   "lum": 0.103,
+   "plein": 1.0,
+   "sombre": 0.888
+  }
+ },
+ "noirs": [
+  "ADA",
+  "ALGO",
+  "AR",
+  "ATOM",
+  "AZTEC",
+  "BABY",
+  "BANANA",
+  "BIGTIME",
+  "BLUR",
+  "CFX",
+  "CHIP",
+  "COMP",
+  "DYDX",
+  "DYM",
+  "ENA",
+  "ETH",
+  "FARTCOIN",
+  "FET",
+  "GALA",
+  "GOAT",
+  "GRIFFAIN",
+  "HBAR",
+  "IMX",
+  "INIT",
+  "IOTA",
+  "JTO",
+  "KAITO",
+  "LIT",
+  "MEGA",
+  "NEAR",
+  "NIL",
+  "NOT",
+  "ONDO",
+  "ORDI",
+  "PYTH",
+  "RESOLV",
+  "RSR",
+  "SKR",
+  "SNX",
+  "SOL",
+  "STRK",
+  "TNSR",
+  "TRB",
+  "USUAL",
+  "WLD",
+  "XAI",
+  "XLM",
+  "XRP",
+  "XTEN",
+  "YGG",
+  "ZRO"
+ ],
+ "non_lus": [
+  "kPEPE",
+  "kSHIB",
+  "kBONK",
+  "kLUNC",
+  "PEOPLE",
+  "kFLOKI",
+  "kNEIRO"
+ ],
+ "total": 177
+}
