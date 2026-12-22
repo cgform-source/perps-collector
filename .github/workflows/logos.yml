@@ -1,0 +1,25 @@
+name: Lecture des logos des tokens (ponctuel, gratuit)
+# Se lance seulement quand la branche logos est envoyée. Écrit seulement sur cette branche.
+on:
+  push:
+    branches: [logos]
+permissions:
+  contents: write
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet cairosvg pillow
+      - run: timeout 600 python logos.py
+      - name: Enregistrer le résultat sur la branche logos
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          git add logos.json
+          git commit -m "logos lus" || exit 0
+          git push origin HEAD:logos
