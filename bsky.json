@@ -1,0 +1,2784 @@
+{
+ "at": "2026-12-22T19:29:53Z",
+ "A": [
+  {
+   "h": "theonion.com",
+   "nom": "The Onion",
+   "fol": 1367196,
+   "verif": true,
+   "n24": 19,
+   "n7": 96,
+   "age_h": -0.0,
+   "par_jour": 14.0,
+   "d": "America’s Finest News Source. A @globaltetrahedron.bsky.social subsidiary. Get the paper delivered to your doo"
+  },
+  {
+   "h": "nytimes.com",
+   "nom": "The New York Times",
+   "fol": 1366329,
+   "verif": true,
+   "n24": 27,
+   "n7": 95,
+   "age_h": 1.1,
+   "par_jour": 26.1,
+   "d": "We seek the truth and help people understand the world. Not a subscriber? Your first month is now free in our "
+  },
+  {
+   "h": "meidastouch.com",
+   "nom": "MeidasTouch",
+   "fol": 1089074,
+   "verif": true,
+   "n24": 10,
+   "n7": 84,
+   "age_h": 2.4,
+   "par_jour": 13.8,
+   "d": "The fastest growing independent news network in the world. We cover breaking news, politics, law and more. We "
+  },
+  {
+   "h": "chrislhayes.bsky.social",
+   "nom": "Chris Hayes",
+   "fol": 819665,
+   "verif": true,
+   "n24": 3,
+   "n7": 6,
+   "age_h": 1.5,
+   "par_jour": 1.3,
+   "d": "Bronx boy. Cubs fan. Dad, husband, writer, podcaster and cable news host. The Sirens’ Call: How Attention Beca"
+  },
+  {
+   "h": "jamellebouie.net",
+   "nom": "jamelle",
+   "fol": 760942,
+   "verif": true,
+   "n24": 0,
+   "n7": 4,
+   "age_h": 142.0,
+   "par_jour": 3.8,
+   "d": "The real jbouie. Columnist for the New York Times Opinion section. Co-host of the Unclear and Present Danger p"
+  },
+  {
+   "h": "adamkinzinger.substack.com",
+   "nom": "Adam Kinzinger",
+   "fol": 734877,
+   "verif": true,
+   "n24": 7,
+   "n7": 32,
+   "age_h": 0.4,
+   "par_jour": 4.2,
+   "d": "Dad. Husband. Former GOP congressman. Voted to impeach Trump. Now fighting for our democracy. Lt. Col. Air Nat"
+  },
+  {
+   "h": "dieworkwear.bsky.social",
+   "nom": "derek guy",
+   "fol": 678104,
+   "verif": true,
+   "n24": 0,
+   "n7": 6,
+   "age_h": 50.2,
+   "par_jour": 2.1,
+   "d": "Menswear writer. Editor at Put This On. Words at The New York Times, The Washington Post, The Financial Times,"
+  },
+  {
+   "h": "cnn.com",
+   "nom": "CNN",
+   "fol": 671278,
+   "verif": true,
+   "n24": 35,
+   "n7": 100,
+   "age_h": 0.4,
+   "par_jour": 27.7,
+   "d": "Asking the hard questions and bringing unique perspectives from across the globe. This is CNN."
+  },
+  {
+   "h": "aaronparnas.bsky.social",
+   "nom": "Aaron Parnas",
+   "fol": 634295,
+   "verif": true,
+   "n24": 1,
+   "n7": 11,
+   "age_h": 21.2,
+   "par_jour": 1.9,
+   "d": "J.D. from GW Law ⚖️ | Attorney | Your go-to news source | Strategist | Views are my own | Retweets ≠ endorseme"
+  },
+  {
+   "h": "joycewhitevance.bsky.social",
+   "nom": "Joyce White Vance",
+   "fol": 563857,
+   "verif": true,
+   "n24": 3,
+   "n7": 22,
+   "age_h": 5.9,
+   "par_jour": 2.8,
+   "d": "My Book: Giving Up Is Unforgivable |UALawSchool |MSNOW Legal Analyst |Podcasts #SistersInLaw & Cafe Insider|Ob"
+  },
+  {
+   "h": "politico.com",
+   "nom": "Politico",
+   "fol": 550096,
+   "verif": true,
+   "n24": 30,
+   "n7": 100,
+   "age_h": 0.1,
+   "par_jour": 20.7,
+   "d": "Nobody knows politics and policy like we do. www.politico.com"
+  },
+  {
+   "h": "katiephang.bsky.social",
+   "nom": "Katie Phang",
+   "fol": 517373,
+   "verif": true,
+   "n24": 2,
+   "n7": 29,
+   "age_h": 0.4,
+   "par_jour": 3.7,
+   "d": "Truth-Teller | Independent Journalist and Legal Analyst | Trial Lawyer | @katiephang on Substack, Instagram, T"
+  },
+  {
+   "h": "bloomberg.com",
+   "nom": "Bloomberg News",
+   "fol": 509511,
+   "verif": true,
+   "n24": 60,
+   "n7": 97,
+   "age_h": 0.5,
+   "par_jour": 48.0,
+   "d": "The first word in business news. Newsletters: http://bloom.bg/newsletters Podcasts: http://bloom.bg/podcasts T"
+  },
+  {
+   "h": "financialtimes.com",
+   "nom": "Financial Times",
+   "fol": 482834,
+   "verif": true,
+   "n24": 51,
+   "n7": 95,
+   "age_h": 0.2,
+   "par_jour": 42.0,
+   "d": "The best of FT journalism, including breaking news and analysis. https://www.ft.com The users this account fol"
+  },
+  {
+   "h": "minakimes.bsky.social",
+   "nom": "Mina Kimes",
+   "fol": 436903,
+   "verif": true,
+   "n24": 13,
+   "n7": 82,
+   "age_h": 0.8,
+   "par_jour": 13.5,
+   "d": "NFL analyst at ESPN."
+  },
+  {
+   "h": "democracydocket.com",
+   "nom": "Democracy Docket",
+   "fol": 417484,
+   "verif": true,
+   "n24": 20,
+   "n7": 100,
+   "age_h": 0.4,
+   "par_jour": 14.9,
+   "d": "Leading digital news and information platform covering voting rights, elections, and the courts — from an unap"
+  },
+  {
+   "h": "sethabramson.bsky.social",
+   "nom": "Seth Abramson",
+   "fol": 406577,
+   "verif": true,
+   "n24": 5,
+   "n7": 42,
+   "age_h": 14.1,
+   "par_jour": 6.1,
+   "d": "Journalist, lawyer, NYT-bestselling Trump and Musk biographer, songwriter (Hounds, The Rangers), former CNN & "
+  },
+  {
+   "h": "kevinmkruse.bsky.social",
+   "nom": "Kevin M. Kruse",
+   "fol": 399510,
+   "verif": true,
+   "n24": 14,
+   "n7": 38,
+   "age_h": 2.0,
+   "par_jour": 21.3,
+   "d": "Historian: White Flight; New Suburban History; Fog of War; One Nation Under God; Fault Lines; Voter Suppressio"
+  },
+  {
+   "h": "theverge.com",
+   "nom": "The Verge",
+   "fol": 399255,
+   "verif": true,
+   "n24": 16,
+   "n7": 76,
+   "age_h": 1.6,
+   "par_jour": 14.9,
+   "d": "Covering life in the future"
+  },
+  {
+   "h": "popbase.tv",
+   "nom": "Pop Base",
+   "fol": 387840,
+   "verif": true,
+   "n24": 10,
+   "n7": 100,
+   "age_h": 10.9,
+   "par_jour": 15.6,
+   "d": "Pop Base is your best source for all pop culture related entertainment, news, award show coverage, chart updat"
+  },
+  {
+   "h": "apnews.com",
+   "nom": "The Associated Press",
+   "fol": 371528,
+   "verif": true,
+   "n24": 35,
+   "n7": 100,
+   "age_h": 0.5,
+   "par_jour": 33.3,
+   "d": "Our fact-based journalism is powered by you. Donate to our year-end campaign ➡️ bit.ly/4AnxKMl"
+  },
+  {
+   "h": "reuters.com",
+   "nom": "Reuters",
+   "fol": 362523,
+   "verif": true,
+   "n24": 99,
+   "n7": 99,
+   "age_h": 0.1,
+   "par_jour": 243.7,
+   "d": ""
+  },
+  {
+   "h": "barbmcquade.bsky.social",
+   "nom": "Barb McQuade",
+   "fol": 361997,
+   "verif": true,
+   "n24": 3,
+   "n7": 16,
+   "age_h": 0.5,
+   "par_jour": 1.9,
+   "d": "Wife, Mom, UMich Law School Professor from Practice, MSNOW legal analyst, The Contrarian contributor, former U"
+  },
+  {
+   "h": "catsofyore.bsky.social",
+   "nom": "Cats of Yore",
+   "fol": 361938,
+   "verif": false,
+   "n24": 4,
+   "n7": 30,
+   "age_h": 2.3,
+   "par_jour": 4.5,
+   "d": "Hi! I’m Molly Hodgdon. I live in Vermont with my beautiful FIV+ cats Francie and Marcel. Banner photo by W. Eu"
+  },
+  {
+   "h": "asharangappa.bsky.social",
+   "nom": "Asha Rangappa",
+   "fol": 343955,
+   "verif": true,
+   "n24": 0,
+   "n7": 15,
+   "age_h": 63.3,
+   "par_jour": 1.9,
+   "d": "Fmr FBI Special Agent, lawyer, @JacksonYale. Tiger(ish) mom. Legal and national security analyst. Editor @just"
+  },
+  {
+   "h": "chrisgeidner.bsky.social",
+   "nom": "Chris Geidner",
+   "fol": 336301,
+   "verif": true,
+   "n24": 9,
+   "n7": 53,
+   "age_h": 1.0,
+   "par_jour": 8.9,
+   "d": "Subscribe to Law Dork for SCOTUS and other legal news. / lawdorknews@gmail.com / Signal: crg.32 / About me: So"
+  },
+  {
+   "h": "culturecrave.co",
+   "nom": "Culture Crave 🍿",
+   "fol": 332110,
+   "verif": true,
+   "n24": 14,
+   "n7": 52,
+   "age_h": 3.0,
+   "par_jour": 8.1,
+   "d": "The latest pop culture news — mostly movies, TV, video games, and social media 🎥🎮 Join our discord discord.gg/"
+  },
+  {
+   "h": "avindman.bsky.social",
+   "nom": "Alexander S. Vindman",
+   "fol": 331038,
+   "verif": true,
+   "n24": 1,
+   "n7": 1,
+   "age_h": 0.6,
+   "par_jour": 0.7,
+   "d": "Dad. Husband. Vet. Ex NSC/White House Staff."
+  },
+  {
+   "h": "weissmann.substack.com",
+   "nom": "Andrew Weissmann",
+   "fol": 322240,
+   "verif": true,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 93.1,
+   "par_jour": 1.4,
+   "d": "My new book Liar’s Kingdom can be ordered here: https://linktr.ee/LiarsKingdomBook; NYU Law; MSNOW legal analy"
+  },
+  {
+   "h": "techcrunch.com",
+   "nom": "TechCrunch",
+   "fol": 304079,
+   "verif": true,
+   "n24": 13,
+   "n7": 99,
+   "age_h": 2.1,
+   "par_jour": 14.4,
+   "d": "Technology news and analysis with a focus on founders and startup teams. Got a tip? http://techcrunch.com/tips"
+  },
+  {
+   "h": "carlquintanilla.bsky.social",
+   "nom": "Carl Quintanilla",
+   "fol": 294323,
+   "verif": true,
+   "n24": 21,
+   "n7": 73,
+   "age_h": 2.4,
+   "par_jour": 14.8,
+   "d": "27 years at @CNBC and @NBCNews / @WSJ alum / Peabody, DuPont, Murrow & Emmy winner"
+  },
+  {
+   "h": "nbcnews.com",
+   "nom": "NBC News",
+   "fol": 282540,
+   "verif": true,
+   "n24": 49,
+   "n7": 100,
+   "age_h": 0.2,
+   "par_jour": 26.3,
+   "d": "News updates from around the 🌎, all day, every day."
+  },
+  {
+   "h": "raskin.house.gov",
+   "nom": "Rep. Jamie Raskin",
+   "fol": 274365,
+   "verif": true,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 90.9,
+   "par_jour": 0.4,
+   "d": "Proudly serving Maryland's beautiful Eighth Congressional District and leading House Judiciary Committee Democ"
+  },
+  {
+   "h": "wsj.com",
+   "nom": "The Wall Street Journal",
+   "fol": 269392,
+   "verif": true,
+   "n24": 31,
+   "n7": 100,
+   "age_h": -0.0,
+   "par_jour": 33.6,
+   "d": "Since 1889 🗞️ Sign up for our newsletters and alerts: http://wsj.com/newsletters Got a tip? http://wsj.com/tip"
+  },
+  {
+   "h": "pixelatedboat.bsky.social",
+   "nom": "pixelatedboat aka “mr bluesky”",
+   "fol": 260557,
+   "verif": false,
+   "n24": 1,
+   "n7": 10,
+   "age_h": 11.6,
+   "par_jour": 1.9,
+   "d": "The 76th most followed account on bluesky. I will NOT be updating this ranking when it’s no longer true"
+  },
+  {
+   "h": "timobrien.bsky.social",
+   "nom": "Tim O’Brien",
+   "fol": 254635,
+   "verif": false,
+   "n24": 0,
+   "n7": 5,
+   "age_h": 122.5,
+   "par_jour": 1.6,
+   "d": "Senior Executive Editor, @Opinion.bloomberg.com. Political Analyst, MSNOW. Author: “TrumpNation.” Priors: New "
+  },
+  {
+   "h": "stevevladeck.bsky.social",
+   "nom": "Steve Vladeck",
+   "fol": 253329,
+   "verif": true,
+   "n24": 0,
+   "n7": 5,
+   "age_h": 122.1,
+   "par_jour": 1.6,
+   "d": "@ksvesq.bsky.social’s husband; father of daughters; prof. @georgetownlaw.bsky.social; #SCOTUS nerd @CNN.com Bi"
+  },
+  {
+   "h": "molly.wiki",
+   "nom": "Molly White",
+   "fol": 245191,
+   "verif": true,
+   "n24": 2,
+   "n7": 6,
+   "age_h": 18.5,
+   "par_jour": 1.3,
+   "d": "writes citationneeded.news and @web3isgoinggreat.com • tech researcher and cryptocurrency industry critic • so"
+  },
+  {
+   "h": "aljazeera.com",
+   "nom": "Al Jazeera English",
+   "fol": 231307,
+   "verif": true,
+   "n24": 45,
+   "n7": 98,
+   "age_h": -0.0,
+   "par_jour": 42.8,
+   "d": "Your story. Your platform. Follow our live coverage on aljazeera.com"
+  },
+  {
+   "h": "oliviaoftroye.com",
+   "nom": "Olivia of Troye",
+   "fol": 224554,
+   "verif": true,
+   "n24": 0,
+   "n7": 3,
+   "age_h": 77.1,
+   "par_jour": 0.4,
+   "d": "Former White House National Security Official. Host & Author | Olivia of Troye. Real stories. Real stakes. Pow"
+  },
+  {
+   "h": "swin24.bsky.social",
+   "nom": "Asawin Suebsaeng",
+   "fol": 201331,
+   "verif": true,
+   "n24": 10,
+   "n7": 30,
+   "age_h": 0.0,
+   "par_jour": 10.2,
+   "d": "senior correspondent @ Zeteo / contributing writer @ Rolling Stone / co-author of ‘Sinking in the Swamp’ / adj"
+  },
+  {
+   "h": "peterbakernyt.bsky.social",
+   "nom": "Peter Baker",
+   "fol": 185655,
+   "verif": true,
+   "n24": 2,
+   "n7": 14,
+   "age_h": 3.2,
+   "par_jour": 2.1,
+   "d": "Chief Washington Correspondent for The New York Times and MS NOW analyst. Proud husband of @sbg1.bsky.social a"
+  },
+  {
+   "h": "katienotopoulos.bsky.social",
+   "nom": "Katie Notopoulos",
+   "fol": 182100,
+   "verif": false,
+   "n24": 1,
+   "n7": 2,
+   "age_h": 23.8,
+   "par_jour": 0.2,
+   "d": "Blogger at Business Insider, covering tech, business, culture. knotopoulos@businessinsider.com"
+  },
+  {
+   "h": "reckless.bsky.social",
+   "nom": "nilay patel",
+   "fol": 176527,
+   "verif": true,
+   "n24": 1,
+   "n7": 7,
+   "age_h": 20.0,
+   "par_jour": 0.4,
+   "d": "Editor-in-chief of The Verge, host of Decoder, cohost of The Vergecast. I am in love with spectacle."
+  },
+  {
+   "h": "jasonschreier.bsky.social",
+   "nom": "Jason Schreier",
+   "fol": 176444,
+   "verif": true,
+   "n24": 0,
+   "n7": 3,
+   "age_h": 97.4,
+   "par_jour": 0.5,
+   "d": "Reporter at Bloomberg | co-host of Triple Click | New York Times bestselling author of Play Nice + Press Reset"
+  },
+  {
+   "h": "economist.com",
+   "nom": "The Economist",
+   "fol": 174920,
+   "verif": true,
+   "n24": 69,
+   "n7": 100,
+   "age_h": 0.5,
+   "par_jour": 75.8,
+   "d": "News and analysis with a global perspective, since 1843. We’re here to help you understand the world around yo"
+  },
+  {
+   "h": "pftompkins.bsky.social",
+   "nom": "Paul F. Tompkins",
+   "fol": 173725,
+   "verif": true,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 46.6,
+   "par_jour": 0.6,
+   "d": "TV & standup & improv & podcasts, hardly any movies paulftompkins.com/live"
+  },
+  {
+   "h": "forbes.com",
+   "nom": "Forbes",
+   "fol": 169282,
+   "verif": true,
+   "n24": 14,
+   "n7": 59,
+   "age_h": 0.2,
+   "par_jour": 7.9,
+   "d": ""
+  },
+  {
+   "h": "crampell.bsky.social",
+   "nom": "Catherine Rampell",
+   "fol": 167234,
+   "verif": true,
+   "n24": 3,
+   "n7": 13,
+   "age_h": 3.0,
+   "par_jour": 4.0,
+   "d": "Economics editor at The Bulwark. MS NOW (formerly MSNBC) anchor/analyst. Previously WaPo op-ed columnist and N"
+  },
+  {
+   "h": "brianstelter.bsky.social",
+   "nom": "Brian Stelter",
+   "fol": 151407,
+   "verif": true,
+   "n24": 0,
+   "n7": 10,
+   "age_h": 27.6,
+   "par_jour": 1.7,
+   "d": "Media nerd. CNN chief media analyst. INSIDE THE HIVE podcast host. Author of \"Network of Lies,\" \"Hoax,\" and \"T"
+  },
+  {
+   "h": "kashhill.bsky.social",
+   "nom": "Kashmir Hill",
+   "fol": 149060,
+   "verif": true,
+   "n24": 0,
+   "n7": 3,
+   "age_h": 27.9,
+   "par_jour": 0.5,
+   "d": "Journalist, currently at The New York Times. I cover privacy, technology, A.I., and the strange times we live "
+  },
+  {
+   "h": "jasonleopold.bsky.social",
+   "nom": "Jason Leopold",
+   "fol": 142540,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 99.4,
+   "par_jour": 0.2,
+   "d": "Investigative Reporter, Bloomberg News. \"FOIA terrorist.\" Subscribe to my newsletter, FOIA Files and my FOIA p"
+  },
+  {
+   "h": "benjaminsolak.bsky.social",
+   "nom": "Benjamin Solak",
+   "fol": 142380,
+   "verif": true,
+   "n24": 1,
+   "n7": 1,
+   "age_h": 9.9,
+   "par_jour": 0.5,
+   "d": "Write about football. Talk about football. Not a child."
+  },
+  {
+   "h": "piratesoftware.live",
+   "nom": "Pirate Software",
+   "fol": 142245,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 116.6,
+   "par_jour": 0.1,
+   "d": "Game Dev - Streamer 💛 Go Make Games - https://develop.games 💜 Ferret Rescue - https://ferrets.live 💛 Business:"
+  },
+  {
+   "h": "walshfreedom.bsky.social",
+   "nom": "Joe Walsh",
+   "fol": 138579,
+   "verif": false,
+   "n24": 18,
+   "n7": 78,
+   "age_h": 0.7,
+   "par_jour": 11.9,
+   "d": "Former GOP Congressman. Ex‑Tea Partier turned relentless anti‑Trump truth‑teller. Want the unfiltered takes th"
+  },
+  {
+   "h": "axios.com",
+   "nom": "Axios",
+   "fol": 134171,
+   "verif": true,
+   "n24": 3,
+   "n7": 14,
+   "age_h": 0.9,
+   "par_jour": 2.0,
+   "d": "Smart Brevity worthy of people's time, attention and trust. Subscribe to our newsletters: https://trib.al/8hae"
+  },
+  {
+   "h": "dailybeanspod.com",
+   "nom": "The Daily Beans Podcast",
+   "fol": 126075,
+   "verif": true,
+   "n24": 4,
+   "n7": 6,
+   "age_h": 4.1,
+   "par_jour": 5.9,
+   "d": "Daily News. With swearing. https://www.dailybeanspod.com/ Watch Beans Talk: https://www.youtube.com/@MSWMediaP"
+  },
+  {
+   "h": "danaterrace.bsky.social",
+   "nom": "Dana Terrace",
+   "fol": 120877,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 146.2,
+   "par_jour": 0.2,
+   "d": "Artist, writer, director, & show runner. I draw body horror. Not online much. 🪐Knights of Guinevere 🔮The Owl H"
+  },
+  {
+   "h": "unusualwhales.bsky.social",
+   "nom": "Unusual Whales",
+   "fol": 120418,
+   "verif": true,
+   "n24": 1,
+   "n7": 16,
+   "age_h": 2.5,
+   "par_jour": 2.4,
+   "d": "Skeet about markets and political corruption Discord: http://bit.ly/3Bf2pNJ Links: http://bit.ly/3V8D6Gb Get $"
+  },
+  {
+   "h": "glitchprod.com",
+   "nom": "GLITCH",
+   "fol": 116685,
+   "verif": true,
+   "n24": 0,
+   "n7": 4,
+   "age_h": 47.5,
+   "par_jour": 0.6,
+   "d": "Indie animation studio making fun, colorful shows with occasional violence and existential breakdowns :D | bus"
+  },
+  {
+   "h": "discontinuedfoods.bsky.social",
+   "nom": "Discontinued Foods!",
+   "fol": 116493,
+   "verif": false,
+   "n24": 2,
+   "n7": 15,
+   "age_h": 5.0,
+   "par_jour": 2.6,
+   "d": "Your home for all those culinary delights, anomalies, and misfires that live on only in our memories...Still s"
+  },
+  {
+   "h": "afp.com",
+   "nom": "Agence France-Presse",
+   "fol": 115865,
+   "verif": true,
+   "n24": 16,
+   "n7": 100,
+   "age_h": 0.5,
+   "par_jour": 18.2,
+   "d": "L'AFP : d'abord les faits 🌍 https://linktr.ee/afpfr"
+  },
+  {
+   "h": "timosborne.ca",
+   "nom": "Tim Osborne Photography 🍁",
+   "fol": 115474,
+   "verif": false,
+   "n24": 1,
+   "n7": 7,
+   "age_h": 4.6,
+   "par_jour": 0.7,
+   "d": "Photographer located in St. Albert, AB, Canada. Ambassador for @exposedwildlife.bsky.social. Member: Canadian "
+  },
+  {
+   "h": "danpfeiffer.bsky.social",
+   "nom": "Dan Pfeiffer",
+   "fol": 108374,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 119.0,
+   "par_jour": 0.3,
+   "d": "Pod Save America, Obama White House, Message Box, and some books "
+  },
+  {
+   "h": "peark.es",
+   "nom": "George Pearkes",
+   "fol": 106692,
+   "verif": true,
+   "n24": 9,
+   "n7": 39,
+   "age_h": 3.8,
+   "par_jour": 13.3,
+   "d": "No longer Bluesky’s only resident finance bro | Macro Strategist | Even the blind squirrel get a nut sometime."
+  },
+  {
+   "h": "businessinsider.com",
+   "nom": "Business Insider",
+   "fol": 105497,
+   "verif": true,
+   "n24": 28,
+   "n7": 100,
+   "age_h": 1.0,
+   "par_jour": 23.6,
+   "d": "What you want to know about business. Follow us on Facebook, Instagram, and YouTube. Visit our homepage for th"
+  },
+  {
+   "h": "shamsbot.bsky.social",
+   "nom": "Shams Charania Tweets",
+   "fol": 96294,
+   "verif": false,
+   "n24": 6,
+   "n7": 21,
+   "age_h": 3.3,
+   "par_jour": 1.7,
+   "d": "ESPN Senior NBA Insider Reposting all the latest tweets by NBA news insider Shams Charania. This is a bot, to "
+  },
+  {
+   "h": "nancycomics.bsky.social",
+   "nom": "NANCY COMICS BY ERNIE BUSHMILLER",
+   "fol": 95631,
+   "verif": false,
+   "n24": 5,
+   "n7": 31,
+   "age_h": 4.3,
+   "par_jour": 4.8,
+   "d": "Fan page of Ernie Bushmiller’s legendary comic strip Nancy. This year is the 93rd. anniversary of Nancy’s firs"
+  },
+  {
+   "h": "emilystjams.bsky.social",
+   "nom": "Emily St. James",
+   "fol": 94401,
+   "verif": true,
+   "n24": 5,
+   "n7": 29,
+   "age_h": 15.2,
+   "par_jour": 7.4,
+   "d": "Writer! TV: Yellowjackets. Novel: Woodworking (out now). Podcasts: Arden. Journalism: Vox, A.V. Club, NYT, etc"
+  },
+  {
+   "h": "jeffvandermeer.bsky.social",
+   "nom": "Jeff VanderMeer",
+   "fol": 92766,
+   "verif": true,
+   "n24": 5,
+   "n7": 42,
+   "age_h": 2.5,
+   "par_jour": 6.0,
+   "d": "NYT bestselling author of the Southern Reach series, including Annihilation. Agent Joe Veltre at Gersh / speak"
+  },
+  {
+   "h": "markey.senate.gov",
+   "nom": "Senator Ed Markey",
+   "fol": 91100,
+   "verif": true,
+   "n24": 3,
+   "n7": 17,
+   "age_h": 1.5,
+   "par_jour": 1.6,
+   "d": "Senator for Massachusetts. Ranker on Senate Small Business Committee & HELP Primary Health & Retirement Securi"
+  },
+  {
+   "h": "videogameschronicle.com",
+   "nom": "VGC",
+   "fol": 89884,
+   "verif": true,
+   "n24": 4,
+   "n7": 21,
+   "age_h": 5.3,
+   "par_jour": 5.1,
+   "d": "First for video game news. Patreon: patreon.com/VideoGamesChronicle | YouTube: https://www.youtube.com/c/VGC19"
+  },
+  {
+   "h": "steventdennis.bsky.social",
+   "nom": "Steven T. Dennis",
+   "fol": 89684,
+   "verif": true,
+   "n24": 0,
+   "n7": 10,
+   "age_h": 31.3,
+   "par_jour": 1.2,
+   "d": "I cover the U.S. Senate for Bloomberg News. You may know me from #FridayNightZillow, but C-SPAN is more my nat"
+  },
+  {
+   "h": "hartmannreport.com",
+   "nom": "Thom Hartmann",
+   "fol": 85702,
+   "verif": true,
+   "n24": 1,
+   "n7": 6,
+   "age_h": 4.6,
+   "par_jour": 1.0,
+   "d": "NY Times bestselling author, America’s #1 progressive talk show host, politics, ADHD, spirituality, science, S"
+  },
+  {
+   "h": "edsbs.bsky.social",
+   "nom": "BUM CHILLUPS AKA SPENCER HALL AKA PRESIDENT FOOTBALL",
+   "fol": 84716,
+   "verif": false,
+   "n24": 10,
+   "n7": 73,
+   "age_h": 1.7,
+   "par_jour": 20.2,
+   "d": "I write about sports at @channel6.bsky.social with @hollyanderson.bsky.social I talk about college football an"
+  },
+  {
+   "h": "joekatz45.bsky.social",
+   "nom": "Joe Katz",
+   "fol": 84561,
+   "verif": false,
+   "n24": 10,
+   "n7": 21,
+   "age_h": 0.6,
+   "par_jour": 7.6,
+   "d": "Democracy is like exercise. You can't do it once every four years and complain when you don't see results. Rep"
+  },
+  {
+   "h": "meatballsalad.bsky.social",
+   "nom": "Nick Kahn - Photography & Other Stuff",
+   "fol": 84488,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 147.5,
+   "par_jour": 0.4,
+   "d": "Wildlife photographer, professional strategist, nature lover, reader, husband, and father. Sony A7RV & Ricoh G"
+  },
+  {
+   "h": "bbcnews-world-rss.bsky.social",
+   "nom": "Unofficial BBCNews (World) Bot",
+   "fol": 71130,
+   "verif": false,
+   "n24": 27,
+   "n7": 100,
+   "age_h": 1.8,
+   "par_jour": 22.6,
+   "d": "An unofficial bot of BBC News (World). RSS: https://feeds.bbci.co.uk/news/world/rss.xml code: https://gitlab.c"
+  },
+  {
+   "h": "fullcarry.net",
+   "nom": "Ed Bradford",
+   "fol": 69525,
+   "verif": false,
+   "n24": 5,
+   "n7": 11,
+   "age_h": 2.8,
+   "par_jour": 2.1,
+   "d": "US government bond trader since '93 with the usual stints along the way at primary dealers and HFs. Now on my "
+  },
+  {
+   "h": "mrlovenstein.bsky.social",
+   "nom": "J. L. Westover",
+   "fol": 69062,
+   "verif": true,
+   "n24": 1,
+   "n7": 11,
+   "age_h": 4.5,
+   "par_jour": 1.6,
+   "d": "My new book & complete box set are available for pre-order HERE ✨ https://mr-lovenstein-presents-fun.backerkit"
+  },
+  {
+   "h": "rob-sheridan.com",
+   "nom": "Rob Sheridan",
+   "fol": 68972,
+   "verif": true,
+   "n24": 1,
+   "n7": 8,
+   "age_h": 21.0,
+   "par_jour": 1.0,
+   "d": "Creative Director. Artist. Writer. Dad. Glitch Pioneer. Meme Grandpa. Skeleton Influencer. Currently: Working "
+  },
+  {
+   "h": "zachweinersmith.bsky.social",
+   "nom": "Zach Weinersmith",
+   "fol": 67733,
+   "verif": true,
+   "n24": 3,
+   "n7": 37,
+   "age_h": 0.8,
+   "par_jour": 4.1,
+   "d": "New Book out this summer: Sawyer Lee and the Quest to Just Stay Home. Other things of mine: Bea Wolf, A City o"
+  },
+  {
+   "h": "drharmony.net",
+   "nom": " Patsy “Resistance Kitty” Evans Ph.D.",
+   "fol": 65314,
+   "verif": false,
+   "n24": 12,
+   "n7": 77,
+   "age_h": 0.0,
+   "par_jour": 19.2,
+   "d": "✊Traumatologist. Activist. Sex & Psyche Healer. Alchemist Artist. The Real Resistance Kitty. Leadership Coach."
+  },
+  {
+   "h": "cnbc.com",
+   "nom": "CNBC",
+   "fol": 65179,
+   "verif": true,
+   "n24": 70,
+   "n7": 100,
+   "age_h": 0.1,
+   "par_jour": 74.2,
+   "d": "First in business worldwide. 💰"
+  },
+  {
+   "h": "claudia-sahm.bsky.social",
+   "nom": "Claudia Sahm ",
+   "fol": 63972,
+   "verif": false,
+   "n24": 1,
+   "n7": 1,
+   "age_h": 19.4,
+   "par_jour": 0.5,
+   "d": "macro, fiscal, Fed. creator of the Sahm rule recession indicator. Stay-At-Home Macro (SAHM) Substack."
+  },
+  {
+   "h": "annaleen.bsky.social",
+   "nom": "Annalee Newitz",
+   "fol": 63533,
+   "verif": true,
+   "n24": 1,
+   "n7": 10,
+   "age_h": 15.7,
+   "par_jour": 1.3,
+   "d": "bestselling author * Hugo winner * nerd * sewer socialist latest books: A Wall Is Also a Road, Automatic Noodl"
+  },
+  {
+   "h": "ryanbeckwith.bsky.social",
+   "nom": "Ryan Teague Beckwith",
+   "fol": 63210,
+   "verif": true,
+   "n24": 1,
+   "n7": 15,
+   "age_h": 19.0,
+   "par_jour": 2.6,
+   "d": "Newsletter editor at MS NOW. Part-time journalism teacher at Georgetown School of Continuing Studies. Creator "
+  },
+  {
+   "h": "econberger.bsky.social",
+   "nom": "Guy Berger",
+   "fol": 62308,
+   "verif": true,
+   "n24": 4,
+   "n7": 18,
+   "age_h": 2.2,
+   "par_jour": 2.8,
+   "d": "Senior Advisor on Labor Markets at Access/Macro; Workforce Economist in Residence at Guild; Senior Fellow at t"
+  },
+  {
+   "h": "srirachachau.bsky.social",
+   "nom": "Mr. Chau",
+   "fol": 61538,
+   "verif": false,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 164.4,
+   "par_jour": 0.3,
+   "d": "It’s Mr. Chau, that’s my name, that name again is Mr. Chau"
+  },
+  {
+   "h": "polialert.bsky.social",
+   "nom": "Poli Alert",
+   "fol": 60438,
+   "verif": false,
+   "n24": 7,
+   "n7": 52,
+   "age_h": 2.8,
+   "par_jour": 7.8,
+   "d": "Political News & Civics 101 www.polialert.com"
+  },
+  {
+   "h": "steverattner.bsky.social",
+   "nom": "Steve Rattner",
+   "fol": 59994,
+   "verif": false,
+   "n24": 2,
+   "n7": 17,
+   "age_h": 21.6,
+   "par_jour": 2.2,
+   "d": "Former head of Obama Auto Task Force. Wall Street financier. Contributing Writer to NY Times Op-Ed. Morning Jo"
+  },
+  {
+   "h": "evandorkin.bsky.social",
+   "nom": "Evan Dorkin",
+   "fol": 59722,
+   "verif": false,
+   "n24": 1,
+   "n7": 23,
+   "age_h": 22.6,
+   "par_jour": 2.6,
+   "d": "Cartoonist/writer. Nerd Inferno, Eltingville Club, Milk & Cheese, Beasts of Burden PATREON https://www.patreon"
+  },
+  {
+   "h": "tker.co",
+   "nom": "Sam Ro",
+   "fol": 58937,
+   "verif": true,
+   "n24": 2,
+   "n7": 6,
+   "age_h": 4.2,
+   "par_jour": 0.9,
+   "d": "Editor of TKer.co | Chief evangelist of the stock market usually going up 📈"
+  },
+  {
+   "h": "tvmojoe.bsky.social",
+   "nom": "Joe Adalian",
+   "fol": 58851,
+   "verif": true,
+   "n24": 7,
+   "n7": 27,
+   "age_h": 12.7,
+   "par_jour": 3.7,
+   "d": "West coast editor for New York Mag's Vulture. (Middle-aged) child of television. YouTube archaeologist."
+  },
+  {
+   "h": "tagesschau.bsky.social",
+   "nom": "Tagesschau Bot",
+   "fol": 58119,
+   "verif": false,
+   "n24": 27,
+   "n7": 100,
+   "age_h": 0.7,
+   "par_jour": 23.4,
+   "d": "Schlagzeilen von http://tagesschau.de - 🐘 https://ard.social/@tagesschau Inoffizieller Account"
+  },
+  {
+   "h": "davidenrich.bsky.social",
+   "nom": "David Enrich",
+   "fol": 57023,
+   "verif": false,
+   "n24": 0,
+   "n7": 4,
+   "age_h": 118.8,
+   "par_jour": 0.1,
+   "d": "Investigations @nytimes.com New book on Jeffrey Epstein and Wall Street: THE DEVIL'S BANKERS (March 2027). Oth"
+  },
+  {
+   "h": "bgrueskin.bsky.social",
+   "nom": "Bill Grueskin",
+   "fol": 56126,
+   "verif": true,
+   "n24": 10,
+   "n7": 60,
+   "age_h": 0.5,
+   "par_jour": 8.9,
+   "d": "Journalist, professor, dad. Via Sioux City, Colorado Springs, Palo Alto, Rome, Standing Rock, Bologna, Miami H"
+  },
+  {
+   "h": "techmeme.com",
+   "nom": "Techmeme",
+   "fol": 54606,
+   "verif": true,
+   "n24": 51,
+   "n7": 100,
+   "age_h": 0.5,
+   "par_jour": 49.4,
+   "d": "Top news and commentary for technology's leaders, from all around the web. This account shares top-level Techm"
+  },
+  {
+   "h": "jesawyer.bsky.social",
+   "nom": "Josh Sawyer",
+   "fol": 53834,
+   "verif": false,
+   "n24": 15,
+   "n7": 59,
+   "age_h": 0.4,
+   "par_jour": 7.9,
+   "d": "Director of Pentiment, Pillars of Eternity I & II, Fallout: New Vegas. Studio Design Director @ Obsidian Enter"
+  },
+  {
+   "h": "nick-martin.bsky.social",
+   "nom": "Nick Martin",
+   "fol": 53679,
+   "verif": false,
+   "n24": 0,
+   "n7": 9,
+   "age_h": 68.7,
+   "par_jour": 0.1,
+   "d": "I run The Informant, a publication covering hate and extremism in the US. Returning soon. Living with Long Cov"
+  },
+  {
+   "h": "evangreer.bsky.social",
+   "nom": "Evan Greer",
+   "fol": 53264,
+   "verif": true,
+   "n24": 1,
+   "n7": 19,
+   "age_h": 2.8,
+   "par_jour": 2.5,
+   "d": "Queer activist, writer, and musician causing problems for the powerful. Director of Fight for the Future. AMAB"
+  },
+  {
+   "h": "hasanabirepeater.bsky.social",
+   "nom": "HasanTheHun (automated mirror)",
+   "fol": 50982,
+   "verif": false,
+   "n24": 0,
+   "n7": 6,
+   "age_h": 24.0,
+   "par_jour": 1.4,
+   "d": "i stream everyday on twitch.tv/hasanabi - tiktok+ig: hasandpiker // business: mailto:Hasan@night.co (unofficia"
+  },
+  {
+   "h": "mtkonczal.bsky.social",
+   "nom": "Mike Konczal",
+   "fol": 50216,
+   "verif": false,
+   "n24": 0,
+   "n7": 5,
+   "age_h": 64.9,
+   "par_jour": 0.3,
+   "d": "Econ person. VP of Policy and Research, @economicsecurityproject.org. Former NEC. #Rstats, Team Macro, dad, Ch"
+  },
+  {
+   "h": "restaurant-bot.bsky.social",
+   "nom": "Random Restaurant Bot",
+   "fol": 49724,
+   "verif": false,
+   "n24": 2,
+   "n7": 19,
+   "age_h": 4.0,
+   "par_jour": 2.1,
+   "d": "Random Restaurant bot on Bluesky using code created by @friendo.bsky.social, bot engineered by Turbo Dong 420"
+  },
+  {
+   "h": "ngerakines.me",
+   "nom": "Nick Gerakines",
+   "fol": 49303,
+   "verif": true,
+   "n24": 4,
+   "n7": 19,
+   "age_h": 1.8,
+   "par_jour": 3.7,
+   "d": "Protocols, platforms, and machine learning. And some other stuff."
+  },
+  {
+   "h": "tyrowo.com",
+   "nom": "Tyro, ft Ricky",
+   "fol": 49173,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 66.9,
+   "par_jour": 0.2,
+   "d": "Cat poster. Self-taught professional software developer, exF2P MTG Arena Challenger, ex wr holder speedrunning"
+  },
+  {
+   "h": "mrpecu.bsky.social",
+   "nom": "Mr Peculiar 🔞 NEW ANIMATION OUT",
+   "fol": 48869,
+   "verif": false,
+   "n24": 2,
+   "n7": 5,
+   "age_h": 1.4,
+   "par_jour": 0.7,
+   "d": "29 | Illustrator & Animator HYPER FETISH WARNING - MINORS DNI"
+  },
+  {
+   "h": "jonlemire.bsky.social",
+   "nom": "Jonathan Lemire",
+   "fol": 48029,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 30.6,
+   "par_jour": 0.3,
+   "d": "Co-host: Morning Joe, MSNBC Contributing Writer: The Atlantic Author: \"The Big Lie.\" Ex-AP, Politico, NY Daily"
+  },
+  {
+   "h": "dylancreamerxxx.bsky.social",
+   "nom": "Dylan Creamer | JFF Conf May 2 - 6",
+   "fol": 47864,
+   "verif": false,
+   "n24": 4,
+   "n7": 22,
+   "age_h": 5.1,
+   "par_jour": 3.0,
+   "d": "18+ | 29 | Bodybuilder | Vers (Big bro/Little bro/son) | Pup, furry, awroo | DMs open for collabs https://allm"
+  },
+  {
+   "h": "morningjoe-msnow.bsky.social",
+   "nom": "Morning Joe",
+   "fol": 46136,
+   "verif": true,
+   "n24": 0,
+   "n7": 14,
+   "age_h": 88.9,
+   "par_jour": 2.8,
+   "d": "Hosts @joe-scarborough.bsky.social and @mika-brzezinski.bsky.social present in-depth and informed discussions "
+  },
+  {
+   "h": "downtownjoshbrown.bsky.social",
+   "nom": "Downtown Josh Brown",
+   "fol": 44674,
+   "verif": true,
+   "n24": 0,
+   "n7": 10,
+   "age_h": 24.4,
+   "par_jour": 1.1,
+   "d": "Investor, CEO, Dad https://www.downtownjoshbrown.com/"
+  },
+  {
+   "h": "pantspants.bsky.social",
+   "nom": "Mr. Joshua ",
+   "fol": 44252,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 144.1,
+   "par_jour": 0.5,
+   "d": "classically trained artist. theartofpants.com"
+  },
+  {
+   "h": "mobydickatsea.bsky.social",
+   "nom": "Moby Dick",
+   "fol": 43867,
+   "verif": false,
+   "n24": 12,
+   "n7": 83,
+   "age_h": 1.7,
+   "par_jour": 12.0,
+   "d": "Random lines from Moby Dick. Bot conceived, coded, and curated by @samplereality.bsky.social. Follow the compa"
+  },
+  {
+   "h": "hopenothate.org.uk",
+   "nom": "HOPE not hate",
+   "fol": 43591,
+   "verif": true,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 30.3,
+   "par_jour": 0.8,
+   "d": "The UK’s leading campaign group against the far right | Promoted by Nick Lowles on behalf of HOPE not hate LTD"
+  },
+  {
+   "h": "semafor.com",
+   "nom": "Semafor",
+   "fol": 42865,
+   "verif": true,
+   "n24": 13,
+   "n7": 67,
+   "age_h": 4.3,
+   "par_jour": 9.1,
+   "d": "Building a new global news company. Sign up for our newsletters: https://www.semafor.com/newsletters"
+  },
+  {
+   "h": "archiehall.bsky.social",
+   "nom": "Archie Hall",
+   "fol": 41559,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 146.4,
+   "par_jour": 0.2,
+   "d": "Writing for The Economist—mostly on the US economy, with occasional forays elsewhere. Recreational Britain-wat"
+  },
+  {
+   "h": "fritschner.bsky.social",
+   "nom": "Aaron Fritschner",
+   "fol": 41446,
+   "verif": false,
+   "n24": 0,
+   "n7": 7,
+   "age_h": 120.4,
+   "par_jour": 0.6,
+   "d": "Hey there Mr. Blue We're so pleased to be with you House guy. DCoS @beyer.house.gov Priors: Kamala Harris, Jen"
+  },
+  {
+   "h": "boner.ink",
+   "nom": "mr. cannoli",
+   "fol": 40555,
+   "verif": false,
+   "n24": 5,
+   "n7": 37,
+   "age_h": 10.9,
+   "par_jour": 5.2,
+   "d": "eyy woah pal, im postin’ ovah here support: https://ko-fi.com/mrcannoli cashapp: $mrcannoli"
+  },
+  {
+   "h": "jameeljaffer.bsky.social",
+   "nom": "Jameel Jaffer",
+   "fol": 39279,
+   "verif": true,
+   "n24": 0,
+   "n7": 7,
+   "age_h": 52.8,
+   "par_jour": 1.2,
+   "d": "Director, Knight First Amendment Institute at Columbia University; Exec Editor, Just Security; former ACLU. kn"
+  },
+  {
+   "h": "jamieloftus.bsky.social",
+   "nom": "jamie loftus",
+   "fol": 37891,
+   "verif": false,
+   "n24": 1,
+   "n7": 2,
+   "age_h": 22.2,
+   "par_jour": 0.4,
+   "d": "jamie alert"
+  },
+  {
+   "h": "juniorhoncho.bsky.social",
+   "nom": "more mr. nice guy",
+   "fol": 37487,
+   "verif": false,
+   "n24": 4,
+   "n7": 46,
+   "age_h": 21.2,
+   "par_jour": 25.3,
+   "d": "please don't yell at me while i'm on the phone"
+  },
+  {
+   "h": "banditelli.org",
+   "nom": "Brett \"Solidarity 2026\" Banditelli",
+   "fol": 37297,
+   "verif": false,
+   "n24": 14,
+   "n7": 43,
+   "age_h": 0.4,
+   "par_jour": 12.8,
+   "d": "Professional labor photographer. Unions for all. Birds. Whales. Cats. Hydration. Maybe a dash of democratic so"
+  },
+  {
+   "h": "nflscorigami.bsky.social",
+   "nom": "Scorigami",
+   "fol": 36956,
+   "verif": false,
+   "n24": 8,
+   "n7": 100,
+   "age_h": 15.1,
+   "par_jour": 70.2,
+   "d": "Tracking the chances that NFL games finish with a score that's never happened before. Built originally by Dave"
+  },
+  {
+   "h": "evanurquhart.bsky.social",
+   "nom": "Evan Urquhart",
+   "fol": 36609,
+   "verif": true,
+   "n24": 5,
+   "n7": 13,
+   "age_h": 2.7,
+   "par_jour": 2.5,
+   "d": "The personal account of Evan Urquhart of Assigned Media (assignedmedia.org), your trans news source. I'd still"
+  },
+  {
+   "h": "hourlycosmos.bsky.social",
+   "nom": "Hourly Cosmos",
+   "fol": 36301,
+   "verif": false,
+   "n24": 19,
+   "n7": 100,
+   "age_h": 1.5,
+   "par_jour": 21.1,
+   "d": "Photo sharing bot for planetary and deep space images. Run by @kevinmgill.bsky.social Content providers added "
+  },
+  {
+   "h": "livesquawknews.bsky.social",
+   "nom": "LiveSquawk",
+   "fol": 36049,
+   "verif": false,
+   "n24": 9,
+   "n7": 100,
+   "age_h": 1.5,
+   "par_jour": 19.0,
+   "d": "LiveSquawk Delivers Financial Market News Fast So You Can Respond First "
+  },
+  {
+   "h": "neguse.house.gov",
+   "nom": "Rep. Joe Neguse",
+   "fol": 35456,
+   "verif": true,
+   "n24": 0,
+   "n7": 7,
+   "age_h": 24.4,
+   "par_jour": 0.8,
+   "d": "Fighting for the people, lands, water, and farms of Northern & Western Colorado ⛰️. Husband. Dad of two awesom"
+  },
+  {
+   "h": "librariancapital.bsky.social",
+   "nom": "Librarian Capital",
+   "fol": 34580,
+   "verif": false,
+   "n24": 0,
+   "n7": 28,
+   "age_h": 33.1,
+   "par_jour": 6.8,
+   "d": "Investing/stocks. Ex. HF seeking ideas, contacts & capital. I may be long/short names mentioned. @LibrarianCap"
+  },
+  {
+   "h": "mattyfbrown.bsky.social",
+   "nom": "Matty F. Brown",
+   "fol": 34045,
+   "verif": false,
+   "n24": 0,
+   "n7": 4,
+   "age_h": 66.4,
+   "par_jour": 1.7,
+   "d": "Senior Football Trader at Angstrom Sports | Accredited www.seahawksontape.com | Host Seattle Overload podcast "
+  },
+  {
+   "h": "nassiraelmoaddem.bsky.social",
+   "nom": "Nassira El Moaddem",
+   "fol": 33836,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 94.7,
+   "par_jour": 0.7,
+   "d": "Journaliste 📺 @arretsurimages.net 🎙️#ParcoursDeCombattants, France Inter 📙 \"Main basse sur la ville\", Stock, 2"
+  },
+  {
+   "h": "yrfatfriend.bsky.social",
+   "nom": "Aubrey Gordon",
+   "fol": 33208,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 112.9,
+   "par_jour": 0.2,
+   "d": "Cohost of @maintenancephase.bsky.social. Author of WHAT WE DON'T TALK ABOUT WHEN WE TALK ABOUT FAT and YOU JUS"
+  },
+  {
+   "h": "blockedforthispost.bsky.social",
+   "nom": "USER WAS BLOCKED FOR THIS POST",
+   "fol": 33197,
+   "verif": false,
+   "n24": 62,
+   "n7": 100,
+   "age_h": 0.3,
+   "par_jour": 63.3,
+   "d": "This bot posts the things that get people blocked. For block records, we check if the blockee has recently @'d"
+  },
+  {
+   "h": "9to5mac.com",
+   "nom": "9to5Mac",
+   "fol": 32511,
+   "verif": true,
+   "n24": 28,
+   "n7": 100,
+   "age_h": 0.6,
+   "par_jour": 19.8,
+   "d": "We break Apple news. Leading source for all things iPhone, Mac, iPad, Apple Watch, more"
+  },
+  {
+   "h": "yahoofinance.com",
+   "nom": "Yahoo Finance",
+   "fol": 31986,
+   "verif": true,
+   "n24": 5,
+   "n7": 30,
+   "age_h": 1.9,
+   "par_jour": 4.0,
+   "d": "The world’s biggest business news platform: http://finance.yahoo.com. "
+  },
+  {
+   "h": "seamushughes.bsky.social",
+   "nom": "Seamus Hughes",
+   "fol": 30431,
+   "verif": true,
+   "n24": 0,
+   "n7": 3,
+   "age_h": 45.7,
+   "par_jour": 0.3,
+   "d": "I read a lot of court records because I like a good story. Won a Pulitzer a couple times. “A well-known PACER "
+  },
+  {
+   "h": "macrumors.bsky.social",
+   "nom": "MacRumors.com",
+   "fol": 30360,
+   "verif": true,
+   "n24": 16,
+   "n7": 66,
+   "age_h": 0.6,
+   "par_jour": 12.5,
+   "d": "Apple, iPhone, iPad, and Mac rumors, news, tips, and videos. This is the official MacRumors.com Bluesky accoun"
+  },
+  {
+   "h": "dmehro.bsky.social",
+   "nom": "Dhruv Mehrotra",
+   "fol": 28354,
+   "verif": true,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 27.2,
+   "par_jour": 0.2,
+   "d": "Reporter and Computer Guy at WIRED. Previously: Bloomberg News, Center for Investigative Reporting, Gizmodo, e"
+  },
+  {
+   "h": "nickbaumgardner.bsky.social",
+   "nom": "Nick Baumgardner",
+   "fol": 27980,
+   "verif": true,
+   "n24": 3,
+   "n7": 50,
+   "age_h": 15.8,
+   "par_jour": 6.3,
+   "d": "Senior writer at The Athletic. NFL Draft analyst. Flint born, Millington Cardinal. Writer of Books."
+  },
+  {
+   "h": "evanbernick.bsky.social",
+   "nom": "Evan Bernick, a finite mode with a smol hooman and a lorg floof",
+   "fol": 27475,
+   "verif": false,
+   "n24": 6,
+   "n7": 34,
+   "age_h": 0.2,
+   "par_jour": 6.7,
+   "d": "Associate Prof at Northern Illinois University College of Law. Constitutional law, criminal law, abolition, ph"
+  },
+  {
+   "h": "opinion.bloomberg.com",
+   "nom": "Bloomberg Opinion",
+   "fol": 26865,
+   "verif": true,
+   "n24": 11,
+   "n7": 80,
+   "age_h": 0.2,
+   "par_jour": 11.4,
+   "d": "Opinions on business, economics, technology and more from the columnists at Bloomberg Opinion. 📧 Sign up to ou"
+  },
+  {
+   "h": "nicolange.bsky.social",
+   "nom": "Nico Lange",
+   "fol": 26704,
+   "verif": false,
+   "n24": 1,
+   "n7": 6,
+   "age_h": 5.9,
+   "par_jour": 1.1,
+   "d": "Geopolitik. Ukraine + Russia +America Watcher. Security. Defense. Technology. Basketball-Fan @WashWizards. Hör"
+  },
+  {
+   "h": "nickkristof.bsky.social",
+   "nom": "Nick Kristof",
+   "fol": 26382,
+   "verif": true,
+   "n24": 0,
+   "n7": 5,
+   "age_h": 51.9,
+   "par_jour": 0.8,
+   "d": "New York Times columnist, author, backpacker and Oregon farmer. Always reporting on the ground. Trying to help"
+  },
+  {
+   "h": "kevinrothrock.me",
+   "nom": "Kevin Rothrock",
+   "fol": 25257,
+   "verif": true,
+   "n24": 2,
+   "n7": 52,
+   "age_h": 13.2,
+   "par_jour": 9.0,
+   "d": "Russia watcher supreme at @meduza.io. (All skeets here are my views alone.) Ugly American based in Portland, O"
+  },
+  {
+   "h": "lillaylaxox.bsky.social",
+   "nom": "layla 🫶🏻",
+   "fol": 24937,
+   "verif": false,
+   "n24": 7,
+   "n7": 58,
+   "age_h": 1.8,
+   "par_jour": 10.2,
+   "d": "i like pokemon & video games & reading & cooking & hello kitty plus i make super hot porn hit me up on onlyfan"
+  },
+  {
+   "h": "queenofpeat.bsky.social",
+   "nom": "Dr. Merritt Rae Turetsky",
+   "fol": 24822,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 46.5,
+   "par_jour": 0.5,
+   "d": "Bogland is now out wherever books are sold. Boglands in Europe. Different cover, same boggy book! Author, scie"
+  },
+  {
+   "h": "rajandelman.bsky.social",
+   "nom": "Blue sky nice ghost",
+   "fol": 24422,
+   "verif": false,
+   "n24": 6,
+   "n7": 49,
+   "age_h": 0.3,
+   "par_jour": 9.6,
+   "d": "Comedy doer, improv coach, basketball enjoyer, film watcher, dog owner, mayor of fujo city. Sometimes writer."
+  },
+  {
+   "h": "laufman.bsky.social",
+   "nom": "Derek Laufman",
+   "fol": 23729,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 49.1,
+   "par_jour": 0.3,
+   "d": "Artist for I Hate Fairyland at IMAGE Comics. Creator of the comics RuinWorld, BOT-9 The Witch of Wickerson and"
+  },
+  {
+   "h": "tiffanydcross.bsky.social",
+   "nom": "Tiffany D. Cross",
+   "fol": 23300,
+   "verif": false,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 114.2,
+   "par_jour": 0.2,
+   "d": "📕 LOVE, ME: A Letter to Black Women in a Toxic Country, Career, and Relationship 📖 ORDER NOW! May 5, 2026 📕 Jo"
+  },
+  {
+   "h": "davidgura.bsky.social",
+   "nom": "David Gura",
+   "fol": 22664,
+   "verif": true,
+   "n24": 2,
+   "n7": 6,
+   "age_h": 15.1,
+   "par_jour": 0.7,
+   "d": "Anchor and Correspondent, Bloomberg News | dgura2@bloomberg.net | Opinions are my own."
+  },
+  {
+   "h": "atmosphere.community",
+   "nom": "Atmosphere Community",
+   "fol": 22218,
+   "verif": true,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 179.2,
+   "par_jour": 0.5,
+   "d": "atproto ecosystem. AT Community Fund, Tech Talks, and other social & community events. @atmosphereconf.org 202"
+  },
+  {
+   "h": "nickharkaway.com",
+   "nom": "Nick Harkaway",
+   "fol": 21929,
+   "verif": false,
+   "n24": 3,
+   "n7": 24,
+   "age_h": 8.5,
+   "par_jour": 2.4,
+   "d": "Author. Also husband, dad, clothing-repairer, dog-walker. Decreasingly rigorous on social media. Work queries "
+  },
+  {
+   "h": "saahildesai.bsky.social",
+   "nom": "Saahil Desai",
+   "fol": 21814,
+   "verif": true,
+   "n24": 1,
+   "n7": 1,
+   "age_h": 4.1,
+   "par_jour": 0.1,
+   "d": "Senior Editor at The Atlantic. Please listen closely as our menu options have changed. "
+  },
+  {
+   "h": "emilyjaynef.bsky.social",
+   "nom": "Emily (I'm not leaving) Feiner",
+   "fol": 21638,
+   "verif": false,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 136.8,
+   "par_jour": 0.3,
+   "d": "Retired, Jewish, anti-Zionist, anti war, pro peace, pro worker. One husband, 2 kids, 1 cat. I am weighing my o"
+  },
+  {
+   "h": "riversidecasino.bsky.social",
+   "nom": "River Side Casino",
+   "fol": 20673,
+   "verif": false,
+   "n24": 1,
+   "n7": 7,
+   "age_h": 2.9,
+   "par_jour": 1.8,
+   "d": "The Midwest’s Best Casino On This Side Of The Hoover River Slots, table games, golf, luxury spa, sweat lodge, "
+  },
+  {
+   "h": "mangiotto.bsky.social",
+   "nom": "Walter Chaw",
+   "fol": 20614,
+   "verif": false,
+   "n24": 2,
+   "n7": 22,
+   "age_h": 16.1,
+   "par_jour": 2.7,
+   "d": "I write about movies. Sometimes I talk about them. Usually just write. Award-winning screenwriter for what it'"
+  },
+  {
+   "h": "davidneiwert.bsky.social",
+   "nom": "David Neiwert",
+   "fol": 19419,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 118.3,
+   "par_jour": 0.2,
+   "d": "Journalist/author based in the Pacific Northwest. Enemy of fascists, friend of whales. Author of ‘The Age of I"
+  },
+  {
+   "h": "dylandifford.bsky.social",
+   "nom": "Dylan Difford",
+   "fol": 17222,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 45.2,
+   "par_jour": 0.4,
+   "d": "YouGov data journalist • Elections, polls, voting systems • \"I like people, places and things\" • dylan.difford"
+  },
+  {
+   "h": "okane.fyi",
+   "nom": "Sean O’Kane",
+   "fol": 16934,
+   "verif": true,
+   "n24": 3,
+   "n7": 19,
+   "age_h": 16.8,
+   "par_jour": 3.1,
+   "d": "Reporter at @WSJ.com covering Tesla and autonomy/EVs. Ex-TechCrunch / Bloomberg News / The Verge. Bad surfer. "
+  },
+  {
+   "h": "jrmorber.bsky.social",
+   "nom": "Dr. Jenny Morber",
+   "fol": 16871,
+   "verif": false,
+   "n24": 1,
+   "n7": 24,
+   "age_h": 3.1,
+   "par_jour": 3.9,
+   "d": "PNW freelance sci journo, PhD nanosci and materials engineering. World traveler, field reporter. Newly focused"
+  },
+  {
+   "h": "zhirji.bsky.social",
+   "nom": "Zahra Hirji",
+   "fol": 16526,
+   "verif": false,
+   "n24": 0,
+   "n7": 3,
+   "age_h": 94.3,
+   "par_jour": 0.4,
+   "d": "Bloomberg News climate reporter. Past BuzzFeed News, InsideClimate News. Mom. She/her. Views are my own. Email"
+  },
+  {
+   "h": "redlettermedia.com",
+   "nom": "Red Letter Media",
+   "fol": 16233,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 88.9,
+   "par_jour": 0.1,
+   "d": "Milwaukee, WI based humor related and entertainment adjacent content creators. The world's only unfluencers."
+  },
+  {
+   "h": "tarapalmeri.bsky.social",
+   "nom": "Tara Palmeri",
+   "fol": 15665,
+   "verif": false,
+   "n24": 2,
+   "n7": 4,
+   "age_h": 4.3,
+   "par_jour": 0.4,
+   "d": "Author of \"The Red Letter\" https://open.substack.com/pub/tarapalmeri Host of \"The Tara Palmeri Show\" show on Y"
+  },
+  {
+   "h": "samiraahmed.bsky.social",
+   "nom": "Samira Ahmed",
+   "fol": 15536,
+   "verif": false,
+   "n24": 0,
+   "n7": 4,
+   "age_h": 86.4,
+   "par_jour": 0.5,
+   "d": "NYT & indie bestselling author of Love Hate & Other Filters, Internment, Hollow Fires, Ms. Marvel: Beyond the "
+  },
+  {
+   "h": "followtheh.bsky.social",
+   "nom": "Tom Hearden",
+   "fol": 15250,
+   "verif": false,
+   "n24": 22,
+   "n7": 93,
+   "age_h": 1.9,
+   "par_jour": 15.3,
+   "d": "HF trader and manager. Former sell side and NYSE. Views are mine and not my employers or investment advice. NF"
+  },
+  {
+   "h": "trevorabranch.bsky.social",
+   "nom": "Trevor A. Branch",
+   "fol": 15245,
+   "verif": false,
+   "n24": 4,
+   "n7": 12,
+   "age_h": 0.6,
+   "par_jour": 0.7,
+   "d": "Professor at Univ of Washington @uwsafs.bsky.social I run models and synthesize data, love R graphics, and do "
+  },
+  {
+   "h": "amitkatwala.bsky.social",
+   "nom": "Amit Katwala",
+   "fol": 15001,
+   "verif": true,
+   "n24": 1,
+   "n7": 1,
+   "age_h": 7.9,
+   "par_jour": 0.2,
+   "d": "Writer, journalist, presenter. Former features editor at WIRED, now writing about AI for MIT Tech Review. Auth"
+  },
+  {
+   "h": "davey.bsky.social",
+   "nom": "Davey Alba",
+   "fol": 14787,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 141.1,
+   "par_jour": 0.0,
+   "d": "Bloomberg tech reporter / Google, Big Tech, misinfo / https://daveyalba.com / ask for my Signal "
+  },
+  {
+   "h": "alecrobbins.bsky.social",
+   "nom": "aLec robBins",
+   "fol": 14491,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 90.6,
+   "par_jour": 0.2,
+   "d": "me again. mr boop guy you remember."
+  },
+  {
+   "h": "blakeshaffer.bsky.social",
+   "nom": "Blake Shaffer 🇨🇦",
+   "fol": 14096,
+   "verif": false,
+   "n24": 0,
+   "n7": 5,
+   "age_h": 122.5,
+   "par_jour": 1.3,
+   "d": "Associate professor of economics at the University of Calgary. Former energy trader. blakeshaffer.ca"
+  },
+  {
+   "h": "kevinclimate.bsky.social",
+   "nom": "Kevin Anderson",
+   "fol": 13764,
+   "verif": false,
+   "n24": 0,
+   "n7": 3,
+   "age_h": 71.9,
+   "par_jour": 0.7,
+   "d": "Professor of Energy & Climate Change at Universities of Manchester & Uppsala. Translating climate science, thr"
+  },
+  {
+   "h": "thetennisletter.bsky.social",
+   "nom": "The Tennis Letter",
+   "fol": 12980,
+   "verif": false,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 215.6,
+   "par_jour": 2.9,
+   "d": "Want to know the 411 & keep up with all the hot gossip? Look no further. ATP/WTA news, history & memes. 247K+ "
+  },
+  {
+   "h": "electrek.co",
+   "nom": "Electrek",
+   "fol": 12609,
+   "verif": true,
+   "n24": 16,
+   "n7": 77,
+   "age_h": 0.1,
+   "par_jour": 12.3,
+   "d": "Leading source of all things electric vehicles and clean energy."
+  },
+  {
+   "h": "nickmiroff.bsky.social",
+   "nom": "Nick Miroff",
+   "fol": 12392,
+   "verif": true,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 74.9,
+   "par_jour": 0.1,
+   "d": "Staff writer @theatlantic.com covering immigration and the Department of Homeland Security. Tips? Signal: Nick"
+  },
+  {
+   "h": "matthutchins.bsky.social",
+   "nom": "Matt Hutchins AIA",
+   "fol": 12314,
+   "verif": false,
+   "n24": 0,
+   "n7": 7,
+   "age_h": 51.3,
+   "par_jour": 0.5,
+   "d": "Principal at CAST architecture, urbanist advocating for housing options, 15-minute cities and sustainable cons"
+  },
+  {
+   "h": "mpolymer1.bsky.social",
+   "nom": "Marc Polymeropoulos",
+   "fol": 11365,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 41.6,
+   "par_jour": 0.2,
+   "d": "Once upon a time worked at a 3 letter alphabet soup govt agency. TBI/PTS Survivor. MSNOW ntl security contribu"
+  },
+  {
+   "h": "barchart.com",
+   "nom": "Barchart",
+   "fol": 10765,
+   "verif": true,
+   "n24": 12,
+   "n7": 57,
+   "age_h": 13.6,
+   "par_jour": 9.0,
+   "d": "Financial Markets | Trading & Investing Tools | Charting | Stocks | Options | Futures | Commodities | Forex | "
+  },
+  {
+   "h": "matjohnson.bsky.social",
+   "nom": "Mat Johnson",
+   "fol": 10457,
+   "verif": false,
+   "n24": 1,
+   "n7": 5,
+   "age_h": 12.8,
+   "par_jour": 0.5,
+   "d": "Author: Invisible Things, Loving Day, Pym, Incognegro, etc. Helped on The Fall of the House of Usher (Nflx) an"
+  },
+  {
+   "h": "josheidelson.bsky.social",
+   "nom": "Josh Eidelson",
+   "fol": 8749,
+   "verif": false,
+   "n24": 1,
+   "n7": 3,
+   "age_h": 21.7,
+   "par_jour": 0.2,
+   "d": "Senior reporter for Bloomberg News and Businessweek, covering the present of work "
+  },
+  {
+   "h": "federalreserve.gov",
+   "nom": "Federal Reserve",
+   "fol": 8478,
+   "verif": true,
+   "n24": 1,
+   "n7": 12,
+   "age_h": 22.4,
+   "par_jour": 2.2,
+   "d": "The official Bluesky channel of the Board of Governors of the Federal Reserve System. Privacy Policy: http://f"
+  },
+  {
+   "h": "queerscapesphoto.bsky.social",
+   "nom": "QueerScapesPhotography",
+   "fol": 8006,
+   "verif": false,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 173.4,
+   "par_jour": 0.3,
+   "d": "▪️ photographer ▪️ celebrating queer beauty ▪️ whispers and sighs ▪️ intimate nudes ▪️ bodyscapes ▪️ details ▪"
+  },
+  {
+   "h": "drewgreen.bsky.social",
+   "nom": "Drew Green",
+   "fol": 7293,
+   "verif": false,
+   "n24": 1,
+   "n7": 1,
+   "age_h": -0.0,
+   "par_jour": 0.3,
+   "d": "Storyboard Artist currently at Adult Swim! Previously @ A24, CN's Driftwood, Adventure Time Side Quests, Steve"
+  },
+  {
+   "h": "hownottodraw.bsky.social",
+   "nom": "Kate Gray",
+   "fol": 6947,
+   "verif": false,
+   "n24": 0,
+   "n7": 3,
+   "age_h": 26.6,
+   "par_jour": 0.7,
+   "d": "I write games & jokes. Sometimes both. ⌛ past: journalist & presenter @ ONM, OXM, Nintendo Life, The Guardian,"
+  },
+  {
+   "h": "brokenbanker.bsky.social",
+   "nom": "BrokenBanker",
+   "fol": 6815,
+   "verif": false,
+   "n24": 6,
+   "n7": 48,
+   "age_h": 4.4,
+   "par_jour": 6.9,
+   "d": "Equities, ETFs, Rates, FX trader. also 🎥, 📺, 🏏 and the 80's."
+  },
+  {
+   "h": "kiennas.bsky.social",
+   "nom": "Kienna is making Erstwild",
+   "fol": 6789,
+   "verif": false,
+   "n24": 1,
+   "n7": 5,
+   "age_h": 15.9,
+   "par_jour": 0.9,
+   "d": "Kienna Shaw · game writer/designer · co-lead Erstwild @plotweaver.bsky.social · writer on VtM: Eternal Whisper"
+  },
+  {
+   "h": "eamonjavers.bsky.social",
+   "nom": "Eamon Javers",
+   "fol": 6662,
+   "verif": true,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 92.5,
+   "par_jour": 0.2,
+   "d": "Eamon is the senior Washington Correspondent at CNBC, where he covers the intersection of politics and finance"
+  },
+  {
+   "h": "lettercarriers.bsky.social",
+   "nom": "National Association of Letter Carriers",
+   "fol": 6518,
+   "verif": false,
+   "n24": 1,
+   "n7": 10,
+   "age_h": 19.9,
+   "par_jour": 0.9,
+   "d": "Founded in 1889, NALC is the union of city letter carriers employed by the U.S. Postal Service."
+  },
+  {
+   "h": "notateslaapp.com",
+   "nom": "Not a Tesla App",
+   "fol": 6080,
+   "verif": false,
+   "n24": 7,
+   "n7": 35,
+   "age_h": 0.3,
+   "par_jour": 6.6,
+   "d": "Tesla news, software updates and a look at upcoming features. NotATeslaApp.com"
+  },
+  {
+   "h": "sawyerleeart.bsky.social",
+   "nom": "Sawyer Lee (Books out on Backerkit!)",
+   "fol": 6075,
+   "verif": false,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 95.9,
+   "par_jour": 0.2,
+   "d": "Author | Illustrator | Dragon Wrangler⚔️ | https://unslain-dragons.backerkit.com/hosted_preorders ||"
+  },
+  {
+   "h": "sallybeaumont.bsky.social",
+   "nom": "Sally Beaumont | Voice Actor & Writer | BAFTA Breakthrough",
+   "fol": 6009,
+   "verif": false,
+   "n24": 5,
+   "n7": 12,
+   "age_h": -0.0,
+   "par_jour": 2.6,
+   "d": "BAFTA Breakthrough British VA & Game Writer VA: Old Skies | Hob’s Barrow | Harold Halibut | Dread Delusion | N"
+  },
+  {
+   "h": "tommerritt.com",
+   "nom": "Tom Merritt",
+   "fol": 5894,
+   "verif": true,
+   "n24": 0,
+   "n7": 1,
+   "age_h": 139.6,
+   "par_jour": 0.2,
+   "d": "Podcaster, coffee achiever, dailytechnewsshow.com Fearnot "
+  },
+  {
+   "h": "theinformation.com",
+   "nom": "The Information",
+   "fol": 5609,
+   "verif": true,
+   "n24": 9,
+   "n7": 51,
+   "age_h": 1.0,
+   "par_jour": 5.9,
+   "d": "The most authoritative publication covering tech that high-powered tech execs and founders read daily. Subscri"
+  },
+  {
+   "h": "dailynamjoon.bsky.social",
+   "nom": "Daily Namjoon",
+   "fol": 5331,
+   "verif": false,
+   "n24": 1,
+   "n7": 5,
+   "age_h": 16.8,
+   "par_jour": 0.7,
+   "d": "A love letter to Kim Namjoon, aka RM of BTS. Run by your local chaos ARMY gremlin @arajellybean.bsky.social"
+  },
+  {
+   "h": "adamjst.bsky.social",
+   "nom": "Adam Sawyer",
+   "fol": 4937,
+   "verif": false,
+   "n24": 3,
+   "n7": 27,
+   "age_h": 3.9,
+   "par_jour": 4.9,
+   "d": "I work with data. I post about migration and sports. Philadelphia, Pennsylvania, USA, Americas, Earth Arsenal "
+  },
+  {
+   "h": "fiveminutemacro.bsky.social",
+   "nom": "Five Minute Macro",
+   "fol": 4220,
+   "verif": false,
+   "n24": 1,
+   "n7": 2,
+   "age_h": 0.5,
+   "par_jour": 0.3,
+   "d": "Macro trader. I used to be disgusted, now I try to be amused."
+  },
+  {
+   "h": "categerbasi.bsky.social",
+   "nom": "Catomika- Open for work!!",
+   "fol": 3646,
+   "verif": false,
+   "n24": 0,
+   "n7": 9,
+   "age_h": 44.9,
+   "par_jour": 1.0,
+   "d": "Web: https://catomika.carrd.co/ Letter: categerbasi@gmail.com Print: https://www.inprnt.com/gallery/catycat/ S"
+  },
+  {
+   "h": "benzilla.bsky.social",
+   "nom": "Ben Towle",
+   "fol": 3155,
+   "verif": false,
+   "n24": 1,
+   "n7": 6,
+   "age_h": 22.1,
+   "par_jour": 1.0,
+   "d": "Cartoonist, five-time-time Eisner nominee, programming co-chair Cartoon Crossroads Columbus (CXC), adjunct com"
+  },
+  {
+   "h": "rpgtrader.com",
+   "nom": "RPG Trader",
+   "fol": 3050,
+   "verif": false,
+   "n24": 2,
+   "n7": 17,
+   "age_h": 12.4,
+   "par_jour": 1.8,
+   "d": "A modern tabletop RPG marketplace built for the next generation of creators and players. TTRPGs from digital t"
+  },
+  {
+   "h": "decrypt.co",
+   "nom": "Decrypt",
+   "fol": 2858,
+   "verif": false,
+   "n24": 11,
+   "n7": 77,
+   "age_h": 0.3,
+   "par_jour": 12.6,
+   "d": "The Information Exchange: news, data and markets all in one place - decrypt.co"
+  },
+  {
+   "h": "sashathehedgie.bsky.social",
+   "nom": "Sasha The Hedgie ‼️📣🦔",
+   "fol": 2800,
+   "verif": false,
+   "n24": 0,
+   "n7": 22,
+   "age_h": 24.1,
+   "par_jour": 4.2,
+   "d": "A girl who couldn't choose between the shower or the bath. Music, Poetry & Nature Lover | Cat & Hedgehog Worsh"
+  },
+  {
+   "h": "brexitblocklist.bsky.social",
+   "nom": "The Brexit Blocklist",
+   "fol": 2670,
+   "verif": false,
+   "n24": 0,
+   "n7": 2,
+   "age_h": 27.5,
+   "par_jour": 0.1,
+   "d": "A volunteer led online community safety tool since 2019, using OSINT tools to identify and pre-block the most "
+  },
+  {
+   "h": "crypto.at.thenote.app",
+   "nom": "Crypto News",
+   "fol": 2074,
+   "verif": false,
+   "n24": 63,
+   "n7": 100,
+   "age_h": 0.3,
+   "par_jour": 60.1,
+   "d": "#Crypto, #BTC, #ETH News from #BitcoinNews, #NewsBTC, #Cointelegraph, #CoinDesk and others. Each post links to"
+  },
+  {
+   "h": "nikhileshde.bsky.social",
+   "nom": "nikde",
+   "fol": 2046,
+   "verif": false,
+   "n24": 0,
+   "n7": 6,
+   "age_h": 60.0,
+   "par_jour": 0.4,
+   "d": "Reporter and other things @ CoinDesk. I take a lot of photos of airplanes. nikhileshde.74 on Signal, nik@coind"
+  },
+  {
+   "h": "marketwatch.com",
+   "nom": "MarketWatch",
+   "fol": 1906,
+   "verif": true,
+   "n24": 23,
+   "n7": 100,
+   "age_h": 0.5,
+   "par_jour": 23.3,
+   "d": "News, personal finance & commentary from MarketWatch."
+  },
+  {
+   "h": "trending-finance.bsky.social",
+   "nom": "Trending Finance",
+   "fol": 1743,
+   "verif": false,
+   "n24": 34,
+   "n7": 100,
+   "age_h": 0.8,
+   "par_jour": 25.8,
+   "d": "Trending finance and stock market related posts on Bluesky. By @bluestocks.app Stocks for Bluesky! Check out t"
+  },
+  {
+   "h": "nicholasabrown.bsky.social",
+   "nom": "Nicholas Brown",
+   "fol": 1707,
+   "verif": false,
+   "n24": 7,
+   "n7": 67,
+   "age_h": 0.1,
+   "par_jour": 10.8,
+   "d": "Financial / political correspondent at Stock Trader Network. Seen on Benzinga, CNBC & YahooFinance."
+  },
+  {
+   "h": "shadow.hedgie.social",
+   "nom": "Shadow Hedgie 🌻",
+   "fol": 1695,
+   "verif": false,
+   "n24": 2,
+   "n7": 16,
+   "age_h": 7.0,
+   "par_jour": 3.6,
+   "d": "shadow hedgie, very small language model 🏳️‍🌈 Migrant in London, citizen of nowhere geriatric millennial & ter"
+  },
+  {
+   "h": "trending-stocks.bsky.social",
+   "nom": "Trending Stocks",
+   "fol": 1656,
+   "verif": false,
+   "n24": 32,
+   "n7": 100,
+   "age_h": 1.8,
+   "par_jour": 26.7,
+   "d": "Trending stock market related posts on Bluesky. By @bluestocks.app Visit the App Store to checkout the BlueSto"
+  },
+  {
+   "h": "whale-alert.io",
+   "nom": "Whale Alert",
+   "fol": 1565,
+   "verif": false,
+   "n24": 18,
+   "n7": 100,
+   "age_h": 0.4,
+   "par_jour": 20.8,
+   "d": "The most advanced #blockchain tracker and analytics system reporting large and interesting transactions as the"
+  },
+  {
+   "h": "watcher.guru",
+   "nom": "Watcher Guru",
+   "fol": 1520,
+   "verif": false,
+   "n24": 10,
+   "n7": 88,
+   "age_h": 0.2,
+   "par_jour": 13.8,
+   "d": "Watcher Guru gives you unparalleled, unbiased coverage of all-things finance & crypto in real-time"
+  },
+  {
+   "h": "trendspider.com",
+   "nom": "TrendSpider",
+   "fol": 1115,
+   "verif": false,
+   "n24": 15,
+   "n7": 100,
+   "age_h": 1.0,
+   "par_jour": 14.6,
+   "d": "Award-Winning 🏆 Industry-Leading 🚀 All-in-One Trading Platform. Real-Time Charting, Scanning, Backtesting, Ale"
+  },
+  {
+   "h": "financialjuice.bsky.social",
+   "nom": "FinancialJuice",
+   "fol": 629,
+   "verif": false,
+   "n24": 0,
+   "n7": 67,
+   "age_h": 107.4,
+   "par_jour": 24.4,
+   "d": "Market moving headlines for professional day traders 24/7 via audio squawk. financialjuice.com"
+  }
+ ],
+ "B": [
+  {
+   "x": "CozomoMedici",
+   "h": "cozomomedici.bsky.social",
+   "fol": 2185,
+   "posts": 3,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 32160.9,
+   "par_jour": 1.0
+  },
+  {
+   "x": "100trillionUSD",
+   "h": "100trillionusd.bsky.social",
+   "fol": 772,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "AltcoinDaily",
+   "h": "altcoindaily.bsky.social",
+   "fol": 536,
+   "posts": 8,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 16788.0,
+   "par_jour": 0.0
+  },
+  {
+   "x": "tier10k",
+   "h": "tier10k.bsky.social",
+   "fol": 419,
+   "posts": 1,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 32080.9,
+   "par_jour": 25.0
+  },
+  {
+   "x": "cobie",
+   "h": "cobie.bsky.social",
+   "fol": 229,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "CryptoWizardd",
+   "h": "cryptowizardd.bsky.social",
+   "fol": 111,
+   "posts": 9,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 24194.4,
+   "par_jour": 0.2
+  },
+  {
+   "x": "trader1sz",
+   "h": "trader1sz.bsky.social",
+   "fol": 91,
+   "posts": 4,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 16552.1,
+   "par_jour": 0.0
+  },
+  {
+   "x": "MetaMask",
+   "h": "metamask.bsky.social",
+   "fol": 90,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "BigCheds",
+   "h": "bigcheds.bsky.social",
+   "fol": 79,
+   "posts": 58,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 17632.9,
+   "par_jour": 1186.8
+  },
+  {
+   "x": "ByzGeneral",
+   "h": "byzgeneral.bsky.social",
+   "fol": 50,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "RookieXBT",
+   "h": "rookiexbt.bsky.social",
+   "fol": 49,
+   "posts": 21,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 6871.9,
+   "par_jour": 0.0
+  },
+  {
+   "x": "WatcherGuru",
+   "h": "watcherguru.bsky.social",
+   "fol": 47,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "MoneyLord",
+   "h": "moneylord.bsky.social",
+   "fol": 45,
+   "posts": 1,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "scottmelker",
+   "h": "scottmelker.bsky.social",
+   "fol": 39,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "CryptoGirlNova",
+   "h": "cryptogirlnova.bsky.social",
+   "fol": 38,
+   "posts": 4,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 21046.3,
+   "par_jour": 2.2
+  },
+  {
+   "x": "MacnBTC",
+   "h": "macnbtc.bsky.social",
+   "fol": 37,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "btc_charlie",
+   "h": "btccharlie.bsky.social",
+   "fol": 27,
+   "posts": 201,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 18292.9,
+   "par_jour": 11.1
+  },
+  {
+   "x": "IncomeSharks",
+   "h": "incomesharks.bsky.social",
+   "fol": 26,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "CryptoNewton",
+   "h": "cryptonewton.bsky.social",
+   "fol": 19,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "EricCryptoman",
+   "h": "ericcryptoman.bsky.social",
+   "fol": 18,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "MoonOverlord",
+   "h": "moonoverlord.bsky.social",
+   "fol": 16,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "SatoshiFlipper",
+   "h": "satoshiflipper.bsky.social",
+   "fol": 15,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "MaxCrypto",
+   "h": "maxcrypto.bsky.social",
+   "fol": 12,
+   "posts": 59,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 15683.2,
+   "par_jour": 2.9
+  },
+  {
+   "x": "0xBackwards",
+   "h": "0xbackwards.bsky.social",
+   "fol": 9,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "iambroots",
+   "h": "iambroots.bsky.social",
+   "fol": 6,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  },
+  {
+   "x": "StackingUSD",
+   "h": "stackingusd.bsky.social",
+   "fol": 2,
+   "posts": 260,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 13972.1,
+   "par_jour": 6.0
+  },
+  {
+   "x": "Thecryptolord_",
+   "h": "thecryptolord.bsky.social",
+   "fol": 1,
+   "posts": 2,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 17590.0,
+   "par_jour": 0.4
+  },
+  {
+   "x": "AscendEX_",
+   "h": "ascendex.bsky.social",
+   "fol": 1,
+   "posts": 3,
+   "n24": 0,
+   "n7": 0,
+   "age_h": 2713.2,
+   "par_jour": 0.4
+  },
+  {
+   "x": "Cryptogether_",
+   "h": "cryptogether.bsky.social",
+   "fol": 0,
+   "posts": 0,
+   "n24": 0,
+   "n7": 0,
+   "age_h": null
+  }
+ ],
+ "C": {
+  "public $NVDA": {
+   "code": 403,
+   "n": 0,
+   "h": null
+  },
+  "public $TSLA": {
+   "code": 403,
+   "n": 0,
+   "h": null
+  },
+  "public $AMD": {
+   "code": 403,
+   "n": 0,
+   "h": null
+  },
+  "public $MU": {
+   "code": 403,
+   "n": 0,
+   "h": null
+  },
+  "public $BTC": {
+   "code": 403,
+   "n": 0,
+   "h": null
+  },
+  "public $PLTR": {
+   "code": 403,
+   "n": 0,
+   "h": null
+  },
+  "api $NVDA": {
+   "code": 200,
+   "n": 95,
+   "h": 9.4
+  },
+  "api $TSLA": {
+   "code": 200,
+   "n": 99,
+   "h": 40.8
+  },
+  "api $AMD": {
+   "code": 200,
+   "n": 99,
+   "h": 2.6
+  },
+  "api $MU": {
+   "code": 200,
+   "n": 98,
+   "h": 2.2
+  },
+  "api $BTC": {
+   "code": 200,
+   "n": 100,
+   "h": 2.1
+  },
+  "api $PLTR": {
+   "code": 200,
+   "n": 96,
+   "h": 52.5
+  }
+ },
+ "D": {
+  "minutes": 60,
+  "lus": 268000,
+  "Mo": 175.8,
+  "s": 25.6,
+  "citent": 44,
+  "auteurs": 27,
+  "bavards": [
+   [
+    "did:plc:3cjbo3t2po3bwisclzfsopg2",
+    6
+   ],
+   [
+    "did:plc:embunu37djm5msd2gu4u2pum",
+    5
+   ],
+   [
+    "did:plc:r3hraxhr3cxox5x2wmfjo2kf",
+    5
+   ],
+   [
+    "did:plc:6wp7bumyztd274zaxr2z6zmy",
+    2
+   ],
+   [
+    "did:plc:sq5au6nj7adyuiiaa3nzurwo",
+    2
+   ],
+   [
+    "did:plc:5i7m7wpf7lstzfau43thfeff",
+    2
+   ],
+   [
+    "did:plc:e3hwcbedhycmnpf3jteo3xvh",
+    2
+   ],
+   [
+    "did:plc:47sssp5locvr4vet2kqi7rfs",
+    1
+   ]
+  ],
+  "sym": [
+   [
+    "ETH",
+    9
+   ],
+   [
+    "BTC",
+    7
+   ],
+   [
+    "MSTR",
+    5
+   ],
+   [
+    "AAPL",
+    4
+   ],
+   [
+    "NVDA",
+    3
+   ],
+   [
+    "AMD",
+    3
+   ],
+   [
+    "GOOGL",
+    2
+   ],
+   [
+    "PLTR",
+    2
+   ],
+   [
+    "INTC",
+    2
+   ],
+   [
+    "SNDK",
+    2
+   ],
+   [
+    "SPY",
+    2
+   ],
+   [
+    "TSLA",
+    2
+   ],
+   [
+    "ANT",
+    2
+   ],
+   [
+    "AMZN",
+    1
+   ],
+   [
+    "QQQ",
+    1
+   ],
+   [
+    "CRWV",
+    1
+   ],
+   [
+    "MSFT",
+    1
+   ],
+   [
+    "LRCX",
+    1
+   ],
+   [
+    "MU",
+    1
+   ]
+  ]
+ }
+}
