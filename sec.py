@@ -5,7 +5,7 @@ try:
     import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
 except Exception:
     pass
-import json, os, re, time, urllib.request
+import json, os, re, time, urllib.error, urllib.request
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 FEED = os.path.join(D, "feed.json")
@@ -46,8 +46,14 @@ def _par_relais(u, limit=None):
     p = re.sub(r"^https://(?:data|www)\.sec\.gov/", "", u)
     if not re.match(r"(?:submissions/CIK\d{10}\.json|Archives/edgar/data/\d+/\d{18}/[^/]+)$", p):
         raise ValueError("adresse non prévue par le relais")
-    with urllib.request.urlopen(urllib.request.Request(RELAIS + urllib.parse.quote(p, safe=""), headers={"User-Agent": "perps-collector"}), timeout=30) as r:
-        return r.read() if limit is None else r.read(limit)
+    for essai in range(3):  # la SEC demande parfois de ralentir (429) : deux nouveaux essais, espacés
+        try:
+            with urllib.request.urlopen(urllib.request.Request(RELAIS + urllib.parse.quote(p, safe=""), headers={"User-Agent": "perps-collector"}), timeout=30) as r:
+                return r.read() if limit is None else r.read(limit)
+        except urllib.error.HTTPError as e:
+            if essai == 2 or e.code not in (429, 500, 502, 503, 504):
+                raise
+            time.sleep(2 + 3 * essai)
 
 
 def _lire(u, limit=None):
