@@ -179,6 +179,7 @@ def x_feed():
             import reseaux
             deja = {t.get("url") for t in g["tweets"] if isinstance(t, dict)}
             g["tweets"] += [{**r, "tag": tag(r["fr"])} for r in reseaux.messages(AVANT, CFG.get("reseaux") or {}, OUT["errors"]) if r["url"] not in deja]
+            OUT["rsx"] = reseaux.pour_la_page(AVANT)  # la page lit aussi les messages X relayés en direct, avec les mêmes règles
         except Exception as e:
             OUT["errors"]["reseaux"] = f"{type(e).__name__}: {e}"[:120]
         tick = {}

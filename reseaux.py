@@ -327,6 +327,14 @@ def bluesky(M, lecteur=lire, recent=False, pause=.1):
     return out
 
 
+def pour_la_page(avant):
+    """Ce qu'il faut à la page pour lire elle-même les messages X relayés, avec exactement les mêmes règles que ce fichier :
+    comptes gardés (g), marché des comptes officiels (o), noms reconnus (n), autres symboles (a), marchés suivis (m)."""
+    M = marches(avant)
+    return {"g": sorted(GRANDS), "o": {k: v for k, v in OFFICIEL.items() if v in M}, "n": {k: [rx.pattern, "i" if rx.flags & re.I else ""] for k, rx in NOMS.items() if k in M},
+            "a": ALIAS, "c": sorted(CRYPTO), "m": M}
+
+
 def messages(avant, reglages, erreurs, lecteur=lire, maintenant=None, e=None):
     """Messages X (par Tree News, une lecture par heure) et Bluesky (toutes les 30 min), gardés 48 h dans data/reseaux.json."""
     now = maintenant or dt.datetime.now(UTC)
