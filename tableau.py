@@ -1,7 +1,7 @@
 """Compléments du tableau de bord, calculés à chaque passage :
 - écart perp / vraie action (cours Yahoo différé de la vraie action, écart habituel mesuré sur 30 jours) ;
 - résultats trimestriels passés et à venir (Nasdaq) pour les repères du graphique ;
-- changements de notes des analystes (Finviz, quelques actions par passage, à tour de rôle) ;
+- changements de notes des analystes (Finviz, quelques actions par passage, à tour de rôle ; tableau refait par Finviz en déc. 2026) ;
 - listes de signaux (plus hauts, plus bas, survendu, trop étiré, volume, figures, supports...) ;
 - état des sources (dernière mise à jour et erreur de chaque source).
 Écrit feed.gap, feed.earn, feed.ratings, feed.lists, feed.status ; états dans data/tableau_state.json."""
@@ -52,6 +52,32 @@ def nasdaq_quote(s):
     return px, open_, (pd.get("lastTradeTimestamp") if open_ else (sd.get("lastTradeTimestamp") or pd.get("lastTradeTimestamp"))), st
 
 
+def cnbc_quotes(syms):
+    """indices, or et argent en une seule demande (CNBC, public, sans clé) : Yahoo refuse les serveurs GitHub (429) depuis déc. 2026.
+    Rend {symbole: (cours, marché ouvert, heure du cours en ms)}"""
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    q = urllib.parse.quote("|".join(syms))
+    j = json.loads(get("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=" + q
+                       + "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json"))
+    rows = ((j or {}).get("FormattedQuoteResult") or {}).get("FormattedQuote") or []
+    out = {}
+    for r in rows if isinstance(rows, list) else [rows]:
+        try:
+            px = float(str(r.get("last")).replace(",", ""))
+            lt = str(r.get("last_time") or "")
+            if len(lt) == 10:   # date seule : cours de clôture (16 h à New York)
+                t = dt.datetime.fromisoformat(lt).replace(hour=16, tzinfo=ny)
+            else:
+                t = dt.datetime.strptime(lt, "%Y-%m-%dT%H:%M:%S.%f%z")
+            ms = int(t.timestamp() * 1000)
+            if px > 0 and ms <= NOW + H:
+                out[r["symbol"]] = (px, len(lt) > 10 and NOW - ms < 30 * 60000, ms)
+        except Exception:
+            continue
+    return out
+
+
 def yahoo_quote(ys):
     last = None
     for host in ("query2", "query1"):
@@ -73,7 +99,15 @@ def gaps(F, ST):
     écart habituel sur 30 jours, marché ouvert ou fermé"""
     proj = ((F.get("proj") or {}).get("by")) or {}
     hist = ST.setdefault("gap_hist", {})
+    last = ST.setdefault("gap_last", {})
     out = {}
+    ko = []
+    CN = {"SP500": ".SPX", "XYZ100": ".NDX", "GOLD": "@GC.1", "SILVER": "@SI.1"}
+    cn, why = {}, None
+    try:
+        cn = cnbc_quotes(list(CN.values()))
+    except Exception as e:
+        why = f"{type(e).__name__} {getattr(e, 'code', '')}".strip()
     for a, ys in YQ.items():
         coin = "xyz:" + a
         p = proj.get(coin) or {}
@@ -84,14 +118,21 @@ def gaps(F, ST):
             if a in STOCKS:
                 spx, open_, tq, sess = nasdaq_quote(a)
                 src = "Nasdaq, cours de la vraie action"
-            else:
+            elif cn.get(CN[a]):
+                (spx, open_, tq), sess = cn[CN[a]], ""
+                src = "CNBC, cours différé" + (" du contrat à terme" if "=F" in ys else " de l’indice")
+            else:   # CNBC muet : on tente Yahoo
                 spx, open_, tq, sess = yahoo_quote(ys)
                 src = "Yahoo, cours différé" + (" du contrat à terme" if "=F" in ys else " de l’indice")
-            time.sleep(0.3)
+            time.sleep(0.3 if a in STOCKS else 0)
         except Exception as e:
-            ERR["cours des actions"] = f"{a}: {type(e).__name__} {getattr(e, 'code', '')}"[:90]
-            continue
+            why = f"{type(e).__name__} {getattr(e, 'code', '')}".strip()
+            spx = None
         if not spx:
+            ko.append(a)
+            v = last.get(coin)   # dernier cours relevé, gardé 45 min au plus (son heure est affichée)
+            if v and NOW - v.get("at", 0) < 45 * 60000:
+                out[coin] = {**v["v"], "gap": round((px / v["v"]["spx"] - 1) * 100, 3)}
             continue
         t_ms = tq if isinstance(tq, (int, float)) else None
         g = round((px / spx - 1) * 100, 3)
@@ -103,6 +144,10 @@ def gaps(F, ST):
         med = lambda v: round(v[len(v) // 2], 3) if v else None
         out[coin] = {"spx": spx, "t": t_ms, "tq": tq if not t_ms else None, "open": open_, "sess": sess, "gap": g, "src": src,
                      "typ_open": med(op), "typ_closed": med(cl), "n_open": len(op), "n_closed": len(cl)}
+        last[coin] = {"at": NOW, "v": out[coin]}
+    if ko:
+        ERR["cours des actions"] = (f"pas de réponse pour {', '.join(ko[:6])}" + (f" et {len(ko) - 6} autres" if len(ko) > 6 else "") + (f" ({why})" if why else ""))[:110]
+        ERR["cours_n"] = [len(out), len(ko)]
     return out
 
 
@@ -129,24 +174,32 @@ def earn(F, ST):
 
 
 def ratings(ST):
-    """changements de notes (Finviz) : 5 actions par passage, chaque action relue toutes les 6 h au plus"""
+    """changements de notes (Finviz) : 5 actions par passage, chaque action relue toutes les 6 h au plus (45 min si la lecture a échoué)"""
     R = ST.setdefault("ratings", {})
-    todo = sorted(STOCKS, key=lambda s: (R.get(s) or {}).get("at", 0))
+    due = lambda s: (R.get(s) or {}).get("at", 0) + (6 * H if (R.get(s) or {}).get("ok") else 0.75 * H)
+    todo = sorted(STOCKS, key=due)
     n = 0
     for s in todo:
-        if n >= 5 or NOW - (R.get(s) or {}).get("at", 0) < 6 * H:
+        if n >= 5 or NOW < due(s):
             break
         n += 1
         try:
             t = get("https://finviz.com/quote.ashx?t=" + s + "&p=d", accept="text/html,application/xhtml+xml")
             rows = []
-            for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, flags=re.S | re.I):
+            ico = r'<span class="company-ticker">(?:<span[^>]*>[^<]*</span>|<img[^>]*>|[^<])*</span>'   # pastille avec l'initiale du courtier
+            for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", re.sub(ico, "", t), flags=re.S | re.I):
                 cells = [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, flags=re.S | re.I)]
                 cells = [re.sub(r"\s+", " ", c) for c in cells]
-                if len(cells) >= 4 and re.fullmatch(r"[A-Z][a-z]{2}-\d{2}-\d{2}", cells[0]) and re.fullmatch(r"(?i)upgrade|downgrade|reiterated|initiated|resumed|main\w*|target|reit\w*|coverage\w*|added\w*|removed\w*", cells[1].split()[0] if cells[1] else ""):
-                    d = dt.datetime.strptime(cells[0], "%b-%d-%y").date().isoformat()
+                if len(cells) >= 4 and re.fullmatch(r"[A-Z][a-z]{2}(-\d{2}-\d{2}| \d{2}, \d{4})", cells[0]) and re.fullmatch(r"(?i)upgrade|downgrade|reiterated|initiated|resumed|main\w*|target|reit\w*|coverage\w*|added\w*|removed\w*", cells[1].split()[0] if cells[1] else ""):
+                    d = dt.datetime.strptime(cells[0], "%b %d, %Y" if "," in cells[0] else "%b-%d-%y").date().isoformat()
                     rows.append([d, cells[1], cells[2][:40], cells[3][:60], (cells[4] if len(cells) > 4 else "")[:40]])
-            R[s] = {"at": NOW, "rows": rows[:25], "ok": bool(rows)}
+            if not rows:   # tableau refait une nouvelle fois : les relèves et les abaissements sont aussi dans les données du graphique
+                for ts, a in re.findall(r'"dateTimestamp":(\d+),"eventType":"chartEvent/ratings","ratings":(\[.*?\])', t):
+                    for r in json.loads(a):
+                        tx = lambda v: html.unescape(html.unescape(str(v or "")))
+                        rows.append([dt.datetime.fromtimestamp(int(ts), dt.timezone.utc).date().isoformat(), tx(r.get("action")), tx(r.get("analyst"))[:40], tx(r.get("rating"))[:60], tx(r.get("targetPrice"))[:40]])
+                rows = [list(x) for x in sorted({tuple(r) for r in rows}, reverse=True)]   # la page les contient deux fois
+            R[s] = {"at": NOW, "rows": rows[:25] or (R.get(s) or {}).get("rows") or [], "ok": bool(rows)}
             if not rows:
                 ERR["notes des analystes"] = s + ": tableau introuvable"
                 k = t.find("Upgrade") if "Upgrade" in t else t.find("Downgrade")
@@ -154,7 +207,7 @@ def ratings(ST):
                                      "snip": re.sub(r"\s+", " ", t[max(0, k - 600):k + 400]) if k >= 0 else ""}
             time.sleep(1.2)
         except Exception as e:
-            R[s] = {"at": NOW - 5 * H, "rows": (R.get(s) or {}).get("rows") or [], "ok": False}
+            R[s] = {"at": NOW, "rows": (R.get(s) or {}).get("rows") or [], "ok": False}
             ERR["notes des analystes"] = f"{s}: {type(e).__name__} {getattr(e, 'code', '')}"[:90]
     cut = (dt.date.today() - dt.timedelta(days=180)).isoformat()
     return {"xyz:" + s: [r for r in (v.get("rows") or []) if r[0] >= cut][:15] for s, v in R.items() if v.get("rows")}
@@ -263,7 +316,8 @@ def status(F, ST):
         ["sec", "Documents officiels SEC", at((F.get("sec") or {}).get("at")), ((F.get("sec") or {}).get("why") or None), 180],
         ["setups", "Setups graphiques", at((F.get("setups") or {}).get("at")), None, 30],
         ["react", "Réaction aux news", at((F.get("react") or {}).get("at")), None, 30],
-        ["cours", "Cours des vraies actions", NOW if "cours des actions" not in ERR else None, ERR.get("cours des actions"), 30],
+        ["risques", "Risques mondiaux (GDELT)", at(F.get("risks_at")), F.get("risks_why"), 180],
+        ["cours", "Cours des vraies actions", NOW if (ERR.get("cours_n") or [1])[0] else None, ERR.get("cours des actions"), 30],
         ["notes", "Notes des analystes", max([v.get("at", 0) for v in (ST.get("ratings") or {}).values() if v.get("ok")] or [0]) or None, ERR.get("notes des analystes"), 12 * 60],
         ["analystes", "Objectifs des analystes", at((F.get("analyst") or {}).get("at")), (F.get("analyst") or {}).get("fail"), 26 * 60],
         ["signaux", "Signaux du point", at((F.get("signals") or {}).get("at")), None, 30],
@@ -274,6 +328,10 @@ def status(F, ST):
         lvl = "ok" if (t and age <= lim and not err) else ("vieux" if t and not err else "erreur")
         if k == "x" and err and err.startswith("Lecture arrêtée"):
             lvl = "vieux"  # arrêt voulu : orange, pas rouge
+        if k == "cours" and err and t and (ERR.get("cours_n") or [0, 9])[1] <= 4:
+            lvl = "vieux"  # un à quatre cours manquent sur 26 (les quatre de CNBC par exemple) : orange
+        if k == "risques" and err and t and age <= lim:
+            lvl = "vieux"  # GDELT refuse, mais la dernière liste a moins de 3 h
         out.append({"k": k, "name": name, "at": t, "err": err, "lvl": lvl, "lim": lim})
     return out
 
@@ -296,11 +354,13 @@ def main():
         ERR["listes"] = f"{type(ex).__name__}: {str(ex)[:80]}"
         lst = []
     F2 = jload("data/feed.json", None) or F
-    F2["gap"] = {"at": NOW, "by": out["gap"], "note": "Cours de la vraie action : Yahoo, différé jusqu'à 15 min. Écart habituel : médiane sur 30 jours de relevés, marché ouvert ou fermé."}
+    F2["gap"] = {"at": NOW, "by": out["gap"], "note": "Cours de la vraie action : Nasdaq ; indices, or et argent : CNBC, différé jusqu'à 15 min. Écart habituel : médiane sur 30 jours de relevés, marché ouvert ou fermé."}
     F2["earn"] = {"at": NOW, "by": out["earn"], "src": "Nasdaq, calendrier des résultats"}
     F2["ratings"] = {"at": NOW, "by": out["ratings"], "src": "Finviz, changements de notes des analystes"}
     F2["lists"] = {"at": NOW, "rows": lst}
-    F2["status"] = {"at": NOW, "rows": status(F2, ST), "err": ERR}
+    _st = status(F2, ST)
+    ERR.pop("cours_n", None)   # compteur interne
+    F2["status"] = {"at": NOW, "rows": _st, "err": ERR}
     jsave("data/feed.json", F2)
     jsave("data/tableau_state.json", ST)
     print("tableau:", len(out["gap"]), "écarts ;", len(out["earn"]), "calendriers ;", len(out["ratings"]), "actions notées ;", sum(len(x["rows"]) for x in lst), "lignes de listes ; erreurs", ERR)

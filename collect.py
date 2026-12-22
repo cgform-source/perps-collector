@@ -233,7 +233,9 @@ def stocktwits():
     out = {}
     for tk in CFG.get("tickers", []):
         try:
-            j = json.loads(get(f"https://api.stocktwits.com/api/2/streams/symbol/{tk}.json", headers={"Accept": "application/json"}))
+            # cryptos : StockTwits les nomme BTC.X, HYPE.X… ; sans « .X », ce sont des fonds ou d'autres sociétés (HYPE seul n'existe pas)
+            sy = tk + ".X" if tk in ("BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI", "LINK", "AVAX") else tk
+            j = json.loads(get(f"https://api.stocktwits.com/api/2/streams/symbol/{sy}.json", headers={"Accept": "application/json"}))
             out[tk] = [{"h": m["user"]["username"], "fol": m["user"].get("followers", 0), "t": m["created_at"], "eng": (m.get("likes") or {}).get("total", 0),
                         "url": f"https://stocktwits.com/{m['user']['username']}/message/{m['id']}", "fr": html.unescape(m["body"])[:400],
                         "tag": {"Bullish": "bull", "Bearish": "bear"}.get(((m.get("entities") or {}).get("sentiment") or {}).get("basic"), "mix")} for m in j.get("messages", [])[:15]]
@@ -744,19 +746,47 @@ def gdelt(query, n=15, days=3):
 
 @section("risks")
 def risks():
-    rows = gdelt('("financial crisis" OR "bank run" OR "debt default" OR "new sanctions" OR invasion OR "missile strike" OR "market crash" OR "emergency rate cut" OR cyberattack OR "trade war") sourcelang:english', 20, 2)
-    # titres traduits ici (le navigateur n'y arrivait pas toujours)
-    for r in rows:
+    """Risques mondiaux (GDELT). GDELT refuse souvent les serveurs GitHub (429 : une demande toutes les 5 s, adresse partagée) :
+    relu toutes les 45 min au plus ; en cas de refus, la dernière bonne liste est gardée (24 h au plus) et son heure est dans risks_at."""
+    path = "data/risks_cache.json"
+    now = dt.datetime.utcnow()
+    try:
+        c = json.load(open(path, encoding="utf-8"))
+        age = (now - dt.datetime.strptime(c["at"], "%Y-%m-%dT%H:%M:%SZ")).total_seconds() / 3600
+        keep = bool(c.get("rows")) and 0 <= age < 24
+    except Exception:
+        c, age, keep = {}, None, False
+    rows, new = None, False
+    if keep and age < 0.75:
+        rows = c["rows"]
+    else:
+        try:
+            rows = gdelt('("financial crisis" OR "bank run" OR "debt default" OR "new sanctions" OR invasion OR "missile strike" OR "market crash" OR "emergency rate cut" OR cyberattack OR "trade war") sourcelang:english', 20, 2)
+            if not rows:
+                raise ValueError("liste vide")
+            new = True
+        except Exception as e:
+            if not keep:
+                raise
+            rows = c["rows"]
+            OUT["risks_why"] = "GDELT ne répond pas" + (f" ({e.code})" if getattr(e, "code", None) else "")
+    # titres traduits ici (le navigateur n'y arrivait pas toujours) ; un titre pas encore traduit est retenté au passage suivant
+    todo = [r for r in rows if not r.get("tr")]
+    for r in todo:
         r["fr"] = r.get("title") or ""
     try:
-        translate_rows(rows, "risks")
+        translate_rows(todo, "risks")
     except Exception as e:
         OUT["errors"]["traduction_risks"] = str(e)[:80]
-    for r in rows:
+    for r in todo:
         if r.get("o_fr"):
             r["tr"] = 1
         else:
             r.pop("fr", None)
+    at = now.strftime("%Y-%m-%dT%H:%M:%SZ") if new else c["at"]
+    if new or todo:
+        json.dump({"at": at, "rows": rows}, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    OUT["risks_at"] = at
     return rows
 
 def gnews(q, n=12):
@@ -1010,39 +1040,21 @@ def trends():
 
 @section("analyst")
 def analyst():
-    """Objectifs des analystes (moyenne, médiane, fourchette, nombre d'avis) pour les actions Hyperliquid, relus une fois par jour (Yahoo Finance)."""
+    """Objectifs des analystes (moyenne, fourchette, nombre d'avis) pour les actions Hyperliquid, relus une fois par jour chez Nasdaq
+    (Yahoo refuse les serveurs GitHub : 429 à chaque passage depuis le 19 déc. 2026)."""
     path = "data/analyst.json"
+    now = dt.datetime.utcnow()
+    iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         old = json.load(open(path, encoding="utf-8"))
     except Exception:
         old = {}
-    if old.get("at") and (dt.datetime.utcnow() - dt.datetime.strptime(old["at"], "%Y-%m-%dT%H:%M:%SZ")).total_seconds() < 20 * 3600:
-        return old
-
-    def later(why):
-        """Yahoo limite parfois les serveurs GitHub : on garde l'ancienne version et on réessaie dans ~2 h (pas à chaque passage)."""
-        back = {"at": (dt.datetime.utcnow() - dt.timedelta(hours=18)).strftime("%Y-%m-%dT%H:%M:%SZ"), "by": old.get("by") or {}, "fail": why[:80]}
-        json.dump(back, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-        return back
-    import http.cookiejar
-    cj = http.cookiejar.CookieJar()
-    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-    hd = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"}
-    try:
-        op.open(urllib.request.Request("https://fc.yahoo.com", headers=hd), timeout=15)
-    except Exception:
-        pass  # répond 404 mais pose le cookie
-    crumb, host = None, None
-    for h_ in ("query2", "query1"):
+    if old.get("src") == "Nasdaq" and old.get("at"):
         try:
-            crumb = op.open(urllib.request.Request(f"https://{h_}.finance.yahoo.com/v1/test/getcrumb", headers=hd), timeout=15).read().decode().strip()
-            host = h_
-            break
-        except Exception as e:
-            why = f"crumb {h_}: {type(e).__name__} {getattr(e, 'code', '')}"
-            time.sleep(2)
-    if not crumb:
-        return later(why)
+            if (now - dt.datetime.strptime(old.get("next") or old["at"], "%Y-%m-%dT%H:%M:%SZ")).total_seconds() < (0 if old.get("next") else 20 * 3600):
+                return old
+        except Exception:
+            pass
     names = []
     try:
         body = json.dumps({"type": "meta", "dex": "xyz"}).encode()
@@ -1051,26 +1063,42 @@ def analyst():
             names = [u["name"].split(":")[-1].upper() for u in json.loads(r.read()).get("universe", [])]
     except Exception:
         pass
-    skip = MACROW | {"SP500", "XYZ100", "EUR", "JPY", "GBP", "CL", "BRENTOIL", "NATGAS", "GOLD", "SILVER", "COPPER", "PLATINUM", "URANIUM", "CORN", "WHEAT", "DXY", "VIX", "NDX"}
-    names = [n for n in dict.fromkeys(names + (CFG.get("tickers") or [])) if re.fullmatch(r"[A-Z]{1,5}", n) and n not in skip][:70]
-    res = {"at": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "by": {}}
+    skip = MACROW | {"BTC", "ETH", "SOL", "HYPE", "SP500", "XYZ100", "EUR", "JPY", "GBP", "CL", "BRENTOIL", "NATGAS", "GOLD", "SILVER", "COPPER", "PLATINUM", "URANIUM", "CORN", "WHEAT", "DXY", "VIX", "NDX"}
+    names = [n for n in dict.fromkeys((CFG.get("tickers") or []) + names) if re.fullmatch(r"[A-Z]{1,5}", n) and n not in skip][:70]
+    num = lambda v: float(v) if isinstance(v, (int, float)) and v > 0 else None
+    # mêmes en-têtes que les cours de tableau.py : Nasdaq ne répond pas aux programmes qui se présentent comme tels
+    hd = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+          "Accept-Language": "en-US,en;q=0.9", "Accept": "application/json"}
+    by, ko, why = {}, 0, None
     for n in names:
+        if ko >= 6 and not by:   # Nasdaq refuse tout : inutile d'insister
+            break
         try:
-            u = f"https://{host}.finance.yahoo.com/v10/finance/quoteSummary/{n}?modules=financialData,calendarEvents&crumb={urllib.parse.quote(crumb)}"
-            j = json.loads(op.open(urllib.request.Request(u, headers=hd), timeout=15).read())
-            res0 = (((j.get("quoteSummary") or {}).get("result") or [{}])[0] or {})
-            fd = res0.get("financialData") or {}
-            ed = (((res0.get("calendarEvents") or {}).get("earnings") or {}).get("earningsDate") or [])
-            val = lambda k: (fd.get(k) or {}).get("raw") if isinstance(fd.get(k), dict) else None
-            if val("targetMeanPrice"):
-                res["by"][n] = {"avg": val("targetMeanPrice"), "med": val("targetMedianPrice"), "lo": val("targetLowPrice"), "hi": val("targetHighPrice"),
-                                "n": val("numberOfAnalystOpinions"), "rec": fd.get("recommendationKey"), "px": val("currentPrice"),
-                                "earn": (ed[0] or {}).get("raw") if ed and isinstance(ed[0], dict) else None}
-            time.sleep(0.6)
+            j = json.loads(get(f"https://api.nasdaq.com/api/analyst/{n}/targetprice", timeout=15, headers=hd))
+            d = (j or {}).get("data") or {}
+            c = d.get("consensusOverview") or {}
+            avg = num(c.get("priceTarget"))
+            nb = sum(int(c.get(k) or 0) for k in ("buy", "hold", "sell"))
+            if avg and nb:
+                h = [x for x in (d.get("historicalConsensus") or []) if isinstance(x, dict)]
+                rec = str(((h[-1].get("z") or {}).get("consensus") if h else "") or "").strip().lower().replace(" ", "_")
+                by[n] = {"avg": avg, "med": None, "lo": num(c.get("lowPriceTarget")), "hi": num(c.get("highPriceTarget")), "n": nb,
+                         "rec": rec if rec in ("strong_buy", "buy", "hold", "underperform", "sell", "strong_sell") else None, "t": iso(now)}
         except Exception as e:
-            OUT["errors"]["analyst"] = f"{n}: {type(e).__name__} {getattr(e, 'code', '')}"[:100]
-    if len(res["by"]) < 5:
-        return later(OUT["errors"].get("analyst") or "trop peu de réponses")
+            ko += 1
+            why = f"{n}: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+        time.sleep(0.35)
+    # une action sans réponse aujourd'hui garde sa dernière valeur (7 jours au plus)
+    lim = iso(now - dt.timedelta(days=7))
+    for n, v in (old.get("by") or {}).items():
+        if n not in by and isinstance(v, dict) and str(v.get("t") or "") > lim:
+            by[n] = v
+    fresh = sum(1 for v in by.values() if v.get("t") == iso(now))
+    res = {"at": iso(now) if fresh >= 5 else old.get("at"), "src": "Nasdaq", "by": by}
+    if fresh < 5:   # nouvel essai dans 2 h, pas à chaque passage
+        res["next"] = iso(now + dt.timedelta(hours=2))
+        res["at"] = res["at"] or iso(now)
+        res["fail"] = (why or "trop peu de réponses")[:80]
     json.dump(res, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     return res
 
