@@ -51,7 +51,7 @@ def main():
     for k, L in (F.get("stocktwits") or {}).items():
         for t in L or []:
             if NOW - ts(t.get("t")) <= 24 * 3600e3:
-                add(str(k).upper(), t.get("fr"))
+                add(str(k).upper(), t.get("o_fr") or t.get("fr"))   # l'original anglais, comme pour les tweets suivis
     out = {}
     for k, a in agg.items():
         tot = a["pos"] + a["neg"]
