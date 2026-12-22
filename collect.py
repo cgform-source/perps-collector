@@ -193,6 +193,8 @@ def x_feed():
         r = guest("Compte X secondaire connecté : tweets récents des comptes suivis." if lg else "Mode invité : tweets des comptes suivis seulement. Ajoute X_AUTH_TOKEN et X_CT0 pour les tweets récents.")
         if lg:
             r["source"] = "compte secondaire"
+        if CFG.get("x_lecture") is False:
+            r["source"], r["note"] = "arrêté (compte suspendu par X)", "Lecture de X arrêtée. Dépêches officielles : FinancialJuice, Watcher Guru, ZeroHedge."
         return r
     since = (dt.datetime.utcnow() - dt.timedelta(days=2)).strftime("%Y-%m-%d")
     accs, tickers = CFG.get("x_accounts", []), CFG.get("tickers", [])

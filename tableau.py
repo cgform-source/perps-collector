@@ -247,6 +247,8 @@ def status(F, ST):
     xt = iso(xg.get("x_ok_at"))
     motif = (xg.get("x_refus") or {}).get("motif")
     xerr = None if (xt and NOW - xt < 3 * H) else ("X refuse les lectures" + (" : " + str(motif) if motif else ""))[:160]
+    if (jload("config.json", {}) or {}).get("x_lecture") is False:
+        xerr = "Lecture arrêtée : compte suspendu par X. Les dépêches officielles prennent le relais"
     dep = (jload("data/depeches.json", {}) or {}).get("src") or {}
     dpt = max([iso(v.get("ok")) or 0 for v in dep.values() if isinstance(v, dict)] + [0]) or None
     dko = [k for k, v in dep.items() if isinstance(v, dict) and v.get("err")]
@@ -270,6 +272,8 @@ def status(F, ST):
     for k, name, t, err, lim in rows:
         age = (NOW - t) / 60000 if t else None
         lvl = "ok" if (t and age <= lim and not err) else ("vieux" if t and not err else "erreur")
+        if k == "x" and err and err.startswith("Lecture arrêtée"):
+            lvl = "vieux"  # arrêt voulu : orange, pas rouge
         out.append({"k": k, "name": name, "at": t, "err": err, "lvl": lvl, "lim": lim})
     return out
 

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 const WF = s => typeof s === 'string' ? s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '') : s;
 const REP = (k, v) => WF(v);
 const cfg = JSON.parse(fs.readFileSync('config.json', 'utf8'));
+if (cfg.x_lecture === false) { console.log('lecture de X arrêtée (config.json, x_lecture)'); process.exit(0); }
 const s = new Scraper({ rateLimitStrategy: new ErrorRateLimitStrategy() });
 // Compte secondaire facultatif (cookies) : donne les tweets les plus RÉCENTS au lieu des tweets « populaires » montrés aux visiteurs.
 const LOGGED = !!(process.env.X_AUTH_TOKEN && process.env.X_CT0);

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 const WF = s => typeof s === 'string' ? s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '') : s;
 const REP = (k, v) => WF(v);
 const user = process.argv[2];
+if (JSON.parse(fs.readFileSync('config.json', 'utf8')).x_lecture === false) { console.log('lecture de X arrêtée (config.json, x_lecture)'); process.exit(0); }
 const s = new Scraper();
 let logged = false;
 if (process.env.X_AUTH_TOKEN && process.env.X_CT0) { try { await s.setCookies([`auth_token=${process.env.X_AUTH_TOKEN.trim()}; Domain=.x.com; Path=/; Secure; HttpOnly`, `ct0=${process.env.X_CT0.trim()}; Domain=.x.com; Path=/; Secure`]); logged = await Promise.race([s.isLoggedIn(), new Promise(r => setTimeout(() => r(false), 15000))]); } catch (e) {} }
