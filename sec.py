@@ -36,10 +36,24 @@ PROFILS = [
 if os.environ.get("SEC_UA", "").strip():
     PROFILS.insert(0, {"User-Agent": os.environ["SEC_UA"].strip(), "Accept-Encoding": "gzip, deflate"})
 ETAT = {"ok": None, "why": ""}
+# 22 déc. 2026 : la SEC refuse les serveurs de GitHub (identité non déclarée). Sans secret SEC_UA, on passe par le relais
+# Cloudflare du tableau de bord, qui lit déjà les annonces officielles avec l'identité déclarée : plus aucune demande refusée.
+RELAIS = "" if os.environ.get("SEC_UA", "").strip() else "https://perps-flash.cryptoradar-pilot.workers.dev/sec?p="
+
+
+def _par_relais(u, limit=None):
+    import urllib.parse
+    p = re.sub(r"^https://(?:data|www)\.sec\.gov/", "", u)
+    if not re.match(r"(?:submissions/CIK\d{10}\.json|Archives/edgar/data/\d+/\d{18}/[^/]+)$", p):
+        raise ValueError("adresse non prévue par le relais")
+    with urllib.request.urlopen(urllib.request.Request(RELAIS + urllib.parse.quote(p, safe=""), headers={"User-Agent": "perps-collector"}), timeout=30) as r:
+        return r.read() if limit is None else r.read(limit)
 
 
 def _lire(u, limit=None):
     import gzip, zlib, urllib.error
+    if RELAIS:
+        return _par_relais(u, limit)
     ordre = ([ETAT["ok"]] if ETAT["ok"] is not None else []) + [i for i in range(len(PROFILS)) if i != ETAT["ok"]]
     last = None
     for i in ordre:
@@ -162,7 +176,7 @@ def main():
             json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
         return
     cik, last = None, None
-    for ua in ("PerpsCollector collecteur@users.noreply.github.com", "perps-collector/1.0 (contact: collecteur@users.noreply.github.com)"):
+    for ua in () if RELAIS else ("PerpsCollector collecteur@users.noreply.github.com", "perps-collector/1.0 (contact: collecteur@users.noreply.github.com)"):
         UA["User-Agent"] = ua
         for u in ("https://www.sec.gov/files/company_tickers.json", "https://www.sec.gov/files/company_tickers_exchange.json"):
             try:
@@ -180,7 +194,7 @@ def main():
     if not cik:
         try:
             cik = {k: int(v) for k, v in json.load(open(os.path.join(D, "sec_cik.json"))).items()}
-            print("sec : liste officielle bloquée, liste enregistrée utilisée (", len(cik), "sociétés )")
+            print("sec : liste enregistrée utilisée (", len(cik), "sociétés )", "· par le relais" if RELAIS else "")
         except Exception:
             cik = None
     if not cik:
@@ -195,12 +209,13 @@ def main():
         c0 = next(cik[t] for t in TICK if cik.get(t))
         get(f"https://data.sec.gov/submissions/CIK{c0:010d}.json")
     except Exception as e:
-        if "403" in str(e):
+        if "403" in str(e) or RELAIS:
+            ETAT["why"] = ETAT["why"] or (f"Le relais ne répond pas ({type(e).__name__} {getattr(e, 'code', '')})".replace(" )", ")") if RELAIS else "Accès refusé (403)")
             F = json.load(open(FEED))
-            F["sec"] = {"at": NOW, "by": (old.get("by") or {}), "ev": (old.get("ev") or []), "errors": {"SEC": "accès refusé aux serveurs de GitHub (403)"}, "blocked": True, "why": ETAT["why"]}
+            F["sec"] = {"at": NOW, "by": (old.get("by") or {}), "ev": (old.get("ev") or []), "errors": {"SEC": "relais sans réponse" if RELAIS else "accès refusé aux serveurs de GitHub (403)"}, "blocked": True, "why": ETAT["why"]}
             json.dump(F, open(FEED, "w"), ensure_ascii=False, separators=(",", ":"))
             keep(F["sec"])
-            print("sec : accès refusé (403) :", ETAT["why"][:160])
+            print("sec : pas de réponse :", ETAT["why"][:160])
             return
     by, errs, ev = {}, {}, []
     SEEN = os.path.join(D, "sec_seen.json")
