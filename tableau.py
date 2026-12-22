@@ -242,14 +242,20 @@ def status(F, ST):
         return iso(v)
     e = F.get("errors") or {}
     st_err = [k for k in e if k.startswith("stocktwits:")]
-    xl = ((F.get("x") or {}).get("latest")) or []
-    xt = max([iso(t.get("t")) or 0 for t in xl if isinstance(t, dict)] + [0]) or None
-    xerr = None if (xt and NOW - xt < 3 * H) else (str(e.get("x_guest") or "aucun tweet récent")[:120])
+    # vraie lecture de X : heure de la dernière lecture réussie (et non l'heure des alertes ajoutées par danger.py dans le flux)
+    xg = jload("data/x_guest.json", {}) or {}
+    xt = iso(xg.get("x_ok_at"))
+    motif = (xg.get("x_refus") or {}).get("motif")
+    xerr = None if (xt and NOW - xt < 3 * H) else ("X refuse les lectures" + (" : " + str(motif) if motif else ""))[:160]
+    dep = (jload("data/depeches.json", {}) or {}).get("src") or {}
+    dpt = max([iso(v.get("ok")) or 0 for v in dep.values() if isinstance(v, dict)] + [0]) or None
+    dko = [k for k, v in dep.items() if isinstance(v, dict) and v.get("err")]
     rows = [
         ["collecteur", "Collecteur", at(F.get("generated")), None, 20],
         ["proj", "Projections et verdicts", at((F.get("proj") or {}).get("at")), None, 30],
         ["danger", "Alertes", at(F.get("danger_at")), None, 30],
         ["x", "X (comptes suivis)", xt, xerr, 120],
+        ["depeches", "Dépêches (FinancialJuice, Watcher Guru, ZeroHedge)", dpt, (", ".join(dko) + " en panne") if dko else None, 45],
         ["stocktwits", "StockTwits", at(F.get("generated")), (str(len(st_err)) + " fil(s) en erreur") if st_err else None, 30],
         ["presse", "Presse (Google News)", at((F.get("gnews") or {}).get("at")), None, 90],
         ["sec", "Documents officiels SEC", at((F.get("sec") or {}).get("at")), ((F.get("sec") or {}).get("why") or None), 180],

@@ -158,6 +158,17 @@ def x_feed():
             g = json.load(open("data/x_guest.json", encoding="utf-8"))
         except Exception:
             g = {"tweets": []}
+        if not isinstance(g.get("tweets"), list):
+            g["tweets"] = []
+        try:  # dépêches officielles, lues sans compte (FinancialJuice, Watcher Guru, ZeroHedge) : elles prennent le relais quand X refuse
+            import depeches
+            dep, det = depeches.collecte()
+            g["tweets"] += [{"h": r["h"], "fol": 0, "t": r["t"], "eng": 0, "url": r["url"], "fr": r["fr"], "tag": tag(r["fr"]), "via": "site"} for r in depeches.melange(g["tweets"], dep)]
+            ko = {k: v.get("err") for k, v in det.items() if v.get("err")}
+            if ko:
+                OUT["errors"]["depeches"] = str(ko)[:200]
+        except Exception as e:
+            OUT["errors"]["depeches"] = f"{type(e).__name__}: {e}"[:120]
         tick = {}
         for t in g.get("tweets", []):
             for tk in set(re.findall(r"\$([A-Z]{2,6})\b", t["fr"])):
@@ -783,7 +794,25 @@ def fed():
             ts = dt.datetime(y, mo, day, h, m, tzinfo=ZoneInfo("America/New_York")).astimezone(dt.timezone.utc)
         except Exception:
             continue
+        # le compte rendu d'une réunion passée n'est pas une décision de taux : son titre ne doit contenir ni « FOMC » ni « taux »
+        # (la page prend le premier titre qui en contient pour « Prochaine décision de la Fed »)
+        if re.search(r"Minutes", title, re.I):
+            title = "Compte rendu de la Fed (Minutes)"
+        elif re.fullmatch(r"\s*FOMC Meeting\s*", title, re.I):
+            title = "Décision de la Fed (FOMC Meeting)"
         out.append({"title": title, "when": ts.strftime("%Y-%m-%dT%H:%M:%SZ"), "type": e.get("type"), "desc": (e.get("description") or "")[:160]})
+    # décisions de taux : dates officielles de la Fed (liste de trader.py), 14 h à New York ; le site de la Fed ne les met
+    # dans son calendrier que quelques semaines avant, et la page affichait alors la date des Minutes à la place
+    try:
+        import trader
+        deja = {x["when"][:10] for x in out if re.search(r"FOMC", x["title"])}
+        for d in trader._FOMC:
+            y, mo, da = map(int, d.split("-"))
+            ts = dt.datetime(y, mo, da, 14, 0, tzinfo=ZoneInfo("America/New_York")).astimezone(dt.timezone.utc)
+            if ts.strftime("%Y-%m-%d") not in deja:
+                out.append({"title": "Décision de la Fed (FOMC Meeting)", "when": ts.strftime("%Y-%m-%dT%H:%M:%SZ"), "type": "FOMC", "desc": "Décision de taux de la Fed"})
+    except Exception as e:
+        OUT["errors"]["fed_dates"] = f"{type(e).__name__}: {e}"[:120]
     # inflation US (CPI) : calendrier officiel du BLS, 8 h 30 heure de New York
     CPI = ["2026-12-10", "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10",
            "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"]

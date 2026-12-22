@@ -13,16 +13,38 @@ const LOGGED = !!(process.env.X_AUTH_TOKEN && process.env.X_CT0);
 let LOGGED_OK = false;
 if (LOGGED) { try { await s.setCookies([`auth_token=${process.env.X_AUTH_TOKEN.trim()}; Domain=.x.com; Path=/; Secure; HttpOnly`, `ct0=${process.env.X_CT0.trim()}; Domain=.x.com; Path=/; Secure`]); LOGGED_OK = await Promise.race([s.isLoggedIn(), new Promise(r => setTimeout(() => r(false), 15000))]); } catch (e) { console.log('cookies refusés', String(e).slice(0, 160)); } console.log('compte X secondaire connecté :', LOGGED_OK); }
 const out = { at: new Date().toISOString(), tweets: [], errors: {} };
+// 22 déc. 2026 : X refuse la plupart des lectures depuis le 10 déc. au soir. On note le motif donné par X
+// (code HTTP, lecture concernée, numéro et phrase de X, quota restant), jamais d'en-tête ni de cookie.
+const statut = e => +((e && e.response && e.response.status) || (/Response status: (\d{3})/.exec(String(e)) || [])[1] || 0);
+const errS = e => {
+  try {
+    const st = statut(e); if (!st) return String(e).slice(0, 160);
+    const r = (e && e.response) || {}, d = e && e.data, H = k => { try { return r.headers.get(k); } catch (_) { return null; } };
+    const op = (/graphql\/[^/]+\/(\w+)/.exec(String(r.url || '')) || [])[1];
+    const er = d && typeof d === 'object' && Array.isArray(d.errors) ? d.errors[0] : null;
+    const tx = er ? 'code ' + (er.code == null ? '?' : er.code) + ' : ' + String(er.message || '') : typeof d === 'string' && d.trim() ? d.replace(/<[^>]*>/g, ' ') : 'réponse vide';
+    const lim = H('x-rate-limit-limit'), rem = H('x-rate-limit-remaining');
+    return (st + (op ? ' ' + op : '') + ' · ' + tx.replace(/\s+/g, ' ').trim().slice(0, 130) + (lim ? ' · quota ' + rem + '/' + lim : '')).slice(0, 200);
+  } catch (_) { return String(e).slice(0, 160); }
+};
+// deux refus d'accès de suite (401 ou 403) : X n'accepte pas ce compte en ce moment. On arrête ce passage au lieu
+// d'insister 28 fois ; le passage suivant (15 min) réessaie avec deux lectures.
+let REFUS = 0;
+const X_OK = () => { REFUS = 0; out.x_ok = (out.x_ok || 0) + 1; out.x_ok_at = new Date().toISOString(); };
+const X_KO = e => { const st = statut(e); if (st === 401 || st === 403) { REFUS++; out.x_refus = { at: new Date().toISOString(), motif: errS(e) }; } };
 // 7 déc. : les recherches X renvoyaient 0 tweet depuis des jours (X exige maintenant un identifiant de transaction).
 // Session de recherche séparée avec cet identifiant ; si elle échoue, on garde la session normale.
 let sx = s;
-if (LOGGED_OK) { try { const s2 = new Scraper({ rateLimitStrategy: new ErrorRateLimitStrategy(), experimental: { xClientTransactionId: true } });
+// 22 déc. : recherche coupée (0 résultat depuis le 28 nov.) ; mettre RECHERCHE à true si la bibliothèque la répare
+const RECHERCHE = false;
+if (LOGGED_OK && RECHERCHE) { try { const s2 = new Scraper({ rateLimitStrategy: new ErrorRateLimitStrategy(), experimental: { xClientTransactionId: true } });
   await s2.setCookies([`auth_token=${process.env.X_AUTH_TOKEN.trim()}; Domain=.x.com; Path=/; Secure; HttpOnly`, `ct0=${process.env.X_CT0.trim()}; Domain=.x.com; Path=/; Secure`]); sx = s2; out.search_tid = true;
 } catch (e) { out.errors.search_tid = String(e).slice(0, 120); } }
 let PREF = { vip: [], hidden: [] };
 let prevAll = {}; try { prevAll = JSON.parse(fs.readFileSync('data/x_guest.json', 'utf8')); } catch (e) {}
 // X limite à ~50 lectures par quart d'heure : les comptes d'actualité ne sont relus qu'un passage sur deux
-let SKIP_NEWS = LOGGED_OK && Math.floor(Date.now() / 900000) % 2 === 1 && (prevAll.tweets || []).length > 0;
+out.x_ok_at = prevAll.x_ok_at || null; out.news_ok_at = prevAll.news_ok_at || null;  // dernières lectures réussies
+let SKIP_NEWS = LOGGED_OK && Math.floor(Date.now() / 900000) % 2 === 1 && (prevAll.tweets || []).length > 0 && Date.now() - (Date.parse(out.news_ok_at) || 0) < 25 * 60e3;
 
 function mergeInflu() {
   const seen = new Set(out.influ.map(t => t.url)), lim = Date.now() - 30 * 86400e3;
@@ -36,7 +58,7 @@ const BULL = /\b(beat|surge|soar|jump|rall(y|ies)|upgrade|record|bullish|breakou
 const tag = t => { const b = BULL.test(t), r = BEAR.test(t); return b && !r ? 'bull' : r && !b ? 'bear' : 'mix'; };
 // 6 déc. : avec le compte connecté, UNE recherche « from:a OR from:b … » couvre tous les comptes d'actualité à chaque passage
 // (1 lecture au lieu de 9) : plus de passage sauté, une info de Kobeissi ou DeItaone arrive en 15 min au plus au lieu de 30
-if (LOGGED_OK && (cfg.x_accounts || []).length) {
+if (LOGGED_OK && RECHERCHE && (cfg.x_accounts || []).length) {
   try {
     const q = '(' + cfg.x_accounts.map(h => 'from:' + h).join(' OR ') + ') -filter:replies';
     const r = await Promise.race([sx.fetchSearchTweets(q, 40, SearchMode.Latest), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 15000))]);
@@ -55,7 +77,9 @@ if (SKIP_NEWS && !out.news_search) out.tweets = prevAll.tweets;
 // 7 déc. : le compte secondaire sert aussi à la voie rapide (Cloudflare, ~8 lectures par quart d'heure).
 // X accorde environ 50 lectures de fil par quart d'heure : le collecteur s'arrête à 28 pour ne jamais lui couper l'accès.
 const BUDGET = LOGGED_OK ? 28 : Infinity; let nRead = 0;
+const LUS = new Set();  // comptes d'actualité vraiment lus à ce passage
 for (const a of (SKIP_NEWS ? [] : cfg.x_accounts || [])) {
+  if (REFUS >= 2) break;
   nRead++;
   try {
     let n = 0; const NMAX = String(a).toLowerCase() === 'elonmusk' ? 20 : 12;
@@ -65,13 +89,19 @@ for (const a of (SKIP_NEWS ? [] : cfg.x_accounts || [])) {
         url: t.permanentUrl || `https://x.com/${a}/status/${t.id}`, fr: t.text.slice(0, 400), tag: tag(t.text) });
       if (++n >= NMAX) break;
     }
-  } catch (e) { out.errors[a] = String(e).slice(0, 160); }
+    X_OK(); LUS.add(String(a).toLowerCase()); out.news_ok_at = out.x_ok_at;
+  } catch (e) { out.errors[a] = errS(e); X_KO(e); }
   await new Promise(r => setTimeout(r, 1500));
 }
 // Archive des tweets des comptes d'actualité (30 jours) pour mesurer leur effet sur les prix ; fichier séparé, le flux n'est pas modifié
 try {
   let arc = []; try { arc = JSON.parse(fs.readFileSync('data/news_archive.json', 'utf8')).tweets || []; } catch (e) {}
   const seenA = new Set(arc.map(t => t.url)), limA = Date.now() - 30 * 86400e3;
+  if (!SKIP_NEWS) {
+    const vus = new Set(out.tweets.map(t => t.url)), lim18 = Date.now() - 18 * 36e5;
+    for (const t of [...(prevAll.tweets || []), ...arc])
+      if (t && t.url && t.t && !vus.has(t.url) && !LUS.has(String(t.h).toLowerCase()) && Date.parse(t.t) > lim18) { vus.add(t.url); out.tweets.push(t); }
+  }
   for (const t of out.tweets) if (t.url && !seenA.has(t.url)) { seenA.add(t.url); arc.push(t); }
   arc = arc.filter(t => Date.parse(t.t) > limA).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 6000);
   fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/news_archive.json', JSON.stringify({ at: new Date().toISOString(), tweets: arc }, REP));
@@ -127,7 +157,7 @@ function mkRow(t, a) {
 // ~11 recherches suffisent pour toute la liste : chaque compte est vu à chaque passage (15 min) au lieu de toutes les 4-5 h.
 // Les comptes dont la recherche a échoué retombent dans la lecture compte par compte ci-dessous.
 const covered = new Set();
-if (LOGGED_OK) {
+if (LOGGED_OK && RECHERCHE) {
   const groups = []; let cur = [];
   const qOf = g => '(' + g.map(h => 'from:' + h).join(' OR ') + ') -filter:replies';
   for (const h of INF) { const nx = [...cur, h]; if (qOf(nx).length > 480 && cur.length) { groups.push(cur); cur = [h]; } else cur = nx; }
@@ -157,7 +187,9 @@ if (LOGGED_OK) {
 const direct = covered.size ? [...new Set([...slice.filter(h => !covered.has(h.toLowerCase())), ...order.slice(0, 8)])] : slice;
 for (const a of direct) {
   if (nRead >= BUDGET) { if (!hot.includes(a)) out.rot_next = a; out.budget_stop = a; break; }
+  if (REFUS >= 2) break;
   nRead++;
+  const rotAvant = out.rot_next;
   if (!hot.includes(a)) { const k = order.indexOf(a); out.rot_next = order[(k + 1) % order.length]; }
   try {
     let n = 0;
@@ -180,7 +212,8 @@ for (const a of direct) {
       out.influ.push(row);
       if (++n >= (LOGGED_OK ? 20 : 10)) break;
     }
-  } catch (e) { out.errors['influ:' + a] = String(e).slice(0, 160); if (/status: 429|Too Many Requests|Rate limit exceeded/i.test(String(e).split('| headers')[0])) { rateHit = true; } }
+    X_OK();
+  } catch (e) { out.errors['influ:' + a] = errS(e); X_KO(e); if (REFUS) out.rot_next = rotAvant; if (/status: 429|Too Many Requests|Rate limit exceeded/i.test(String(e).split('| headers')[0])) { rateHit = true; } }
   if (rateHit) { if (!hot.includes(a)) out.rot_next = a; out.errors.rate_limit = 'limite X atteinte, reprise au prochain passage (à @' + a + ')'; break; }
   await new Promise(r => setTimeout(r, 1200));
 }
