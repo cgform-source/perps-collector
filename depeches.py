@@ -2,10 +2,10 @@
 
 X refuse presque toutes les lectures du compte secondaire depuis le 10 déc. au soir : ces flux publics prennent le relais.
 - FinancialJuice : flux RSS officiel (dépêches de marché en direct)
-- Watcher Guru : aperçu public de sa vraie chaîne Telegram
+- Watcher Guru : son compte Bluesky officiel (l'identifiant est son nom de domaine, vérifié par Bluesky). Mêmes messages que sur Telegram,
+  à la même seconde ; Telegram n'est plus lu, ses conditions interdisent la lecture par un programme
 - ZeroHedge : flux RSS officiel de son site
-Ne pas ajouter les chaînes Telegram « WalterBloomberg », « TheKobeissiLetter » et « zerohedge » : Telegram les signale
-comme fausses. Chaque source est indépendante : si l'une ne répond pas, ses dépêches déjà lues restent (18 h).
+Ne jamais lire de chaîne Telegram. Chaque source est indépendante : si l'une ne répond pas, ses dépêches déjà lues restent (18 h).
 """
 import datetime as dt
 import html
@@ -60,29 +60,34 @@ def rss(txt, h, coupe="", garde=None):
     return out
 
 
-def telegram(txt, h):
+WG_ID = "did:plc:3h2ole6by5d5l6wz3ijrixz4"   # identité permanente du compte ; le nom de domaine watcher.guru la confirme (enregistrement _atproto)
+
+
+def bluesky(txt, h, ident, nom):
+    """Messages d'un compte Bluesky (lecture publique et sans compte). Seuls ceux du bon compte, au nom de domaine vérifié, sont gardés."""
     out = []
-    for w in txt.split("tgme_widget_message_wrap")[1:]:
-        i = re.search(r'data-post="([A-Za-z0-9_]+/\d+)"', w)
-        t = re.search(r'<time datetime="([^"]+)"', w)
-        x = re.search(r'js-message_text"[^>]*>(.*?)</div>', w, re.S)
-        if not (i and t and x):
+    for f in json.loads(txt).get("feed") or []:
+        p = f.get("post") or {}
+        a, r = p.get("author") or {}, p.get("record") or {}
+        if f.get("reason") or a.get("did") != ident or a.get("handle") != nom:
             continue
-        tx = _net(x.group(1))
+        tx = _net(r.get("text"))
         tx = re.sub(r"\n?\s*(?:Source:\s*WG News Terminal|@WatcherGuru)\s*(?=\n|$)", "", tx, flags=re.I).strip()
         tx = re.sub(r"^(?:JUST IN|BREAKING|NEW|UPDATE)\s*:\s*", "", tx, flags=re.I).strip()
         try:
-            q = dt.datetime.fromisoformat(t.group(1)).astimezone(dt.timezone.utc)
+            q = dt.datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", str(r.get("createdAt"))).replace("Z", "+00:00")).astimezone(dt.timezone.utc)
         except Exception:
             continue
-        if len(tx) >= 12:
-            out.append({"h": h, "t": q.strftime("%Y-%m-%dT%H:%M:%SZ"), "url": "https://t.me/" + i.group(1), "fr": tx[:400]})
+        k = str(p.get("uri") or "").rsplit("/", 1)[-1]
+        if len(tx) >= 12 and k:
+            out.append({"h": h, "t": q.strftime("%Y-%m-%dT%H:%M:%SZ"), "url": f"https://bsky.app/profile/{nom}/post/{k}", "fr": tx[:400]})
     return out
 
 
 SOURCES = [
     ("FinancialJuice", "https://www.financialjuice.com/feed.ashx?xy=rss", lambda s: rss(s, "FinancialJuice", "FinancialJuice:")),
-    ("WatcherGuru", "https://t.me/s/WatcherGuru", lambda s: telegram(s, "WatcherGuru")),
+    ("WatcherGuru", "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=" + WG_ID + "&limit=60&filter=posts_no_replies",
+     lambda s: bluesky(s, "WatcherGuru", WG_ID, "watcher.guru")),
     ("zerohedge", "https://cms.zerohedge.com/fullrss2.xml", lambda s: rss(s, "zerohedge", garde=ZH_RUB)),
 ]
 
@@ -99,7 +104,9 @@ def collecte(maintenant=None, lecteur=lire, chemin=F_DEP):
         avant = json.load(open(chemin, encoding="utf-8"))
     except Exception:
         avant = {}
-    etat, rows = dict(avant.get("src") or {}), []
+    etat, rows, connus = dict(avant.get("src") or {}), [], [r for r in (avant.get("rows") or []) if isinstance(r, dict)]
+    # changement de source : une dépêche déjà connue par son ancien lien Telegram garde ce lien (sinon la même info passerait pour une nouvelle)
+    tg = {(r.get("h"), cle(r.get("fr"))) for r in connus if str(r.get("url")).startswith("https://t.me/")}
     for h, url, fn in SOURCES:
         e = dict(etat.get(h) or {})
         try:
@@ -108,11 +115,11 @@ def collecte(maintenant=None, lecteur=lire, chemin=F_DEP):
                 raise ValueError("aucune dépêche lisible")
             e.update(ok=now.strftime("%Y-%m-%dT%H:%M:%SZ"), n=len(L))
             e.pop("err", None)
-            rows += L
+            rows += [r for r in L if (h, cle(r["fr"])) not in tg]
         except Exception as ex:
             e["err"] = f"{type(ex).__name__} {getattr(ex, 'code', '') or str(ex)[:60]}".strip()[:90]
         etat[h] = e
-    rows += [r for r in (avant.get("rows") or []) if isinstance(r, dict)]
+    rows += connus
     vus, out, nb = set(), [], {}
     for r in sorted(rows, key=lambda r: str(r.get("t")), reverse=True):
         k = r.get("url")
