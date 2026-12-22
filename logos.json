@@ -2,1249 +2,1026 @@
  "lus": 170,
  "mesures": {
   "0G": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.491,
-   "plein": 0.269,
-   "sombre": 0.0
+   "plein": 0.266,
+   "sombre": 0
   },
   "2Z": {
    "clair": 0.43,
-   "coins_vides": 4,
-   "lum": 0.612,
+   "lum": 0.611,
    "plein": 0.393,
    "sombre": 0.098
   },
   "AAVE": {
-   "clair": 0.143,
-   "coins_vides": 4,
-   "lum": 0.559,
-   "plein": 0.74,
-   "sombre": 0.0
+   "clair": 0.149,
+   "lum": 0.56,
+   "plein": 0.738,
+   "sombre": 0
   },
   "ACE": {
    "clair": 0.895,
-   "coins_vides": 2,
    "lum": 0.806,
    "plein": 0.298,
-   "sombre": 0.0
+   "sombre": 0
   },
   "ADA": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.192,
-   "plein": 0.149,
-   "sombre": 1.0
+   "clair": 0,
+   "lum": 0.191,
+   "plein": 0.156,
+   "sombre": 1
   },
   "AERO": {
-   "clair": 0.916,
-   "coins_vides": 4,
+   "clair": 0.915,
    "lum": 0.849,
-   "plein": 0.79,
-   "sombre": 0.029
+   "plein": 0.785,
+   "sombre": 0.031
   },
   "AIXBT": {
-   "clair": 0.141,
-   "coins_vides": 4,
-   "lum": 0.333,
-   "plein": 0.792,
-   "sombre": 0.519
+   "clair": 0.139,
+   "lum": 0.331,
+   "plein": 0.791,
+   "sombre": 0.526
   },
   "ALGO": {
    "clair": 0.114,
-   "coins_vides": 4,
-   "lum": 0.12,
-   "plein": 0.784,
-   "sombre": 0.864
+   "lum": 0.119,
+   "plein": 0.788,
+   "sombre": 0.866
   },
   "ALT": {
    "clair": 0.019,
-   "coins_vides": 4,
    "lum": 0.52,
-   "plein": 0.54,
-   "sombre": 0.0
+   "plein": 0.541,
+   "sombre": 0
   },
   "ANIME": {
-   "clair": 0.618,
-   "coins_vides": 4,
-   "lum": 0.668,
-   "plein": 0.789,
-   "sombre": 0.0
+   "clair": 0.613,
+   "lum": 0.667,
+   "plein": 0.787,
+   "sombre": 0
   },
   "APE": {
    "clair": 0.275,
-   "coins_vides": 4,
-   "lum": 0.48,
+   "lum": 0.476,
    "plein": 0.79,
-   "sombre": 0.023
+   "sombre": 0.027
   },
   "APT": {
    "clair": 0.432,
-   "coins_vides": 4,
-   "lum": 0.437,
-   "plein": 0.769,
-   "sombre": 0.543
+   "lum": 0.439,
+   "plein": 0.766,
+   "sombre": 0.533
   },
   "AR": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.137,
-   "plein": 0.27,
-   "sombre": 1.0
+   "plein": 0.272,
+   "sombre": 1
   },
   "ARB": {
-   "clair": 0.293,
-   "coins_vides": 4,
-   "lum": 0.428,
-   "plein": 0.79,
-   "sombre": 0.536
+   "clair": 0.294,
+   "lum": 0.43,
+   "plein": 0.785,
+   "sombre": 0.531
   },
   "ASTER": {
-   "clair": 0.798,
-   "coins_vides": 4,
+   "clair": 0.797,
    "lum": 0.7,
-   "plein": 0.791,
-   "sombre": 0.172
+   "plein": 0.792,
+   "sombre": 0.173
   },
   "ATOM": {
-   "clair": 0.019,
-   "coins_vides": 4,
-   "lum": 0.222,
-   "plein": 0.79,
-   "sombre": 0.801
+   "clair": 0.018,
+   "lum": 0.221,
+   "plein": 0.785,
+   "sombre": 0.803
   },
   "AVAX": {
-   "clair": 0.171,
-   "coins_vides": 4,
+   "clair": 0.17,
    "lum": 0.493,
    "plein": 0.788,
-   "sombre": 0.0
+   "sombre": 0
   },
   "AVNT": {
-   "clair": 0.172,
-   "coins_vides": 4,
+   "clair": 0.175,
    "lum": 0.355,
-   "plein": 0.794,
-   "sombre": 0.0
+   "plein": 0.793,
+   "sombre": 0.002
   },
   "AXS": {
-   "clair": 0.127,
-   "coins_vides": 4,
+   "clair": 0.128,
    "lum": 0.386,
-   "plein": 0.79,
-   "sombre": 0.0
+   "plein": 0.789,
+   "sombre": 0
   },
   "AZTEC": {
-   "clair": 0.17,
-   "coins_vides": 4,
-   "lum": 0.209,
-   "plein": 0.778,
-   "sombre": 0.79
+   "clair": 0.168,
+   "lum": 0.207,
+   "plein": 0.785,
+   "sombre": 0.792
   },
   "BABY": {
-   "clair": 0.167,
-   "coins_vides": 4,
+   "clair": 0.168,
    "lum": 0.165,
-   "plein": 0.791,
+   "plein": 0.792,
    "sombre": 0.808
   },
   "BANANA": {
-   "clair": 0.076,
-   "coins_vides": 0,
-   "lum": 0.105,
-   "plein": 1.0,
-   "sombre": 0.837
+   "clair": 0.075,
+   "lum": 0.104,
+   "plein": 1,
+   "sombre": 0.838
   },
   "BCH": {
-   "clair": 0.202,
-   "coins_vides": 4,
+   "clair": 0.2,
    "lum": 0.659,
-   "plein": 0.79,
-   "sombre": 0.0
+   "plein": 0.785,
+   "sombre": 0
   },
   "BERA": {
-   "clair": 0.175,
-   "coins_vides": 4,
-   "lum": 0.431,
-   "plein": 0.79,
-   "sombre": 0.0
+   "clair": 0.18,
+   "lum": 0.433,
+   "plein": 0.785,
+   "sombre": 0
   },
   "BIGTIME": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.0,
-   "plein": 0.505,
-   "sombre": 1.0
+   "clair": 0,
+   "lum": 0,
+   "plein": 0.502,
+   "sombre": 1
   },
   "BIO": {
-   "clair": 0.242,
-   "coins_vides": 4,
+   "clair": 0.243,
    "lum": 0.391,
-   "plein": 0.792,
-   "sombre": 0.0
+   "plein": 0.789,
+   "sombre": 0.001
   },
   "BLUR": {
-   "clair": 0.009,
-   "coins_vides": 4,
-   "lum": 0.135,
-   "plein": 0.791,
-   "sombre": 0.787
+   "clair": 0.008,
+   "lum": 0.134,
+   "plein": 0.79,
+   "sombre": 0.785
   },
   "BNB": {
-   "clair": 1.0,
-   "coins_vides": 4,
-   "lum": 0.785,
-   "plein": 0.79,
-   "sombre": 0.0
+   "clair": 1,
+   "lum": 0.786,
+   "plein": 0.789,
+   "sombre": 0
   },
   "BOME": {
    "clair": 0.027,
-   "coins_vides": 4,
-   "lum": 0.407,
-   "plein": 0.79,
-   "sombre": 0.113
+   "lum": 0.406,
+   "plein": 0.785,
+   "sombre": 0.111
   },
   "BRETT": {
    "clair": 0.361,
-   "coins_vides": 4,
-   "lum": 0.505,
+   "lum": 0.504,
    "plein": 0.605,
-   "sombre": 0.033
+   "sombre": 0.035
   },
   "BSV": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.751,
-   "plein": 0.79,
-   "sombre": 0.0
+   "plein": 0.789,
+   "sombre": 0
   },
   "BTC": {
-   "clair": 1.0,
-   "coins_vides": 4,
-   "lum": 0.693,
-   "plein": 0.789,
-   "sombre": 0.0
+   "clair": 1,
+   "lum": 0.692,
+   "plein": 0.788,
+   "sombre": 0
   },
   "CAKE": {
-   "clair": 0.099,
-   "coins_vides": 4,
-   "lum": 0.516,
-   "plein": 0.717,
-   "sombre": 0.191
+   "clair": 0.096,
+   "lum": 0.514,
+   "plein": 0.724,
+   "sombre": 0.206
   },
   "CASHCAT": {
-   "clair": 0.227,
-   "coins_vides": 4,
-   "lum": 0.504,
-   "plein": 0.309,
-   "sombre": 0.004
+   "clair": 0.223,
+   "lum": 0.502,
+   "plein": 0.314,
+   "sombre": 0.003
   },
   "CC": {
-   "clair": 0.057,
-   "coins_vides": 4,
-   "lum": 0.333,
-   "plein": 0.448,
-   "sombre": 0.177
+   "clair": 0.069,
+   "lum": 0.338,
+   "plein": 0.503,
+   "sombre": 0.232
   },
   "CELO": {
-   "clair": 0.782,
-   "coins_vides": 4,
-   "lum": 0.746,
-   "plein": 0.79,
-   "sombre": 0.211
+   "clair": 0.781,
+   "lum": 0.745,
+   "plein": 0.785,
+   "sombre": 0.21
   },
   "CFX": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.094,
-   "plein": 0.178,
-   "sombre": 1.0
+   "plein": 0.229,
+   "sombre": 1
   },
   "CHIP": {
-   "clair": 0.049,
-   "coins_vides": 4,
-   "lum": 0.108,
-   "plein": 0.79,
-   "sombre": 0.838
+   "clair": 0.05,
+   "lum": 0.113,
+   "plein": 0.791,
+   "sombre": 0.824
   },
   "COMP": {
-   "clair": 0.162,
-   "coins_vides": 4,
+   "clair": 0.163,
    "lum": 0.151,
-   "plein": 0.79,
-   "sombre": 0.799
+   "plein": 0.789,
+   "sombre": 0.798
   },
   "CRV": {
-   "clair": 0.619,
-   "coins_vides": 4,
-   "lum": 0.632,
+   "clair": 0.616,
+   "lum": 0.629,
    "plein": 0.69,
-   "sombre": 0.082
+   "sombre": 0.087
   },
   "DASH": {
-   "clair": 0.256,
-   "coins_vides": 4,
-   "lum": 0.589,
-   "plein": 0.788,
-   "sombre": 0.0
+   "clair": 0.257,
+   "lum": 0.59,
+   "plein": 0.781,
+   "sombre": 0
   },
   "DOGE": {
-   "clair": 0.822,
-   "coins_vides": 4,
-   "lum": 0.72,
-   "plein": 0.79,
+   "clair": 0.821,
+   "lum": 0.721,
+   "plein": 0.785,
    "sombre": 0.01
   },
   "DOT": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.226,
-   "plein": 0.357,
-   "sombre": 0.0
+   "plein": 0.379,
+   "sombre": 0
   },
   "DYDX": {
    "clair": 0.091,
-   "coins_vides": 4,
    "lum": 0.217,
-   "plein": 0.962,
-   "sombre": 0.867
+   "plein": 0.963,
+   "sombre": 0.868
   },
   "DYM": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.128,
-   "plein": 0.364,
-   "sombre": 1.0
+   "plein": 0.362,
+   "sombre": 1
   },
   "EIGEN": {
    "clair": 0.802,
-   "coins_vides": 0,
    "lum": 0.822,
-   "plein": 1.0,
+   "plein": 1,
    "sombre": 0.173
   },
   "ENA": {
    "clair": 0.114,
-   "coins_vides": 4,
-   "lum": 0.235,
-   "plein": 0.788,
-   "sombre": 0.862
+   "lum": 0.236,
+   "plein": 0.792,
+   "sombre": 0.865
   },
   "ENS": {
-   "clair": 0.366,
-   "coins_vides": 4,
+   "clair": 0.367,
    "lum": 0.545,
-   "plein": 0.265,
-   "sombre": 0.0
+   "plein": 0.264,
+   "sombre": 0
   },
   "ETC": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.465,
-   "plein": 0.284,
-   "sombre": 0.0
+   "plein": 0.308,
+   "sombre": 0
   },
   "ETH": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.255,
    "plein": 0.154,
-   "sombre": 0.668
+   "sombre": 0.663
   },
   "ETHFI": {
-   "clair": 0.044,
-   "coins_vides": 4,
-   "lum": 0.476,
-   "plein": 0.201,
-   "sombre": 0.0
+   "clair": 0.043,
+   "lum": 0.477,
+   "plein": 0.203,
+   "sombre": 0
   },
   "FARTCOIN": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.083,
-   "plein": 0.791,
-   "sombre": 0.99
+   "clair": 0,
+   "lum": 0.087,
+   "plein": 0.792,
+   "sombre": 0.985
   },
   "FET": {
-   "clair": 0.058,
-   "coins_vides": 0,
+   "clair": 0.053,
    "lum": 0.209,
    "plein": 0.991,
    "sombre": 0.921
   },
   "FIL": {
-   "clair": 0.102,
-   "coins_vides": 4,
+   "clair": 0.103,
    "lum": 0.522,
    "plein": 0.787,
-   "sombre": 0.0
+   "sombre": 0
   },
   "FOGO": {
-   "clair": 0.103,
-   "coins_vides": 0,
+   "clair": 0.102,
    "lum": 0.427,
-   "plein": 1.0,
-   "sombre": 0.0
+   "plein": 1,
+   "sombre": 0
   },
   "GALA": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.023,
-   "plein": 0.187,
-   "sombre": 1.0
+   "clair": 0,
+   "lum": 0.022,
+   "plein": 0.188,
+   "sombre": 1
   },
   "GAS": {
-   "clair": 1.0,
-   "coins_vides": 4,
-   "lum": 0.68,
-   "plein": 0.102,
-   "sombre": 0.0
+   "clair": 1,
+   "lum": 0.679,
+   "plein": 0.103,
+   "sombre": 0
   },
   "GMT": {
-   "clair": 0.802,
-   "coins_vides": 4,
-   "lum": 0.646,
-   "plein": 0.792,
-   "sombre": 0.126
+   "clair": 0.793,
+   "lum": 0.645,
+   "plein": 0.79,
+   "sombre": 0.124
   },
   "GMX": {
-   "clair": 0.796,
-   "coins_vides": 4,
-   "lum": 0.866,
-   "plein": 0.79,
-   "sombre": 0.011
+   "clair": 0.793,
+   "lum": 0.865,
+   "plein": 0.785,
+   "sombre": 0.01
   },
   "GOAT": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.05,
+   "clair": 0,
+   "lum": 0.051,
    "plein": 0.796,
-   "sombre": 0.976
+   "sombre": 0.973
   },
   "GRAM": {
-   "clair": 0.257,
-   "coins_vides": 4,
+   "clair": 0.253,
    "lum": 0.663,
-   "plein": 0.778,
-   "sombre": 0.0
+   "plein": 0.785,
+   "sombre": 0
   },
   "GRASS": {
-   "clair": 0.882,
-   "coins_vides": 0,
-   "lum": 0.744,
-   "plein": 1.0,
+   "clair": 0.881,
+   "lum": 0.743,
+   "plein": 1,
    "sombre": 0.097
   },
   "GRIFFAIN": {
    "clair": 0.067,
-   "coins_vides": 4,
    "lum": 0.072,
-   "plein": 0.791,
-   "sombre": 0.903
+   "plein": 0.792,
+   "sombre": 0.897
   },
   "HBAR": {
    "clair": 0.103,
-   "coins_vides": 4,
    "lum": 0.106,
-   "plein": 0.79,
-   "sombre": 0.89
+   "plein": 0.789,
+   "sombre": 0.882
   },
   "HEMI": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.51,
-   "plein": 0.723,
-   "sombre": 0.0
+   "plein": 0.724,
+   "sombre": 0
   },
   "HMSTR": {
-   "clair": 0.533,
-   "coins_vides": 4,
-   "lum": 0.622,
-   "plein": 0.789,
-   "sombre": 0.0
+   "clair": 0.526,
+   "lum": 0.619,
+   "plein": 0.791,
+   "sombre": 0
   },
   "HYPE": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.897,
-   "plein": 0.432,
-   "sombre": 0.0
+   "plein": 0.431,
+   "sombre": 0
   },
   "HYPER": {
    "clair": 0.188,
-   "coins_vides": 4,
    "lum": 0.484,
-   "plein": 0.789,
-   "sombre": 0.0
+   "plein": 0.79,
+   "sombre": 0
   },
   "ICP": {
-   "clair": 0.137,
-   "coins_vides": 4,
+   "clair": 0.133,
    "lum": 0.483,
-   "plein": 0.212,
-   "sombre": 0.0
+   "plein": 0.214,
+   "sombre": 0.001
   },
   "IMX": {
    "clair": 0.12,
-   "coins_vides": 4,
-   "lum": 0.128,
-   "plein": 0.79,
-   "sombre": 0.849
+   "lum": 0.127,
+   "plein": 0.789,
+   "sombre": 0.851
   },
   "INIT": {
    "clair": 0.042,
-   "coins_vides": 4,
    "lum": 0.042,
    "plein": 0.794,
    "sombre": 0.955
   },
   "INJ": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.307,
-   "plein": 0.421,
-   "sombre": 0.0
+   "plein": 0.42,
+   "sombre": 0
   },
   "IO": {
-   "clair": 1.0,
-   "coins_vides": 4,
-   "lum": 1.0,
+   "clair": 1,
+   "lum": 1,
    "plein": 0.154,
-   "sombre": 0.0
+   "sombre": 0
   },
   "IOTA": {
-   "clair": 0.147,
-   "coins_vides": 4,
-   "lum": 0.168,
-   "plein": 0.79,
-   "sombre": 0.788
+   "clair": 0.146,
+   "lum": 0.169,
+   "plein": 0.789,
+   "sombre": 0.787
   },
   "JTO": {
    "clair": 0.191,
-   "coins_vides": 4,
-   "lum": 0.2,
-   "plein": 0.792,
+   "lum": 0.201,
+   "plein": 0.788,
    "sombre": 0.762
   },
   "JUP": {
-   "clair": 1.0,
-   "coins_vides": 4,
-   "lum": 0.771,
-   "plein": 0.363,
-   "sombre": 0.0
+   "clair": 1,
+   "lum": 0.766,
+   "plein": 0.389,
+   "sombre": 0
   },
   "KAITO": {
-   "clair": 0.211,
-   "coins_vides": 4,
-   "lum": 0.183,
-   "plein": 0.79,
+   "clair": 0.212,
+   "lum": 0.184,
+   "plein": 0.785,
    "sombre": 0.766
   },
   "KAS": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.81,
    "plein": 0.783,
-   "sombre": 0.0
+   "sombre": 0
   },
   "LAYER": {
    "clair": 0.166,
-   "coins_vides": 4,
    "lum": 0.359,
-   "plein": 0.791,
-   "sombre": 0.0
+   "plein": 0.792,
+   "sombre": 0
   },
   "LDO": {
    "clair": 0.921,
-   "coins_vides": 4,
-   "lum": 0.713,
-   "plein": 0.79,
-   "sombre": 0.0
+   "lum": 0.714,
+   "plein": 0.789,
+   "sombre": 0
   },
   "LINEA": {
-   "clair": 0.906,
-   "coins_vides": 0,
+   "clair": 0.907,
    "lum": 0.717,
-   "plein": 0.969,
-   "sombre": 0.078
+   "plein": 1,
+   "sombre": 0.082
   },
   "LINK": {
-   "clair": 0.26,
-   "coins_vides": 4,
-   "lum": 0.517,
-   "plein": 0.79,
-   "sombre": 0.0
+   "clair": 0.264,
+   "lum": 0.518,
+   "plein": 0.785,
+   "sombre": 0
   },
   "LIT": {
-   "clair": 0.15,
-   "coins_vides": 4,
-   "lum": 0.153,
-   "plein": 0.79,
-   "sombre": 0.827
+   "clair": 0.151,
+   "lum": 0.151,
+   "plein": 0.785,
+   "sombre": 0.83
   },
   "LTC": {
-   "clair": 0.179,
-   "coins_vides": 4,
-   "lum": 0.46,
-   "plein": 0.791,
-   "sombre": 0.0
+   "clair": 0.18,
+   "lum": 0.461,
+   "plein": 0.785,
+   "sombre": 0
   },
   "MANTA": {
-   "clair": 0.151,
-   "coins_vides": 4,
+   "clair": 0.15,
    "lum": 0.535,
-   "plein": 0.264,
-   "sombre": 0.0
+   "plein": 0.262,
+   "sombre": 0
   },
   "ME": {
    "clair": 0.854,
-   "coins_vides": 4,
    "lum": 0.884,
-   "plein": 0.791,
-   "sombre": 0.0
+   "plein": 0.792,
+   "sombre": 0
   },
   "MEGA": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.098,
-   "plein": 0.424,
-   "sombre": 1.0
+   "plein": 0.421,
+   "sombre": 1
   },
   "MELANIA": {
-   "clair": 0.339,
-   "coins_vides": 4,
-   "lum": 0.41,
-   "plein": 0.792,
-   "sombre": 0.383
+   "clair": 0.337,
+   "lum": 0.408,
+   "plein": 0.79,
+   "sombre": 0.387
   },
   "MEME": {
-   "clair": 0.426,
-   "coins_vides": 4,
-   "lum": 0.474,
+   "clair": 0.428,
+   "lum": 0.473,
    "plein": 0.662,
    "sombre": 0.221
   },
   "MERL": {
-   "clair": 0.155,
-   "coins_vides": 4,
-   "lum": 0.438,
-   "plein": 0.792,
-   "sombre": 0.004
+   "clair": 0.157,
+   "lum": 0.44,
+   "plein": 0.793,
+   "sombre": 0
   },
   "MET": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.411,
-   "plein": 0.392,
-   "sombre": 0.0
+   "plein": 0.391,
+   "sombre": 0
   },
   "MINA": {
-   "clair": 0.277,
-   "coins_vides": 0,
+   "clair": 0.274,
    "lum": 0.418,
-   "plein": 1.0,
-   "sombre": 0.623
+   "plein": 1,
+   "sombre": 0.625
   },
   "MNT": {
-   "clair": 0.602,
-   "coins_vides": 4,
-   "lum": 0.654,
-   "plein": 0.384,
-   "sombre": 0.0
+   "clair": 0.601,
+   "lum": 0.653,
+   "plein": 0.383,
+   "sombre": 0
   },
   "MON": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.488,
-   "plein": 0.421,
-   "sombre": 0.0
+   "plein": 0.431,
+   "sombre": 0
   },
   "MOODENG": {
-   "clair": 0.246,
-   "coins_vides": 0,
-   "lum": 0.433,
-   "plein": 1.0,
-   "sombre": 0.152
+   "clair": 0.245,
+   "lum": 0.431,
+   "plein": 1,
+   "sombre": 0.158
   },
   "MORPHO": {
    "clair": 0.192,
-   "coins_vides": 4,
    "lum": 0.516,
-   "plein": 0.79,
-   "sombre": 0.0
+   "plein": 0.789,
+   "sombre": 0
   },
   "MOVE": {
    "clair": 0.753,
-   "coins_vides": 4,
    "lum": 0.567,
-   "plein": 0.79,
+   "plein": 0.785,
    "sombre": 0.216
   },
   "NEAR": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.0,
-   "plein": 0.168,
-   "sombre": 1.0
+   "clair": 0,
+   "lum": 0,
+   "plein": 0.165,
+   "sombre": 1
   },
   "NEO": {
-   "clair": 0.661,
-   "coins_vides": 4,
-   "lum": 0.634,
-   "plein": 0.291,
-   "sombre": 0.0
+   "clair": 0.658,
+   "lum": 0.633,
+   "plein": 0.323,
+   "sombre": 0
   },
   "NIL": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.072,
-   "plein": 0.253,
-   "sombre": 1.0
+   "plein": 0.26,
+   "sombre": 1
   },
   "NOT": {
-   "clair": 0.095,
-   "coins_vides": 0,
+   "clair": 0.096,
    "lum": 0.096,
-   "plein": 1.0,
+   "plein": 1,
    "sombre": 0.894
   },
   "NXPC": {
-   "clair": 0.539,
-   "coins_vides": 4,
-   "lum": 0.648,
+   "clair": 0.537,
+   "lum": 0.646,
    "plein": 0.796,
    "sombre": 0.017
   },
   "ONDO": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.0,
-   "plein": 0.436,
-   "sombre": 1.0
+   "clair": 0,
+   "lum": 0,
+   "plein": 0.434,
+   "sombre": 1
   },
   "OP": {
-   "clair": 0.096,
-   "coins_vides": 4,
-   "lum": 0.306,
-   "plein": 0.79,
-   "sombre": 0.0
+   "clair": 0.099,
+   "lum": 0.307,
+   "plein": 0.785,
+   "sombre": 0
   },
   "ORDI": {
-   "clair": 0.233,
-   "coins_vides": 4,
-   "lum": 0.235,
-   "plein": 0.786,
-   "sombre": 0.743
+   "clair": 0.234,
+   "lum": 0.236,
+   "plein": 0.785,
+   "sombre": 0.742
   },
   "PAXG": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.76,
-   "plein": 0.472,
-   "sombre": 0.0
+   "plein": 0.5,
+   "sombre": 0
   },
   "PENDLE": {
    "clair": 0.783,
-   "coins_vides": 4,
-   "lum": 0.725,
-   "plein": 0.792,
-   "sombre": 0.179
+   "lum": 0.723,
+   "plein": 0.787,
+   "sombre": 0.188
   },
   "PENGU": {
-   "clair": 0.937,
-   "coins_vides": 4,
-   "lum": 0.88,
+   "clair": 0.938,
+   "lum": 0.879,
    "plein": 0.792,
-   "sombre": 0.021
+   "sombre": 0.024
   },
   "POL": {
-   "clair": 0.165,
-   "coins_vides": 4,
-   "lum": 0.471,
-   "plein": 0.778,
-   "sombre": 0.0
+   "clair": 0.164,
+   "lum": 0.469,
+   "plein": 0.785,
+   "sombre": 0
   },
   "POLYX": {
    "clair": 0.684,
-   "coins_vides": 4,
-   "lum": 0.778,
-   "plein": 0.796,
-   "sombre": 0.048
+   "lum": 0.777,
+   "plein": 0.795,
+   "sombre": 0.05
   },
   "PONS": {
-   "clair": 0.845,
-   "coins_vides": 4,
-   "lum": 0.719,
+   "clair": 0.842,
+   "lum": 0.717,
    "plein": 0.359,
    "sombre": 0.001
   },
   "POPCAT": {
-   "clair": 0.3,
-   "coins_vides": 4,
-   "lum": 0.425,
-   "plein": 0.695,
-   "sombre": 0.339
+   "clair": 0.297,
+   "lum": 0.423,
+   "plein": 0.714,
+   "sombre": 0.342
   },
   "PROVE": {
    "clair": 0.851,
-   "coins_vides": 4,
    "lum": 0.885,
-   "plein": 0.787,
-   "sombre": 0.0
+   "plein": 0.785,
+   "sombre": 0
   },
   "PUMP": {
-   "clair": 0.89,
-   "coins_vides": 4,
+   "clair": 0.891,
    "lum": 0.888,
-   "plein": 0.791,
-   "sombre": 0.0
+   "plein": 0.792,
+   "sombre": 0
   },
   "PURR": {
-   "clair": 0.687,
-   "coins_vides": 3,
-   "lum": 0.712,
+   "clair": 0.682,
+   "lum": 0.711,
    "plein": 0.546,
-   "sombre": 0.132
+   "sombre": 0.136
   },
   "PYTH": {
    "clair": 0.155,
-   "coins_vides": 4,
-   "lum": 0.215,
-   "plein": 0.789,
+   "lum": 0.216,
+   "plein": 0.786,
    "sombre": 0.821
   },
   "RENDER": {
    "clair": 0.146,
-   "coins_vides": 4,
    "lum": 0.334,
-   "plein": 0.79,
-   "sombre": 0.002
+   "plein": 0.789,
+   "sombre": 0.024
   },
   "RESOLV": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.0,
-   "plein": 0.748,
-   "sombre": 1.0
+   "clair": 0.704,
+   "lum": 0.672,
+   "plein": 0.745,
+   "sombre": 0.147
   },
   "REZ": {
-   "clair": 0.372,
-   "coins_vides": 0,
+   "clair": 0.373,
    "lum": 0.32,
-   "plein": 1.0,
-   "sombre": 0.574
+   "plein": 1,
+   "sombre": 0.573
   },
   "RSR": {
    "clair": 0.162,
-   "coins_vides": 4,
    "lum": 0.169,
-   "plein": 0.79,
-   "sombre": 0.819
+   "plein": 0.788,
+   "sombre": 0.808
   },
   "RUNE": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.727,
-   "plein": 0.124,
-   "sombre": 0.0
+   "plein": 0.131,
+   "sombre": 0
   },
   "S": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.961,
-   "plein": 0.518,
-   "sombre": 0.0
+   "plein": 0.521,
+   "sombre": 0
   },
   "SAGA": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.999,
-   "plein": 0.452,
-   "sombre": 0.0
+   "plein": 0.453,
+   "sombre": 0
   },
   "SAND": {
-   "clair": 0.252,
-   "coins_vides": 4,
-   "lum": 0.617,
-   "plein": 0.79,
-   "sombre": 0.0
+   "clair": 0.255,
+   "lum": 0.618,
+   "plein": 0.785,
+   "sombre": 0
   },
   "SEI": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.225,
-   "plein": 0.561,
-   "sombre": 0.0
+   "plein": 0.562,
+   "sombre": 0.006
   },
   "SKR": {
-   "clair": 0.249,
-   "coins_vides": 4,
-   "lum": 0.263,
-   "plein": 0.79,
-   "sombre": 0.713
+   "clair": 0.253,
+   "lum": 0.265,
+   "plein": 0.785,
+   "sombre": 0.712
   },
   "SKY": {
-   "clair": 0.585,
-   "coins_vides": 4,
-   "lum": 0.62,
-   "plein": 0.637,
-   "sombre": 0.0
+   "clair": 0.582,
+   "lum": 0.619,
+   "plein": 0.635,
+   "sombre": 0
   },
   "SNX": {
    "clair": 0.156,
-   "coins_vides": 4,
-   "lum": 0.165,
-   "plein": 0.79,
-   "sombre": 0.808
+   "lum": 0.166,
+   "plein": 0.782,
+   "sombre": 0.806
   },
   "SOL": {
-   "clair": 0.045,
-   "coins_vides": 4,
-   "lum": 0.113,
-   "plein": 0.79,
-   "sombre": 0.787
+   "clair": 0.047,
+   "lum": 0.115,
+   "plein": 0.785,
+   "sombre": 0.786
   },
   "SOPH": {
-   "clair": 1.0,
-   "coins_vides": 4,
-   "lum": 1.0,
+   "clair": 1,
+   "lum": 1,
    "plein": 0.158,
-   "sombre": 0.0
+   "sombre": 0
   },
   "SPX": {
-   "clair": 0.765,
-   "coins_vides": 4,
+   "clair": 0.766,
    "lum": 0.628,
-   "plein": 0.741,
-   "sombre": 0.113
+   "plein": 0.753,
+   "sombre": 0.112
   },
   "STABLE": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.967,
    "plein": 0.422,
-   "sombre": 0.0
+   "sombre": 0
   },
   "STBL": {
-   "clair": 0.099,
-   "coins_vides": 4,
+   "clair": 0.095,
    "lum": 0.537,
    "plein": 0.33,
-   "sombre": 0.0
+   "sombre": 0
   },
   "STRK": {
-   "clair": 0.191,
-   "coins_vides": 4,
+   "clair": 0.189,
    "lum": 0.289,
-   "plein": 0.79,
-   "sombre": 0.694
+   "plein": 0.789,
+   "sombre": 0.696
   },
   "STX": {
-   "clair": 0.151,
-   "coins_vides": 4,
-   "lum": 0.438,
-   "plein": 0.79,
-   "sombre": 0.0
+   "clair": 0.152,
+   "lum": 0.437,
+   "plein": 0.785,
+   "sombre": 0
   },
   "SUI": {
-   "clair": 0.188,
-   "coins_vides": 4,
+   "clair": 0.184,
    "lum": 0.653,
-   "plein": 0.79,
-   "sombre": 0.0
+   "plein": 0.785,
+   "sombre": 0
   },
   "SUPER": {
-   "clair": 0.648,
-   "coins_vides": 0,
+   "clair": 0.646,
    "lum": 0.492,
-   "plein": 1.0,
-   "sombre": 0.316
+   "plein": 1,
+   "sombre": 0.314
   },
   "SUSHI": {
-   "clair": 0.778,
-   "coins_vides": 4,
+   "clair": 0.78,
    "lum": 0.721,
-   "plein": 0.716,
-   "sombre": 0.084
+   "plein": 0.714,
+   "sombre": 0.083
   },
   "SYRUP": {
-   "clair": 0.147,
-   "coins_vides": 4,
+   "clair": 0.146,
    "lum": 0.617,
-   "plein": 0.79,
-   "sombre": 0.0
+   "plein": 0.785,
+   "sombre": 0
   },
   "TAO": {
-   "clair": 0.904,
-   "coins_vides": 0,
-   "lum": 0.903,
-   "plein": 1.0,
+   "clair": 0.899,
+   "lum": 0.902,
+   "plein": 1,
    "sombre": 0.087
   },
   "TIA": {
-   "clair": 0.197,
-   "coins_vides": 0,
-   "lum": 0.428,
-   "plein": 1.0,
-   "sombre": 0.0
+   "clair": 0.198,
+   "lum": 0.426,
+   "plein": 1,
+   "sombre": 0
   },
   "TNSR": {
-   "clair": 0.167,
-   "coins_vides": 4,
-   "lum": 0.163,
-   "plein": 0.791,
-   "sombre": 0.822
+   "clair": 0.165,
+   "lum": 0.161,
+   "plein": 0.792,
+   "sombre": 0.823
   },
   "TRB": {
-   "clair": 0.095,
-   "coins_vides": 4,
-   "lum": 0.086,
-   "plein": 0.79,
-   "sombre": 0.884
+   "clair": 0.094,
+   "lum": 0.085,
+   "plein": 0.785,
+   "sombre": 0.886
   },
   "TRUMP": {
-   "clair": 0.429,
-   "coins_vides": 4,
-   "lum": 0.45,
-   "plein": 0.792,
-   "sombre": 0.426
+   "clair": 0.428,
+   "lum": 0.449,
+   "plein": 0.79,
+   "sombre": 0.429
   },
   "TRX": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.233,
-   "plein": 0.675,
-   "sombre": 0.0
+   "plein": 0.677,
+   "sombre": 0
   },
   "TURBO": {
-   "clair": 0.746,
-   "coins_vides": 4,
-   "lum": 0.714,
-   "plein": 0.787,
-   "sombre": 0.061
+   "clair": 0.742,
+   "lum": 0.711,
+   "plein": 0.785,
+   "sombre": 0.063
   },
   "UMA": {
-   "clair": 0.114,
-   "coins_vides": 4,
-   "lum": 0.496,
-   "plein": 0.79,
-   "sombre": 0.0
+   "clair": 0.102,
+   "lum": 0.494,
+   "plein": 0.785,
+   "sombre": 0
   },
   "UNI": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.247,
-   "plein": 0.127,
-   "sombre": 0.0
+   "plein": 0.125,
+   "sombre": 0
   },
   "USELESS": {
-   "clair": 1.0,
-   "coins_vides": 4,
+   "clair": 1,
    "lum": 0.79,
-   "plein": 0.79,
-   "sombre": 0.0
+   "plein": 0.785,
+   "sombre": 0
   },
   "USUAL": {
-   "clair": 0.051,
-   "coins_vides": 4,
-   "lum": 0.109,
-   "plein": 0.774,
-   "sombre": 0.848
+   "clair": 0.267,
+   "lum": 0.298,
+   "plein": 0.78,
+   "sombre": 0.686
   },
   "VIRTUAL": {
-   "clair": 0.014,
-   "coins_vides": 4,
-   "lum": 0.508,
+   "clair": 0.017,
+   "lum": 0.507,
    "plein": 0.192,
-   "sombre": 0.0
+   "sombre": 0
   },
   "VVV": {
-   "clair": 0.888,
-   "coins_vides": 4,
-   "lum": 0.919,
-   "plein": 0.79,
-   "sombre": 0.0
+   "clair": 0.884,
+   "lum": 0.918,
+   "plein": 0.785,
+   "sombre": 0
   },
   "W": {
-   "clair": 0.302,
-   "coins_vides": 4,
-   "lum": 0.601,
-   "plein": 0.687,
-   "sombre": 0.0
+   "clair": 0.301,
+   "lum": 0.6,
+   "plein": 0.685,
+   "sombre": 0
   },
   "WCT": {
-   "clair": 0.186,
-   "coins_vides": 4,
-   "lum": 0.552,
+   "clair": 0.184,
+   "lum": 0.551,
    "plein": 0.79,
-   "sombre": 0.0
+   "sombre": 0
   },
   "WIF": {
-   "clair": 0.707,
-   "coins_vides": 0,
-   "lum": 0.636,
-   "plein": 1.0,
+   "clair": 0.705,
+   "lum": 0.633,
+   "plein": 1,
    "sombre": 0.038
   },
   "WLD": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.0,
-   "plein": 0.426,
-   "sombre": 1.0
+   "clair": 0,
+   "lum": 0,
+   "plein": 0.423,
+   "sombre": 1
   },
   "WLFI": {
-   "clair": 1.0,
-   "coins_vides": 4,
-   "lum": 0.68,
-   "plein": 0.094,
-   "sombre": 0.0
+   "clair": 1,
+   "lum": 0.679,
+   "plein": 0.093,
+   "sombre": 0
   },
   "XAI": {
-   "clair": 0.181,
-   "coins_vides": 4,
+   "clair": 0.18,
    "lum": 0.351,
-   "plein": 0.79,
-   "sombre": 0.802
+   "plein": 0.791,
+   "sombre": 0.804
   },
   "XLM": {
-   "clair": 0.0,
-   "coins_vides": 4,
-   "lum": 0.0,
-   "plein": 0.308,
-   "sombre": 1.0
+   "clair": 0,
+   "lum": 0,
+   "plein": 0.311,
+   "sombre": 1
   },
   "XMR": {
-   "clair": 0.27,
-   "coins_vides": 4,
-   "lum": 0.575,
-   "plein": 0.796,
-   "sombre": 0.0
+   "clair": 0.269,
+   "lum": 0.574,
+   "plein": 0.795,
+   "sombre": 0
   },
   "XPL": {
-   "clair": 1.0,
-   "coins_vides": 4,
-   "lum": 1.0,
-   "plein": 0.196,
-   "sombre": 0.0
+   "clair": 1,
+   "lum": 1,
+   "plein": 0.207,
+   "sombre": 0
   },
   "XRP": {
-   "clair": 0.0,
-   "coins_vides": 4,
+   "clair": 0,
    "lum": 0.157,
-   "plein": 0.229,
-   "sombre": 1.0
+   "plein": 0.226,
+   "sombre": 1
   },
   "XTEN": {
-   "clair": 0.0,
-   "coins_vides": 0,
-   "lum": 0.06,
-   "plein": 1.0,
-   "sombre": 0.888
+   "clair": 0,
+   "lum": 0.061,
+   "plein": 1,
+   "sombre": 0.887
   },
   "YGG": {
-   "clair": 0.135,
-   "coins_vides": 4,
-   "lum": 0.189,
-   "plein": 0.793,
-   "sombre": 0.808
+   "clair": 0.133,
+   "lum": 0.191,
+   "plein": 0.792,
+   "sombre": 0.807
   },
   "ZEC": {
-   "clair": 0.341,
-   "coins_vides": 4,
-   "lum": 0.29,
-   "plein": 0.789,
-   "sombre": 0.556
+   "clair": 0.343,
+   "lum": 0.292,
+   "plein": 0.786,
+   "sombre": 0.554
   },
   "ZEN": {
-   "clair": 0.504,
-   "coins_vides": 4,
-   "lum": 0.56,
-   "plein": 0.785,
-   "sombre": 0.329
+   "clair": 0.495,
+   "lum": 0.558,
+   "plein": 0.784,
+   "sombre": 0.331
   },
   "ZETA": {
-   "clair": 0.159,
-   "coins_vides": 4,
+   "clair": 0.161,
    "lum": 0.382,
-   "plein": 0.79,
-   "sombre": 0.0
+   "plein": 0.785,
+   "sombre": 0
   },
   "ZK": {
-   "clair": 0.829,
-   "coins_vides": 4,
+   "clair": 0.831,
    "lum": 0.821,
-   "plein": 0.79,
-   "sombre": 0.158
+   "plein": 0.787,
+   "sombre": 0.159
   },
   "ZORA": {
-   "clair": 0.194,
-   "coins_vides": 4,
-   "lum": 0.393,
+   "clair": 0.193,
+   "lum": 0.389,
    "plein": 0.793,
-   "sombre": 0.267
+   "sombre": 0.276
   },
   "ZRO": {
-   "clair": 0.094,
-   "coins_vides": 0,
+   "clair": 0.095,
    "lum": 0.103,
-   "plein": 1.0,
+   "plein": 1,
    "sombre": 0.888
   }
  },
- "noirs": [
-  "ADA",
-  "ALGO",
-  "AR",
-  "ATOM",
-  "AZTEC",
-  "BABY",
-  "BANANA",
-  "BIGTIME",
-  "BLUR",
-  "CFX",
-  "CHIP",
-  "COMP",
-  "DYDX",
-  "DYM",
-  "ENA",
-  "ETH",
-  "FARTCOIN",
-  "FET",
-  "GALA",
-  "GOAT",
-  "GRIFFAIN",
-  "HBAR",
-  "IMX",
-  "INIT",
-  "IOTA",
-  "JTO",
-  "KAITO",
-  "LIT",
-  "MEGA",
-  "NEAR",
-  "NIL",
-  "NOT",
-  "ONDO",
-  "ORDI",
-  "PYTH",
-  "RESOLV",
-  "RSR",
-  "SKR",
-  "SNX",
-  "SOL",
-  "STRK",
-  "TNSR",
-  "TRB",
-  "USUAL",
-  "WLD",
-  "XAI",
-  "XLM",
-  "XRP",
-  "XTEN",
-  "YGG",
-  "ZRO"
- ],
  "non_lus": [
   "kPEPE",
   "kSHIB",
