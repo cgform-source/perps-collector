@@ -30,3 +30,11 @@ Le collecteur essaie 3 outils open source à la suite (Scweet, puis twscrape, pu
 7. Pour récupérer **toute** la liste des comptes suivis par @analyserxxx : onglet Actions → « Liste des abonnements X (manuel) » → Run workflow → `analyserxxx`. Les comptes manquants sont ajoutés tout seuls à `config.json`. Le compte secondaire doit suivre les mêmes comptes ou simplement être connecté : la liste d’abonnements d’un compte public est lisible par n’importe quel compte connecté.
 
 Sans ce secret, tout le reste fonctionne quand même.
+
+## Module « Réseaux » (messages par actif)
+`reseaux.py` remplit le module sans aucun compte et sans lire X :
+- **StockTwits** : fil public des contributeurs reconnus et fil de chaque marché du tableau de bord ; les meilleurs messages restent 48 h ;
+- **Tree News** (flux public documenté) : vrais messages X et Truth Social de grands comptes, une lecture par heure ;
+- **Bluesky** (service officiel) : professionnels des marchés et grandes rédactions, toutes les 30 min.
+
+Chaque source se coupe dans `config.json` → `"reseaux": {"stocktwits": true, "tree": true, "bluesky": true}`.

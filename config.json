@@ -263,5 +263,10 @@
   "MavrosResearch"
  ],
  "influ_vip": [],
- "tok_hidden": []
+ "tok_hidden": [],
+ "reseaux": {
+  "stocktwits": true,
+  "tree": true,
+  "bluesky": true
+ }
 }

@@ -21,6 +21,12 @@ try:  # tokens masqués depuis le dashboard (bouton « Masquer »), ajoutés à 
 except Exception:
     pass
 
+try:  # flux précédent : les meilleurs messages des réseaux y sont repris (reseaux.py)
+    AVANT = json.load(open("data/feed.json", encoding="utf-8"))
+    AVANT = AVANT if isinstance(AVANT, dict) else {}
+except Exception:
+    AVANT = {}
+
 def get(url, timeout=25, headers=None):
     req = urllib.request.Request(url, headers={**UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -169,13 +175,23 @@ def x_feed():
                 OUT["errors"]["depeches"] = str(ko)[:200]
         except Exception as e:
             OUT["errors"]["depeches"] = f"{type(e).__name__}: {e}"[:120]
+        try:  # vrais messages X de grands comptes (par Tree News) et Bluesky : sans compte, sans lire X (reseaux.py)
+            import reseaux
+            deja = {t.get("url") for t in g["tweets"] if isinstance(t, dict)}
+            g["tweets"] += [{**r, "tag": tag(r["fr"])} for r in reseaux.messages(AVANT, CFG.get("reseaux") or {}, OUT["errors"]) if r["url"] not in deja]
+        except Exception as e:
+            OUT["errors"]["reseaux"] = f"{type(e).__name__}: {e}"[:120]
         tick = {}
         for t in g.get("tweets", []):
-            for tk in set(re.findall(r"\$([A-Z]{2,6})\b", t["fr"])):
+            for tk in set(re.findall(r"\$([A-Z]{2,6})\b", t["fr"])) | set(t.get("tk") or []):
                 tick.setdefault(tk, []).append(t)
+        for L in tick.values():  # la page n'en montre que 12 par actif : les plus récents d'abord
+            L.sort(key=lambda t: str(t.get("t") or ""), reverse=True)
+            del L[30:]
         acc = {}
         for t in g.get("tweets", []):
-            acc.setdefault(t["h"].lower(), []).append(t)
+            if not t.get("tk"):  # déjà rangé par actif : inutile de l'écrire deux fois
+                acc.setdefault(t["h"].lower(), []).append(t)
         if g.get("errors"):
             OUT["errors"]["x_guest"] = str(g["errors"])[:300]
         try:  # tweets des comptes suivis traduits en français (l'original reste dans o_fr), les plus récents d'abord
@@ -231,7 +247,14 @@ def x_feed():
 @section("stocktwits")
 def stocktwits():
     out = {}
-    for tk in CFG.get("tickers", []):
+    if (CFG.get("reseaux") or {}).get("stocktwits") is not False:
+        try:  # meilleurs messages de 48 h, pour tous les marchés du tableau de bord
+            import reseaux
+            out = reseaux.stocktwits(AVANT, OUT["errors"])
+        except Exception as e:
+            OUT["errors"]["stocktwits"] = f"{type(e).__name__}: {e}"[:120]
+            out = {}
+    for tk in [] if out else CFG.get("tickers", []):  # ancienne lecture : 15 derniers messages de quelques actifs
         try:
             # cryptos : StockTwits les nomme BTC.X, HYPE.X… ; sans « .X », ce sont des fonds ou d'autres sociétés (HYPE seul n'existe pas)
             sy = tk + ".X" if tk in ("BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI", "LINK", "AVAX") else tk
@@ -244,7 +267,7 @@ def stocktwits():
             OUT["errors"][f"stocktwits:{tk}"] = str(e)[:120]
     # traduction des posts de comptes suivis par au moins 500 abonnés (ceux que la page affiche), avec cache par lien
     try:
-        translate_rows([t for L in out.values() for t in L if (t.get("fol") or 0) >= 500], "stocktwits")
+        translate_rows([t for L in out.values() for t in L if (t.get("fol") or 0) >= 500], "stocktwits", 60)
     except Exception as e:
         OUT["errors"]["traduction_stocktwits"] = str(e)[:80]
     return out
@@ -323,8 +346,8 @@ def tr_fr(text):
         return None  # repère abîmé par la traduction : on laisse le dashboard traduire lui-même
     return out
 
-def translate_rows(rows, key):
-    """Traduit le champ fr (l'original passe dans o_fr), avec cache par lien."""
+def translate_rows(rows, key, maxi=25):
+    """Traduit le champ fr (l'original passe dans o_fr), avec cache par lien. Une ligne déjà traduite est laissée telle quelle."""
     path = "data/tr_cache.json"
     try:
         cache = json.load(open(path, encoding="utf-8"))
@@ -333,9 +356,9 @@ def translate_rows(rows, key):
     n = 0
     for t in rows:
         u, txt = t.get("url"), t.get("fr") or ""
-        if not u or not txt.strip():
+        if not u or not txt.strip() or t.get("o_fr"):
             continue
-        if u not in cache and n < 25:
+        if u not in cache and n < maxi:
             n += 1
             try:
                 v = tr_fr(txt)
@@ -376,6 +399,8 @@ def translate_influ(rows):
             OUT["errors"]["traduction"] = (f"{type(e).__name__} {getattr(e, 'code', '')}").strip()[:80]
             break
     keep = {t.get("url") for t in rows}
+    X_ = OUT.get("x") or {}  # les traductions des messages encore affichés ne sont plus refaites à chaque passage
+    keep |= {t.get("url") for L in [*(X_.get("accounts") or {}).values(), *(X_.get("tickers") or {}).values()] for t in L if isinstance(t, dict)}
     cache = {k: v for k, v in cache.items() if k in keep or "truth" in str(k)}
     json.dump(cache, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
