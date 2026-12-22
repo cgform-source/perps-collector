@@ -56,12 +56,14 @@ print("exemples StockTwits :")
 for s in ("NVDA", "SNDK", "GOLD", "BTC", "SP500"):
     for t in F["stocktwits"].get(s, [])[:5]:
         print("  ", s, "@" + t["h"], t["fol"], "♥", t["eng"], t["t"][5:16], "|", (t.get("fr") or "")[:120].replace("\n", " "))
-# alertes : mêmes entrées qu'en production, avant puis après
 json.dump(F, open("data/feed.json", "w", encoding="utf-8"), ensure_ascii=False)
-AL = lambda D: [(a.get("asset"), a.get("cat"), a.get("kind"), a.get("lvl") or a.get("sev")) for a in ((D.get("danger") or {}).get("alerts") or (D.get("danger") if isinstance(D.get("danger"), list) else []) or [])]
-print("alertes avant :", AL(AV)[:30])
+def al(D):
+    L = D.get("danger")
+    L = L.get("alerts") or L.get("rows") or [] if isinstance(L, dict) else L or []
+    return [" ".join(str(a.get(k)) for k in ("asset", "cat", "kind", "sev", "lvl") if a.get(k) is not None) for a in L if isinstance(a, dict)]
+print("alertes avant :", len(al(AV)), al(AV)[:40])
 lance("danger.py")
-print("alertes après :", AL(json.load(open("data/feed.json", encoding="utf-8")))[:30])
+print("alertes après :", len(al(json.load(open("data/feed.json", encoding="utf-8")))), al(json.load(open("data/feed.json", encoding="utf-8")))[:40])
 t0 = time.time(); lance("collect.py"); G = json.load(open("data/feed.json", encoding="utf-8")); G.setdefault("proj", AV.get("proj")); bilan(G, "DEUXIEME PASSAGE")
 E = json.load(open("data/reseaux.json", encoding="utf-8")); print("fils relus au 2e passage :", E["st"].get("_lus"))
 os.makedirs("research", exist_ok=True)

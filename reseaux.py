@@ -28,7 +28,7 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; perps-dashboard-collector/1.0)", "
 F_ETAT = "data/reseaux.json"
 CRYPTO = {"BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI", "LINK", "AVAX"}
 # marché du tableau de bord → fil StockTwits (les matières premières et les indices passent par leur fonds coté)
-FONDS = {"GOLD": "GLD", "SILVER": "SLV", "CL": "USO", "BRENTOIL": "BNO", "COPPER": "CPER", "NATGAS": "UNG", "SP500": "SPY", "XYZ100": "QQQ"}
+FONDS = {"GOLD": "GLD", "SILVER": "SLV", "CL": "USO", "BRENTOIL": "BNO", "COPPER": "CPER", "NATGAS": "UNG", "SP500": "SPY", "XYZ100": "QQQ", "SKHX": "SKHY"}
 BASE = ("NVDA AMD MU SNDK GOOGL META TSLA MSFT AAPL AMZN PLTR ANT AVGO BABA COIN COST CRWV HOOD INTC MSTR NBIS NFLX ORCL SPCX SKHX SKHY "
         "GOLD SILVER CL BRENTOIL COPPER NATGAS SP500 XYZ100 BTC ETH SOL HYPE XRP DOGE BNB SUI LINK AVAX").split()
 # nom reconnu dans un texte, quand le symbole n'est pas écrit avec le dollar (mêmes règles prudentes que la voie rapide)
@@ -167,7 +167,7 @@ def stocktwits(avant, erreurs, lecteur=lire, maintenant=None, pause=.35, e=None)
     for s, L in (avant.get("stocktwits") or {}).items():
         for r in L or []:
             r = connue(r)
-            if r:
+            if r and (r.get("fol") or 0) >= 300 and utile(str(r.get("o_fr") or r.get("fr") or "")):
                 vus[s][r["url"]] = r
 
     def ajoute(s, r):
