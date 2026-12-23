@@ -53,6 +53,32 @@ NOMS = {k: re.compile(v, 0 if k in ("AMD", "AAPL", "INTC", "ORCL", "CL", "SP500"
 CASH = re.compile(r"(?<![A-Za-z0-9$])\$([A-Za-z]{1,6})(?:\.X)?\b")
 PUB = re.compile(r"\b(?:join (?:us|my|our)|discord|telegram|whats\s?app|free trial|link in (?:my )?bio|dm me|sign up|subscribe|my (?:service|newsletter|group|room|course)|"
                  r"promo code|giveaway|airdrop|copy my trades|win rate|https?://t\.me)\b", re.I)
+# ---- 23 déc. : le message parle-t-il vraiment de ce marché, ou le cite-t-il seulement en étiquette ? (fonction sujet, même règle dans le relais perps-reseaux)
+SUJET = True  # config.json → "reseaux": {"sujet": false} pour revenir à l'ancien tri
+CASHTAG = re.compile(r"(?<![A-Za-z0-9$])\$([A-Za-z][A-Za-z0-9_]{0,7})(?:\.[XPCF])?\b")
+# marchés jamais suivis ici : s'ils sont nommés et pas celui de la page, le message est hors sujet
+AILLEURS = re.compile(r"\b(?:DAX|CAC\s?40|FTSE|Nikkei|Hang\s?Seng|KOSPI|Euro\s?Stoxx|Russell(?:\s?2000)?|Dow\s?Jones|EUR/?USD|USD/?JPY|GBP/?USD|DXY|forex)\b", re.I)
+GROSSIER = re.compile(r"\b(?:dicks?|cocks?|puss(?:y|ies)|cunts?|whores?|sluts?|retard(?:s|ed)?|rap(?:e|ed|ist))\b", re.I)  # messages injurieux
+VOISIN = {"BABA": re.compile(r"hang\s?seng", re.I), "SKHX": re.compile(r"kospi", re.I), "SKHY": re.compile(r"kospi", re.I)}
+# nom ou sigle écrit dans la phrase (sans dollar ni dièse)
+SIMPLE = {k: re.compile(v, 0 if k in ("SOL", "HYPE", "SUI") else re.I) for k, v in {
+    "BTC": r"\bBTC\b|\bbitcoin\b", "ETH": r"\bETH\b|\bether(?:eum)?\b", "SOL": r"\bSOL\b|\b[Ss]olana\b", "XRP": r"\bXRP\b|\bripple\b", "DOGE": r"\bdoge(?:coin)?\b", "BNB": r"\bBNB\b|\bbinance\b",
+    "HYPE": r"\bHYPE\b|\b[Hh]yperliquid\b", "SUI": r"\bSUI\b|\bSui\b", "LINK": r"\bchainlink\b", "AVAX": r"\bAVAX\b|\bavalanche\b", "GOLD": r"\bgold\b|\bGLD\b|\bXAU", "SILVER": r"\bsilver\b|\bSLV\b",
+    "CL": r"\bcrude\b|\boil\b|\bWTI\b|\bOPEC\b|\bUSO\b", "BRENTOIL": r"\bbrent\b|\bcrude\b|\boil\b|\bOPEC\b", "COPPER": r"\bcopper\b", "NATGAS": r"\bnat(?:ural)?\s?gas\b|\bUNG\b|\bLNG\b",
+    "SP500": r"\bS&P\b|\bSPX\b|\bSPY\b|\bWall Street\b|\bstock market\b|\b(?:US|U\.S\.)\s(?:stocks|equities)\b", "XYZ100": r"\bnasdaq\b|\bNDX\b|\bNQ\b|\bQQQ\b|\btech stocks\b"}.items()}
+# un message de secteur compte s'il cite le marché parmi ses 4 premiers symboles (6 au plus) et emploie un mot de ce secteur
+SECTEURS = [(set(a.split()), re.compile(b, re.I)) for a, b in (
+    ("NVDA AMD MU SNDK AVGO INTC SKHX SKHY", r"\bchips?\b|\bchipmakers?\b|\bsemis?\b|semiconductor|\bexport (?:curbs?|controls?|restrictions?)|\bDRAM\b|\bNAND\b|\bHBM\b|\bfoundry\b|\bGPUs?\b|\bmemory (?:prices?|stocks?|names?|chips?)\b"),
+    ("GOOGL META MSFT AMZN ORCL AAPL", r"\bhyperscalers?\b|\bcapex\b|\bbig tech\b|\bmag(?:nificent)?\s?(?:7|seven)\b"),
+    ("ANT CRWV NBIS PLTR ORCL", r"\bAI (?:export\w*|regulat\w+|bubble|spending|infrastructure|compute|trade|stocks?|names?|companies|labs?)\b|\bdata ?cent(?:er|re)s?\b|\bneoclouds?\b"),
+    ("BTC ETH SOL HYPE XRP DOGE BNB SUI LINK AVAX COIN MSTR", r"\bcryptos?\b|\bcryptocurrenc\w+|\bblockchains?\b|\bstablecoins?\b|\bdigital assets?\b|\baltcoins?\b"),
+    ("GOLD SILVER COPPER", r"\bprecious metals?\b|\bbullion\b|\bmetals\b|\bsafe haven"),
+    ("CL BRENTOIL NATGAS", r"\benergy\b|\bOPEC\b|\bIran\b|\bMiddle East\b|\bHormuz\b|\brefiner\w+|\bbarrels?\b"),
+    ("SP500 XYZ100", r"\bFed\b|\binflation\b|\bCPI\b|\bPCE\b|\bjob(?:s|less)?\b|\binterest rates?\b|\brate cuts?\b|\beconom\w+|\brecession\b|\bvolatility\b|\brally\b|\bbounce\b|\bsqueeze\b|\bbears?\b|\bbulls?\b|\bstocks\b|\bmarkets?\b"
+                     r"|\brebalanc\w+|\bhedge funds?\b|\byear[- ]end\b"))]
+# fonds et contrats du même marché : un message qui ne cite qu'eux parle bien de lui
+PROCHES = {"GOLD": "GDX GDXJ JNUG NUGT DUST SGOL", "SILVER": "SIL SILJ AGQ ZSL PSLV", "CL": "UCO SCO XLE XOP OIH", "BRENTOIL": "UCO SCO XLE XOP OIH", "NATGAS": "BOIL KOLD", "COPPER": "COPX FCX", "BTC": "IBIT GBTC FBTC BITO",
+           "ETH": "ETHA ETHE ETHB", "SP500": "SPXL SPXS SPXU IVV DIA IWM VIX UVXY VXX RSP QQQ", "XYZ100": "TQQQ SQQQ QQQM SPY SPX DIA IWM VIX"}
 GARDE_H, CALME_H = 48, 96
 # Bluesky : professionnels des marchés (tous leurs messages sur un marché suivi) et grandes rédactions
 BSKY = ("carlquintanilla.bsky.social mikezaccardi.bsky.social unusualwhales.bsky.social livesquawknews.bsky.social datatrekresearch.bsky.social peark.es "
@@ -151,6 +177,49 @@ def utile(texte):
     return len(re.sub(r"\s+", " ", t).strip()) >= 25 and len(CASH.findall(texte)) <= 8 and not PUB.search(texte)
 
 
+def siens(s):
+    """Les symboles StockTwits d'un marché : ETH, GLD et GC_F pour l'or…"""
+    L = {s, fil(s).replace(".X", "")} | {y for y, z in AUTRES.items() if z == s}
+    if s in ("CL", "BRENTOIL"):
+        L |= {"USO", "BNO", "CL_F", "WTI", "USOIL", "BZ_F"}
+    if s in ("SKHX", "SKHY"):
+        L |= {"SKHX", "SKHY"}
+    return {x.upper() for x in L}
+
+
+def sujet(s, texte):
+    """Le message parle-t-il vraiment du marché s ? Un simple symbole ajouté à la fin (« DAX's gorgeous uptrend $DAX $ETH.X ») ne suffit pas."""
+    if not SUJET:
+        return True
+    t = re.sub(r"https?://\S+", " ", str(texte or ""))
+    if GROSSIER.search(t):
+        return False
+    L = [(m.group(1).upper(), m.start(), m.end()) for m in CASHTAG.finditer(t)]
+    tags = list(dict.fromkeys(x[0] for x in L))
+    mots = re.sub(r"[#@][A-Za-z0-9_]+", " ", CASHTAG.sub(" ", t))
+    nom = SIMPLE.get(s) or NOMS.get(s)
+    if (nom and nom.search(mots)) or (s not in SIMPLE and re.search(r"(?<![$#A-Za-z])(?:" + s + "|" + fil(s) + r")\b", mots)):
+        return True  # nommé dans la phrase
+    own = siens(s)
+    if not own & set(tags) or AILLEURS.search(VOISIN[s].sub(" ", mots) if s in VOISIN else mots):
+        return False
+    if all(x in own or x in PROCHES.get(s, "").split() for x in tags):
+        return True  # seul marché cité
+    for x, _, b in L:
+        if x in own and re.match(r"\s*[:–-]\s*(?:\S+\s+){2}", t[b:b + 60].split("\n")[0]):
+            return True  # une ligne pour lui dans une liste (« 2. $META: … »)
+    rang = next(i for i, x in enumerate(tags) if x in own)
+    if rang < 4 and len(tags) <= 6 and any(s in a and b.search(mots) for a, b in SECTEURS):
+        return True  # message de son secteur
+    if L[0][0] in own:  # cité en premier : vrai sujet, sauf dans une liste de symboles
+        fin, k = L[0][2], 1
+        while k < len(L) and not re.search(r"[A-Za-z0-9]", t[fin:L[k][1]]):
+            fin, k = L[k][2], k + 1
+        return k == 1 or (k == 2 and len(tags) <= 3)
+    # cité au milieu d'une phrase, trois symboles au plus
+    return len(tags) <= 3 and any(x in own and all(len(re.findall(r"[A-Za-z]{2,}", CASHTAG.sub(" ", z))) >= 2 for z in (t[:a].split("\n")[-1], t[b:].split("\n")[0])) for x, a, b in L)
+
+
 def note(r, now):
     a = max((now - quand(r["t"])).total_seconds() / 3600, 0)
     return math.log10((r.get("fol") or 0) + 10) + .55 * math.log2((r.get("eng") or 0) + 1) - a / 10
@@ -173,7 +242,7 @@ def stocktwits(avant, erreurs, lecteur=lire, maintenant=None, pause=.35, e=None)
     for s, L in (avant.get("stocktwits") or {}).items():
         for r in L or []:
             r = connue(r)
-            if r and (r.get("fol") or 0) >= 300 and utile(str(r.get("o_fr") or r.get("fr") or "")):
+            if r and (r.get("fol") or 0) >= 300 and utile(str(r.get("o_fr") or r.get("fr") or "")) and sujet(s, r.get("o_fr") or r.get("fr")):
                 vus[s][r["url"]] = r
 
     def ajoute(s, r):
@@ -198,7 +267,8 @@ def stocktwits(avant, erreurs, lecteur=lire, maintenant=None, pause=.35, e=None)
                     continue
                 n += 1
                 for s in {s for y in S[:4] for s in inv.get(y, [])} | ({"COPPER"} & set(M) if re.search(r"\bcopper\b", r["fr"], re.I) else set()):
-                    ajoute(s, r)
+                    if sujet(s, propre(m.get("body"))):
+                        ajoute(s, r)
             plus = min([int(m.get("id") or 0) for m in L] or [0])
             if not L or plus <= dernier:
                 break
@@ -221,7 +291,7 @@ def stocktwits(avant, erreurs, lecteur=lire, maintenant=None, pause=.35, e=None)
             for m in L:
                 r = ligne_st(m)
                 S = [x.get("symbol") for x in m.get("symbols") or []]
-                if (r["fol"] or 0) < 300 or len(S) > 8 or fil(s) not in S[:4] or not quand(r["t"]) or not utile(r["fr"]):
+                if (r["fol"] or 0) < 300 or len(S) > 8 or fil(s) not in S[:4] or not quand(r["t"]) or not utile(r["fr"]) or not sujet(s, propre(m.get("body"))):
                     continue
                 ajoute(s, r)
         except urllib.error.HTTPError as ex:

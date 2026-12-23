@@ -251,6 +251,7 @@ def stocktwits():
     if (CFG.get("reseaux") or {}).get("stocktwits") is not False:
         try:  # meilleurs messages de 48 h, pour tous les marchés du tableau de bord
             import reseaux
+            reseaux.SUJET = (CFG.get("reseaux") or {}).get("sujet") is not False
             out = reseaux.stocktwits(AVANT, OUT["errors"])
         except Exception as e:
             OUT["errors"]["stocktwits"] = f"{type(e).__name__}: {e}"[:120]

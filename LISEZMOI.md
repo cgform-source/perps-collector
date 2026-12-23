@@ -38,3 +38,6 @@ Sans ce secret, tout le reste fonctionne quand même.
 - **Bluesky** (service officiel) : professionnels des marchés et grandes rédactions, toutes les 30 min.
 
 Chaque source se coupe dans `config.json` → `"reseaux": {"stocktwits": true, "tree": true, "bluesky": true}`.
+
+Un message StockTwits n'est gardé que s'il parle vraiment du marché : nommé dans la phrase, seul ou premier cité, ou message de son secteur
+(fonction `sujet`). Un symbole ajouté en étiquette ne suffit pas. Retour à l'ancien tri : `"reseaux": {"sujet": false}`.
