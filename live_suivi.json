@@ -1,22 +1,12 @@
 {
 "ouvertes": [
 {
-"regle": "F3",
-"sous_jacent": "AAPL",
-"perp": "xyz:AAPL",
-"entree": "2026-12-16",
-"t_ms": 1797457385552.9692,
-"seances": 4,
-"action_entree": 326.57000732421875,
-"perp_entree": 327.0
-},
-{
 "regle": "F4",
 "sous_jacent": "NG=F",
 "perp": "xyz:NATGAS",
 "entree": "2026-12-21",
 "t_ms": 1797889440442.9263,
-"seances": 1,
+"seances": 2,
 "action_entree": 3.4769999980926514,
 "perp_entree": 3.1339
 }
@@ -171,6 +161,21 @@
 "perp_pct": -0.834,
 "funding_pct": 0.1109,
 "net_pct": -1.075
+},
+{
+"regle": "F3",
+"sous_jacent": "AAPL",
+"perp": "xyz:AAPL",
+"entree": "2026-12-16",
+"t_ms": 1797457385552.9692,
+"seances": 5,
+"action_entree": 326.57000732421875,
+"perp_entree": 327.0,
+"sortie": "2026-12-23",
+"action_pct": 4.857,
+"perp_pct": 4.645,
+"funding_pct": 0.0915,
+"net_pct": 4.423
 }
 ],
 "portage": [
@@ -417,17 +422,17 @@
 [
 "2026-12-23",
 "HYPE",
-0.0281
+0.0171
 ],
 [
 "2026-12-23",
 "BTC",
-0.0235
+0.03
 ],
 [
 "2026-12-23",
 "ETH",
-0.0172
+0.0164
 ]
 ],
 "journal": [
@@ -606,11 +611,18 @@
 "portage HYPE : 16 jours, funding encaissé cumulé +0.425 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 16 jours, funding encaissé cumulé +0.313 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 16 jours, funding encaissé cumulé +0.310 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-23 : 115 sous-jacents lus, 5 avec une séance aujourd'hui",
 "calendrier des résultats indisponible : The read operation timed out",
 "bilan F4 : 10 trades fermés, net moyen +0.344 %, gagnants 50 %",
 "portage HYPE : 17 jours, funding encaissé cumulé +0.453 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 17 jours, funding encaissé cumulé +0.336 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 17 jours, funding encaissé cumulé +0.327 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-23 : 115 sous-jacents lus, 114 avec une séance aujourd'hui",
+"fermée F3 xyz:AAPL : perp net 4.423 %",
+"calendrier des résultats indisponible : The read operation timed out",
+"bilan F3 : 1 trades fermés, net moyen +4.423 %, gagnants 100 %",
+"bilan F4 : 10 trades fermés, net moyen +0.344 %, gagnants 50 %",
+"portage HYPE : 17 jours, funding encaissé cumulé +0.442 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 17 jours, funding encaissé cumulé +0.343 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 17 jours, funding encaissé cumulé +0.327 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
