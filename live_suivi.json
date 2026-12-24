@@ -6,7 +6,7 @@
 "perp": "xyz:NATGAS",
 "entree": "2026-12-21",
 "t_ms": 1797889440442.9263,
-"seances": 2,
+"seances": 3,
 "action_entree": 3.4769999980926514,
 "perp_entree": 3.1339
 }
@@ -437,17 +437,17 @@
 [
 "2026-12-24",
 "HYPE",
-0.0171
+0.0299
 ],
 [
 "2026-12-24",
 "BTC",
-0.03
+0.0296
 ],
 [
 "2026-12-24",
 "ETH",
-0.0172
+0.0293
 ]
 ],
 "journal": [
@@ -639,12 +639,18 @@
 "portage HYPE : 17 jours, funding encaissé cumulé +0.442 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 17 jours, funding encaissé cumulé +0.343 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 17 jours, funding encaissé cumulé +0.327 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-24 : 115 sous-jacents lus, 5 avec une séance aujourd'hui",
 "calendrier des résultats indisponible : The read operation timed out",
 "bilan F3 : 1 trades fermés, net moyen +4.423 %, gagnants 100 %",
 "bilan F4 : 10 trades fermés, net moyen +0.344 %, gagnants 50 %",
 "portage HYPE : 18 jours, funding encaissé cumulé +0.459 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 18 jours, funding encaissé cumulé +0.373 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 18 jours, funding encaissé cumulé +0.344 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 18 jours, funding encaissé cumulé +0.344 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-24 : 115 sous-jacents lus, 114 avec une séance aujourd'hui",
+"calendrier des résultats indisponible : The read operation timed out",
+"bilan F3 : 1 trades fermés, net moyen +4.423 %, gagnants 100 %",
+"bilan F4 : 10 trades fermés, net moyen +0.344 %, gagnants 50 %",
+"portage HYPE : 18 jours, funding encaissé cumulé +0.472 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 18 jours, funding encaissé cumulé +0.372 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 18 jours, funding encaissé cumulé +0.356 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
