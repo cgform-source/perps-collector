@@ -106,11 +106,24 @@ def bitcoin(E, R):
     R["satoshi"] = {"n": 3, "vu": v, "a": al(r[-1]["tx"], r[-1]["t"], "Un portefeuille de Satoshi a bougé", "Des bitcoins de 2009 ou 2010, jamais dépensés jusqu’ici, viennent de partir.", [("Bloc", ecr(r[-1]["h"])), ("Portefeuilles touchés", len({x["de"] for x in r}))], "https://mempool.space/tx/" + r[-1]["tx"])} if r else {"n": 0, "vu": v}
 
 
+def dernier(a):
+    """le plus gros envoi récent de cette adresse : sa transaction sert de preuve et de numéro (le même que dans la page), donc deux départs ne se confondent jamais"""
+    try:
+        time.sleep(.4); L = []
+        for x in json.loads(btc("/address/" + a + "/txs"))[:25]:
+            t = nb((x.get("status") or {}).get("block_time")) * 1000 or now(); z = lambda q: nb(q.get("value")) if q.get("scriptpubkey_address") == a else 0
+            v = sum(z(i.get("prevout") or {}) for i in x.get("vin") or []) - sum(z(o) for o in x.get("vout") or [])
+            if v > 0 and now() - t < 6 * H and re.fullmatch(r"[0-9a-f]{64}", str(x.get("txid"))): L.append((v, t, x["txid"]))
+        if not L: return {}
+        v, t, i = max(L); return {"t": int(min(t, now())), "i": i, "u": "https://mempool.space/tx/" + i}
+    except Exception as e: print("dernier envoi :", type(e).__name__); return {}
+
+
 def etats(E, R):
     S = E.setdefault("usa", {}); bouge = E.setdefault("usam", [])
     for a in USA:
         j = json.loads(btc("/address/" + a)); s = nb((j.get("chain_stats") or {}).get("spent_txo_sum")) + nb((j.get("mempool_stats") or {}).get("spent_txo_sum"))
-        if a in S and s > S[a]: bouge.append({"t": now(), "v": (s - S[a]) / 1e8, "q": "Des bitcoins saisis par les États-Unis", "u": "https://mempool.space/address/" + a})
+        if a in S and s > S[a]: bouge.append(dict({"t": now(), "v": (s - S[a]) / 1e8, "q": "Des bitcoins saisis par les États-Unis", "u": "https://mempool.space/address/" + a, "i": f"https://mempool.space/address/{a}#{now()}"}, **dernier(a)))
         S[a] = s; time.sleep(.4)
     tip = E.get("bloc") or 0; der = E.get("vieux") or tip - 6; vu = "États-Unis seulement"
     if tip > der:
@@ -123,7 +136,7 @@ def etats(E, R):
             print("vieux portefeuilles :", type(e).__name__)
     else: vu = f"bloc {ecr(tip)}"
     E["usam"] = bouge = [x for x in bouge if now() - x["t"] < 3 * J][-40:]; r = [x for x in bouge if now() - x["t"] < 2 * J]; t = sum(x["v"] for x in r); g = max(r, key=lambda x: x["v"], default=None)
-    R["etats"] = {"n": 3 if t >= 10000 else 2, "vu": vu, "a": al(g["u"], g["t"], g["q"] + " bougent" if "saisis" in g["q"] else "Un très vieux portefeuille se réveille", f"{g['q']} : {ecr(g['v'])} bitcoins viennent de partir.", [("Envois en 2 jours", len(r)), ("En tout", ecr(t) + " bitcoins")], g["u"])} if g and t >= 500 else {"n": 0, "vu": vu}
+    R["etats"] = {"n": 3 if t >= 10000 else 2, "vu": vu, "a": al(g.get("i") or g["u"], g["t"], g["q"] + " bougent" if "saisis" in g["q"] else "Un très vieux portefeuille se réveille", f"{g['q']} : {ecr(g['v'])} bitcoins viennent de partir.", [("Envois en 2 jours", len(r)), ("En tout", ecr(t) + " bitcoins")], g["u"])} if g and t >= 500 else {"n": 0, "vu": vu}
 
 
 # ---------- 2 et 3 : Trump, World Liberty, Fondation Ethereum ----------
