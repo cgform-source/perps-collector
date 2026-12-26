@@ -402,6 +402,18 @@ def monde(E, R, F):
 
 
 # ---------- 24 : les pannes d'Internet ----------
+GRANDES = re.compile(r"\b(us-east-1|us-east-2|us-west-2|eu-west-1|eu-west-2|eu-central-1|ap-northeast-1|ap-southeast-1|global)\b")   # régions d'Amazon où tournent les plateformes et les grands sites
+def recent(x, E, *cles):
+    """une panne commencée depuis moins de 24 h ; sans date lisible, on compte depuis la première fois qu'on la voit. Une page d'état peut garder un incident local ouvert pendant des mois."""
+    k = str(x.get("arn") or x.get("id") or x.get("summary"))[-80:]; V = E.setdefault("vues", {}); V.setdefault(k, now())
+    if len(V) > 60: E["vues"] = V = dict(sorted(V.items(), key=lambda z: -z[1])[:40])
+    D = [V.get(k, now())]
+    for c in cles:
+        v = x.get(c); t = nb(v) * (1000 if nb(v) < 1e11 else 1) if nb(v) > 1e9 else iso(v) if isinstance(v, str) and re.match(r"\d{4}-\d\d-\d\dT", v) else 0
+        if t: D.append(t)
+    return now() - min(D) < 24 * H
+
+
 def internet(E, R):
     P = []; ok = 0
     try:
@@ -409,12 +421,12 @@ def internet(E, R):
         if i in ("major", "critical"): P.append(("Cloudflare", 3 if i == "critical" else 2, "https://www.cloudflarestatus.com"))
     except Exception as e: print("cloudflare", type(e).__name__)
     try:
-        L = [x for x in lj("https://status.cloud.google.com/incidents.json") if not x.get("end") and x.get("status_impact") == "SERVICE_OUTAGE"]; ok += 1
+        L = [x for x in lj("https://status.cloud.google.com/incidents.json") if not x.get("end") and x.get("status_impact") == "SERVICE_OUTAGE" and recent(x, E, "begin")]; ok += 1
         if L: P.append(("Google Cloud", 3 if len(L[0].get("affected_products") or []) > 8 else 2, "https://status.cloud.google.com"))
     except Exception as e: print("google", type(e).__name__)
     try:
         b = lire("https://health.aws.amazon.com/public/currentevents", brut=True); j = json.loads(b.decode("utf-16" if b[:2] in (b"\xfe\xff", b"\xff\xfe") else "utf-8")); ok += 1
-        L = [x for x in j if str(x.get("status")) == "3"]
+        L = [x for x in j if str(x.get("status")) == "3" and GRANDES.search(" ".join(str(x.get(c) or "") for c in ("arn", "service", "region_name", "region"))) and recent(x, E, "date", "start_time")]
         if L: P.append(("Amazon", 3 if any(len(x.get("impacted_service_list") or x.get("impacted_services") or []) > 15 for x in L) else 2, "https://health.aws.amazon.com/health/status"))
     except Exception as e: print("aws", type(e).__name__)
     if ok < 2: raise ValueError("pages d'état illisibles")
