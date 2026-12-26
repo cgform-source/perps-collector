@@ -1,0 +1,39 @@
+name: Salle de crise
+on:
+  schedule:
+    - cron: "3,18,33,48 * * * *"   # toutes les 15 min, entre deux collectes (GitHub peut retarder de quelques minutes)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: crise
+  cancel-in-progress: false
+env:
+  PYTHONPATH: ${{ github.workspace }}   # charge sitecustomize.py : JSON sans demi-emoji dans tous les scripts
+jobs:
+  crise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pywebpush
+      - name: Reprendre la mémoire du passage précédent
+        run: |
+          mkdir -p crise
+          if git fetch -q --depth 1 origin crise-data; then for f in crise.json etat.json satoshi.bin; do git show FETCH_HEAD:$f > crise/$f 2>/dev/null || rm -f crise/$f; done; fi
+      - name: Contrôler les 24 dangers
+        run: timeout 660 python crise.py
+        env:
+          SEC_UA: ${{ secrets.SEC_UA }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+      - name: Publier sur crise-data (jamais sur main, un seul commit)
+        run: |
+          python -c "import json;d=json.load(open('crise/crise.json'));assert d.get('at') and len(d['by'])>5"
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          mkdir -p /tmp/cr && cp crise/crise.json crise/etat.json crise/satoshi.bin /tmp/cr/ 2>/dev/null || true
+          git checkout -q --orphan crise-data && git rm -rfq --cached . && git clean -fdxq
+          cp /tmp/cr/* . && git add crise.json etat.json && (git add satoshi.bin || true) && git commit -qm "salle de crise $(date -u +%F_%H%M)" && git push -qf origin crise-data

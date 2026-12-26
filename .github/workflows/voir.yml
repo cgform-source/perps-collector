@@ -1,0 +1,39 @@
+name: Calques « voir venir » et coulisses des news
+on:
+  schedule:
+    - cron: "40 12 * * 1-5"   # avant l'ouverture de la Bourse US : l'intérêt ouvert de la veille vient de paraître
+    - cron: "50 15 * * 1-5"   # une heure après l'ouverture
+    - cron: "20 21 * * 1-5"   # après la clôture : la clôture du jour sert de repère pour le lendemain
+    - cron: "17 * * * *"      # chaque heure : curiosité du public et paris suspects seulement
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: voir
+  cancel-in-progress: false
+env:
+  PYTHONPATH: ${{ github.workspace }}   # charge sitecustomize.py : JSON sans demi-emoji dans tous les scripts
+jobs:
+  voir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q yfinance
+      - name: Reprendre le fichier précédent
+        run: |
+          mkdir -p voir
+          if git fetch -q --depth 1 origin voir-data; then git show FETCH_HEAD:voir.json > voir/voir.json || rm -f voir/voir.json; fi
+      - name: Lire les sources publiques
+        run: timeout 1200 python voir.py ${{ github.event.schedule == '17 * * * *' && 'leger' || '' }}
+      - name: Publier sur voir-data (jamais sur main, un seul commit)
+        run: |
+          python -c "import json;d=json.load(open('voir/voir.json'));assert d.get('at') and (d['ob'].get('t') or d['mu'] or d.get('cu') or d.get('pa'))"
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          cp voir/voir.json /tmp/voir.json
+          git checkout -q --orphan voir-data && git rm -rfq --cached . && git clean -fdxq
+          cp /tmp/voir.json voir.json && git add voir.json && git commit -qm "voir venir $(date -u +%F_%H%M)" && git push -qf origin voir-data
