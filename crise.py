@@ -94,7 +94,7 @@ def patoshi():
     return {b[i:i + 8] for i in range(0, len(b), 8)}
 
 
-USA = ("bc1qa5wkgaew2dkv56kfvj49j0av5nml45x9ek9hz6", "bc1qazcm763858nkj2dj986etajv6wquslv8uxwczt")   # saisies Silk Road et Bitfinex, adresses publiques
+USA = ("bc1qa5wkgaew2dkv56kfvj49j0av5nml45x9ek9hz6", "bc1qazcm763858nkj2dj986etajv6wquslv8uxwczt", "bc1qkmk4v2xn29yge68fq6zh7gvfdqrvpq3v3p3y0s")   # saisies Silk Road et Bitfinex, adresses publiques
 def bitcoin(E, R):
     tip = int(btc("/blocks/tip/height")); a = E.get("bloc") or tip - 6; voulu = patoshi(); vus = E.setdefault("sat", []); fin = min(tip, a + 12)
     for h in range(a + 1, fin + 1):
@@ -450,8 +450,11 @@ def main():
     except Exception: pass
     for nom, f in (("hl", lambda: hyper(E, R)), *((i, (lambda i=i: krach(i, E, R))) for i in KR), ("satoshi", lambda: bitcoin(E, R)), ("etats", lambda: etats(E, R)), ("trump", lambda: portefeuilles("trump", R, eth)), ("ethf", lambda: portefeuilles("ethf", R, eth)), ("saylor", lambda: saylor(E, R)), ("etf", lambda: etf(E, R)), ("cex", lambda: cex(E, R)),
                    ("winter", lambda: wintermute(E, R)), ("quant", lambda: quantique(E, R)), ("hack", lambda: piratages(E, R)), ("stable", lambda: stables(E, R)), ("reseau", lambda: reseau(E, R)), ("monde", lambda: monde(E, R, F)), ("faillite", lambda: faillites(E, R, F)), ("net", lambda: internet(E, R))):
-        try: f()
-        except Exception as e: err[nom] = f"{type(e).__name__} {str(e)[:80]}"; print("en panne :", nom, err[nom])
+        if E.setdefault("att", {}).get(nom, 0) > now(): err[nom] = "site qui refuse, nouvel essai plus tard"; continue
+        try: f(); E["att"].pop(nom, None)
+        except Exception as e:
+            err[nom] = f"{type(e).__name__} {str(e)[:80]}"; print("en panne :", nom, err[nom])
+            if "403" in err[nom]: E["att"][nom] = now() + 6 * 60 * MIN   # un site qui refuse nos passages n'est pas relancé tous les quarts d'heure
     t = now(); by = {i: x for i, x in V.items() if t - x.get("at", 0) < 7 * J}   # une source muette garde sa dernière date : la page la dira « pas vérifiée »
     for i, r in R.items(): by[i] = {"at": r.get("at", t), "n": r.get("n", 0), **{k: r[k] for k in ("c", "vu", "a") if r.get(k)}}
     try: notifie(R, E)

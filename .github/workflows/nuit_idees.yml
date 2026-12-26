@@ -1,0 +1,43 @@
+name: Recherche de nuit (idées essayées sur de vieilles bougies)
+on:
+  schedule:
+    - cron: "40 0 * * *"   # relancée par relance.py : GitHub ne lance pas les tâches planifiées de ce dépôt
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: nuit-idees
+  cancel-in-progress: false
+env:
+  PYTHONPATH: ${{ github.workspace }}   # charge sitecustomize.py : JSON sans demi-emoji dans tous les scripts
+jobs:
+  nuit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy tzdata
+      - name: Reprendre les bougies des nuits d'avant
+        uses: actions/cache@v4
+        with:
+          path: nuit/bougies.npz
+          key: nuit-bougies-${{ github.run_id }}
+          restore-keys: nuit-bougies-
+      - name: Reprendre le résultat de la nuit d'avant
+        run: |
+          mkdir -p nuit
+          if git fetch -q --depth 1 origin nuit-data; then git show FETCH_HEAD:nuit_idees.json > nuit/nuit_idees.json || rm -f nuit/nuit_idees.json; fi
+      - name: Inventer, essayer, jeter
+        run: timeout 2100 python nuit_idees.py
+      - name: Publier sur nuit-data (jamais sur main, un seul commit)
+        run: |
+          python -c "import json;d=json.load(open('nuit/nuit_idees.json'));assert d['v']==1 and len(d['etapes'])==5 and len(d['mort'])==d['etapes'][0]['n']"
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          cp nuit/nuit_idees.json /tmp/nuit_idees.json; cp nuit/bougies.npz /tmp/bougies.npz || true
+          git checkout -q --orphan nuit-data && git rm -rfq --cached . && git clean -fdxq
+          cp /tmp/nuit_idees.json nuit_idees.json && git add nuit_idees.json && git commit -qm "recherche de nuit $(date -u +%F_%H%M)" && git push -qf origin nuit-data
+          mkdir -p nuit && cp /tmp/bougies.npz nuit/bougies.npz || true   # repris par le cache à la fin du passage

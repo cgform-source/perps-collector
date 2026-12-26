@@ -18,6 +18,9 @@ TACHES = {
     "research_live.yml": {"jours": [0, 1, 2, 3, 4], "apres": (21, 37)},  # lun-ven, 21 h 37 UTC
     "lab.yml": {"jours": [0], "apres": (5, 23)},  # lundi
     "replay.yml": {"jours": [0], "apres": (6, 47)},  # lundi
+    "crise.yml": {"toutes_min": 15},  # salle de crise : à chaque collecte
+    "voir.yml": {"toutes_min": 60},  # il décide seul s'il fait le passage complet ou léger
+    "nuit_idees.yml": {"jours": [0, 1, 2, 3, 4, 5, 6], "apres": (0, 40)},  # chaque nuit, 1 h 40 en hiver à Paris
     "carnet.yml": {"jours": [0, 1, 2, 3, 4], "apres": (14, 25)},  # lun-ven, avant l'ouverture US (14 h 30 UTC en hiver)
 }
 

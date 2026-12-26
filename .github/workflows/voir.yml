@@ -28,7 +28,7 @@ jobs:
           mkdir -p voir
           if git fetch -q --depth 1 origin voir-data; then git show FETCH_HEAD:voir.json > voir/voir.json || rm -f voir/voir.json; fi
       - name: Lire les sources publiques
-        run: timeout 1200 python voir.py ${{ github.event.schedule == '17 * * * *' && 'leger' || '' }}
+        run: timeout 1200 python voir.py auto   # complet trois fois par jour de Bourse, sinon les coulisses seulement
       - name: Publier sur voir-data (jamais sur main, un seul commit)
         run: |
           python -c "import json;d=json.load(open('voir/voir.json'));assert d.get('at') and (d['ob'].get('t') or d['mu'] or d.get('cu') or d.get('pa'))"

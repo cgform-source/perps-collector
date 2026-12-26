@@ -121,11 +121,22 @@ def coulisses(z, old, J):
         except Exception as e: print(k, type(e).__name__, str(e)[:200]); z[k] = old.get(k) or {}
 
 
+def complet_du(old):
+    """passage complet dû ? à 12 h 40, 15 h 50 et 21 h 20 UTC, du lundi au vendredi. GitHub ne lance pas les tâches à l'heure : le programme est relancé chaque heure et décide seul"""
+    try: d = dt.datetime.fromisoformat(old["at"])
+    except Exception: return True
+    if NOW.weekday() > 4: return False
+    for h, m in ((21, 20), (15, 50), (12, 40)):
+        s = NOW.replace(hour=h, minute=m, second=0, microsecond=0)
+        if NOW >= s: return d < s
+    return False
+
+
 def main():
     os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, "voir.json"); old = {}
     try: old = json.load(open(f))
     except Exception: pass
-    if "leger" in sys.argv:      # chaque heure : seulement les coulisses, le reste du fichier est repris tel quel
+    if "leger" in sys.argv or "auto" in sys.argv and not complet_du(old):      # chaque heure : seulement les coulisses, le reste du fichier est repris tel quel
         z = dict(old, at=old.get("at") or NOW.isoformat(timespec="seconds")); z.setdefault("ob", {}); z.setdefault("mu", {}); coulisses(z, old, set(jetons())); z["at2"] = NOW.isoformat(timespec="seconds")
         json.dump(z, open(f, "w"), ensure_ascii=False, separators=(",", ":")); print("écrit", os.path.getsize(f), "octets"); return
     J = jetons(); act = [s for s in J if s not in HORS]; z = {"at": NOW.isoformat(timespec="seconds"), "ob": old.get("ob") or {}, "mu": {}, "h": old.get("h") or {}}
