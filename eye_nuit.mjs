@@ -1,0 +1,117 @@
+// EYE, ce qu'il apprend : ses notes à chaque passage, et chaque nuit une relecture de ses pertes, des versions qui s'affrontent et le guide du matin.
+// Règle d'or : une idée n'est jugée que sur des trades commencés APRÈS sa naissance. Rien du passé ne sert de preuve.
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
+import {CAL,SORT,NX,MIN,MS,paris} from './eye.mjs'; import {SDN} from './eye_calc.mjs';
+
+const JO=864e5,H6=6*36e5,DEMI=14*JO,FEN=28*JO,NTR=60,NJ=3,NBL=10,PREUVE=3.6,RETOUR=2.6,MAXI=20;
+export const nomF=k=>k==='canal'?'Canal':SDN[k]||k;
+const r1=x=>Math.round(x*10)/10,som=(L,f)=>L.reduce((a,x)=>a+f(x),0);
+
+/* ---------- le décor d'un trade, en questions simples ---------- */
+const NY=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'}),nm=new Map();
+function ouvUS(t){const k=Math.floor(t/MS);let v=nm.get(k);if(v===undefined){const o={};NY.formatToParts(new Date(k*MS)).forEach(p=>o[p.type]=p.value);const m=+o.hour*60+ +o.minute;v=!['Sat','Sun'].includes(o.weekday)&&m>=570&&m<630?1:0;if(nm.size>9000)nm.clear();nm.set(k,v)}return v}
+export const marche=am=>am==null?0:am>=58?1:am<=42?-1:0;
+const cal=(o,c)=>{const x=o.V[CAL.indexOf(c)];return x==='+'?o.s:x==='-'?-o.s:0};/* 1 d'accord avec le trade, -1 contre, 0 ne dit rien */
+/* mesures utilisables dans une règle ; null = inconnu, la règle laisse passer */
+const Q={n:o=>o.n,sm:o=>marche(o.am)*o.s,j1:o=>o.j1?marche(o.am)*o.s:0,fs:o=>o.fs?o.fs*o.s:0,us:o=>ouvUS(o.t),nu:o=>o.hr<7?1:0,k:o=>o.k,av:o=>o.av,nt:o=>o.nt,h:o=>o.h,m1:o=>o.m1,m4:o=>o.m4,rr:o=>o.r[1],lv:o=>o.lv,rx:o=>o.rs==null?null:o.s>0?50-o.rs:o.rs-50,ag:o=>o.ag,vr:o=>o.vr,pe:o=>o.pe,da:o=>o.da==null?null:o.da*o.s};
+export function passe(R,o){const [q,op,v]=R,x=q.startsWith('c:')?cal(o,q.slice(2)):Q[q]?Q[q](o):null;if(x==null)return true;return op==='<='?x<=v:op==='>='?x>=v:op==='='?x===v:x!==v}
+
+/* ---------- les idées possibles : nom affiché, où sont les pertes, ce qui est essayé ---------- */
+const nb=x=>String(x).replace('.',',');
+const REG=[
+  [['n','<=',1],'Un seul passage, pas de ping-pong','dès le 2e passage du ping-pong','de ne faire qu’un passage'],
+  [['n','<=',2],'S’arrête au 2e passage','à partir du 3e passage du ping-pong','de m’arrêter au 2e'],
+  [['n','<=',3],'S’arrête au 3e passage','à partir du 4e passage du ping-pong','de m’arrêter au 3e'],
+  [['sm','>=',0],'Jamais contre le marché','quand je trade contre le marché','de ne plus aller contre lui'],
+  [['sm','=',1],'Seulement dans le sens du marché','quand le marché n’est pas avec moi','de n’entrer que dans son sens'],
+  [['j1','>=',0],'Premier trade du jour dans le sens du marché','sur un premier trade du jour contre le marché','de commencer la journée dans son sens'],
+  [['fs','>=',0],'Dans le sens annoncé par la figure','quand je trade contre le sens annoncé par la figure','de suivre ce qu’elle annonce'],
+  [['us','=',0],'Pas de trade à l’ouverture US','pendant l’heure d’ouverture US','de ne pas entrer à ce moment-là'],
+  [['nu','=',0],'Pas de trade entre minuit et 7 h','entre minuit et 7 h','de ne pas entrer la nuit'],
+  [['av','<=',50],'Pas trop près de la pointe','quand la figure arrive près de sa pointe','d’entrer plus tôt dans la figure'],
+  [['nt','>=',2],'La ligne a déjà tenu 2 fois','quand la ligne n’a pas encore fait ses preuves','d’attendre qu’elle ait tenu 2 fois'],
+  [['nt','>=',3],'La ligne a déjà tenu 3 fois','quand la ligne a tenu moins de 3 fois','d’attendre une ligne plus solide'],
+  [['h','>=',1],'Figures d’au moins 1 % de haut','sur les figures très étroites','de les laisser passer'],
+  [['h','<=',3],'Figures de moins de 3 % de haut','sur les figures très hautes','de les laisser passer'],
+  [['m1','>=',-3],'N’entre pas si le prix arrive trop vite','quand le prix arrive très vite sur la ligne','de laisser passer ces moments-là'],
+  [['m4','>=',-5],'Pas contre un fort élan','quand un fort élan de 4 h pousse contre moi','de ne pas m’y opposer'],
+  [['rr','<=',1.5],'Seulement si le stop est proche','quand le stop est loin','de n’entrer que si le stop est proche'],
+  [['lv','>=',70],'Seulement les tokens très échangés','sur les tokens peu échangés','de rester sur les plus échangés'],
+  [['rx','>=',5],'RSI bas pour un long, haut pour un short','quand le RSI n’est pas de mon côté','d’attendre un RSI favorable'],
+  [['ag','<=',120],'Figures jeunes','sur les figures qui durent depuis longtemps','de préférer les plus récentes'],
+  [['ag','>=',60],'Figures bien installées','sur les figures trop récentes','d’attendre qu’elles s’installent'],
+  [['vr','<=',2.5],'Pas après une bougie de gros volume','juste après une bougie de gros volume','de laisser passer ces moments-là'],
+  [['pe','>=',0],'Dans le sens de la pente','quand je trade contre la pente de la figure','de suivre sa pente'],
+  [['da','>=',0],'Le marché tourne dans le bon sens','quand le marché est en train de se retourner contre moi','d’attendre qu’il tourne dans mon sens']];
+export const NC={ema:'Les moyennes',vwap:'VWAP du jour',boll:'Bandes de Bollinger',fib:'Fibonacci',macd:'MACD',cis:'Les ciseaux',veille:'Haut et bas de la veille',zones:'Zones d’achat et de vente',nauto:'Niveaux automatiques',pieg:'Traders piégés',vfc:'Vraie ou fausse cassure',seuil:'Seuil de cassure',canal:'Canal automatique',ferme:'Le canal qui se referme',ltd:'Lignes de tendance',moyg:'Moyennes des grandes unités',bonne:'La bonne moyenne',even:'L’éventail',ecart:'L’écart au prix moyen',sar:'Parabolic SAR',acc:'L’accélération',setup:'Détection setup',sonde:'La sonde',transf:'Figures qui se transforment',rond:'Le dos rond',pend:'La pendule',brot:'Les chandeliers',deja:'Déjà vu',rsi:'RSI',rails:'Les rails du RSI',seuils:'Les seuils du RSI',terr:'Les territoires du RSI',div:'Divergences du RSI'};
+const FIG=['tri_a','tri_d','bis_a','bis_d','drp_h','drp_b','canal'];
+const regle=r=>{const k=JSON.stringify(r),d=REG.find(z=>JSON.stringify(z[0])===k);if(d)return {nom:d[1],ou:d[2],et:d[3]};const [q,op,v]=r;if(q==='k')return op==='!='?{nom:`Laisse passer : ${nomF(v).toLowerCase()}`,ou:`sur cette figure : ${nomF(v).toLowerCase()}`,et:'de la laisser passer'}:{nom:`Seulement : ${nomF(v).toLowerCase()}`,ou:'sur les autres figures',et:`de ne garder que celle-ci : ${nomF(v).toLowerCase()}`};
+  if(q.startsWith('c:')){const c=NC[q.slice(2)]||q.slice(2);return v===1?{nom:`Quand « ${c} » est d’accord`,ou:`quand « ${c} » n’est pas d’accord`,et:'d’attendre son accord'}:{nom:`Jamais contre « ${c} »`,ou:`quand « ${c} » dit le contraire`,et:'de l’écouter'}}return {nom:`${q} ${op} ${nb(v)}`,ou:'',et:''}};
+/* façons d'entrer, de se protéger et de sortir */
+const FAC=[['x',0,'Garde tout jusqu’à la ligne d’en face'],['x',1,'TP partiel à mi-course, stop inchangé'],['x',2,'TP partiel à mi-course, stop à l’entrée'],['x',3,'TP partiel à 40 % du chemin'],['x',4,'TP partiel à 60 % du chemin'],['x',5,'Sort tout à mi-course'],['s',0,'Stop juste derrière la ligne'],['s',1,'Stop derrière la dernière mèche'],['s',2,'Stop derrière toute la figure'],['e',0,'Entre dès que la ligne est touchée'],['e',1,'Attend un rejet avant d’entrer']];
+const nomFac=(c,v)=>(FAC.find(z=>z[0]===c&&z[1]===v)||[])[2]||'';
+const cleI=i=>i.r?'r'+JSON.stringify(i.r):i.c+i.v,nomI=i=>i.ot?`Sans la règle : ${regle(i.r).nom.toLowerCase()}`:i.r?regle(i.r).nom:nomFac(i.c,i.v);
+/* une idée appliquée à la version en place */
+const avec=(ch,i)=>i.ot?{...ch,f:ch.f.filter(r=>JSON.stringify(r)!==JSON.stringify(i.r))}:i.r?{...ch,f:ch.f.concat([i.r])}:{...ch,[i.c]:i.v};
+const deja=(ch,i)=>i.ot?!ch.f.some(r=>JSON.stringify(r)===JSON.stringify(i.r)):i.r?ch.f.some(r=>JSON.stringify(r)===JSON.stringify(i.r)):ch[i.c]===i.v;
+
+/* ---------- compter ---------- */
+export const res=(v,o)=>{const R=v.e?o.R1:o.R;return R?R[v.s*NX+v.x]:null},prend=(v,o)=>v.f.every(r=>passe(r,o));
+/* moyenne et marge d'erreur : les trades d'un même quart de journée se ressemblent, ils comptent ensemble */
+function moy(L){/* L : [bloc, poids, valeur] */let W=0,S=0,n=0;const B=new Map();for(const [b,w,x] of L){W+=w;S+=w*x;n++}if(!n||!(W>0))return {n:0,g:null,m:null};const g=S/W;for(const [b,w,x] of L)B.set(b,(B.get(b)||0)+w*(x-g));let v=0;for(const u of B.values())v+=u*u;const J=B.size;return {n,g,m:J>2?1.96*Math.sqrt(v*J/(J-1))/W:null,J}}
+const bloc=t=>Math.floor((t+36e5)/H6);
+/* une version contre celle en place, sur les mêmes heures */
+export function duel(v,c,L){const B=new Map();let nv=0,nc=0,sv=0,sc=0;const jours=new Set();for(const o of L){const b=bloc(o.t);let z=B.get(b);if(!z)B.set(b,z=[0,0,0,0]);if(prend(v,o)){const x=res(v,o);if(x!=null){nv++;sv+=x;z[0]++;z[1]+=x;jours.add(paris(o.t).j)}}if(prend(c,o)){const x=res(c,o);if(x!=null){nc++;sc+=x;z[2]++;z[3]+=x}}}
+  if(!nv||!nc)return {n:nv,nc,d:null,z:0,J:B.size,j:jours.size};const mv=sv/nv,mc=sc/nc;let q=0;for(const [a,b,e,f] of B.values()){const u=(b-mv*a)/nv-(f-mc*e)/nc;q+=u*u}const J=B.size,se=J>1?Math.sqrt(q*J/(J-1)):Infinity;/* peu de quarts de journée = preuve moins solide : l'écart est ramené à sa vraie valeur (loi de Student) */const t=se>1e-9?(mv-mc)/se:0,nu=Math.max(1,J-1);return {n:nv,nc,gv:mv,gc:mc,d:mv-mc,se,z:t*(1-1/(4*nu))/Math.sqrt(1+t*t/(2*nu)),J,j:jours.size}}
+
+/* ---------- les notes : figures, habitudes, calques, stops ---------- */
+function notes(E,T,L,G){const ch={...E.champ,f:[]},w=o=>Math.pow(2,-(T-o.t)/DEMI),pt=(F,v=ch)=>{const O=[];for(const o of F){const x=res(v,o);if(x!=null)O.push([bloc(o.t),w(o),100*x])}const m=moy(O);return [m.g==null?null:r1(m.g),m.m==null?null:r1(m.m),m.n]},part=(F,f)=>{let a=0,b=0,n=0;for(const o of F){const x=f(o);if(x==null)continue;const p=w(o);n++;b+=p;if(x>0)a+=p}return [n?Math.round(100*a/b):null,n]};
+  const K=[...new Set(FIG.concat(L.map(o=>o.k)))].filter(k=>L.some(o=>o.k===k)||G.some(o=>o.k===k)),fg=K.map(k=>{const F=L.filter(o=>o.k===k),H=G.filter(o=>o.k===k);return {k,nom:nomF(k),lt:part(F,o=>o.lt),sy:part(H,o=>o.sy),z:part(F,o=>o.z),g:pt(F)}});
+  /* les autres figures de la détection (double sommet, épaule-tête-épaule…) : pas de ligne à trader, on note seulement si elles annoncent le bon sens */
+  const au=[...new Set(G.map(o=>o.k))].filter(k=>!FIG.includes(k)&&!L.some(o=>o.k===k)).map(k=>({k,nom:nomF(k),sy:part(G.filter(o=>o.k===k),o=>o.sy)}));
+  const J1=L.filter(o=>o.j1),hb=[['TP partiel à mi-course',[['avec',pt(L,{...ch,x:2})],['sans',pt(L,{...ch,x:0})]]],['Premier trade du jour',[['sens du marché',pt(J1.filter(o=>marche(o.am)*o.s>0))],['sens contraire',pt(J1.filter(o=>marche(o.am)*o.s<0))]]],['Ping-pong',[['1er passage',pt(L.filter(o=>o.n===1))],['2e passage',pt(L.filter(o=>o.n===2))],['3e et après',pt(L.filter(o=>o.n>2))]]],['Façon d’entrer',[['dès la ligne',pt(L,{...ch,e:0})],['après un rejet',pt(L,{...ch,e:1})]]]];
+  const ca=CAL.map(c=>{const A=L.filter(o=>cal(o,c)>0),B=L.filter(o=>cal(o,c)<0);return {c,nom:NC[c],o:pt(A),x:pt(B)}});
+  /* la meilleure équipe : les trois calques les plus sûrs, et ce que rapportent les trades quand les trois sont d'accord */
+  const T3=ca.filter(q=>q.o[2]>=NTR&&q.o[1]!=null).sort((a,b)=>(b.o[0]-b.o[1])-(a.o[0]-a.o[1])).slice(0,3).map(q=>q.c),eq=T3.length===3?{c:T3,g:pt(L.filter(o=>T3.every(c=>cal(o,c)>0)))}:null;
+  return {fg,au,hb,ca,eq,st:[0,1,2].map(s=>pt(L,{...ch,s})),so:SORT.map((_,x)=>pt(L,{...ch,x})),tout:pt(L)}}
+
+/* ---------- la nuit ---------- */
+const idee=(T,o)=>({ne:T,...o}),depart=T=>[{c:'x',v:0},{c:'x',v:1},{c:'x',v:3},{c:'x',v:4},{c:'x',v:5},{c:'s',v:0},{c:'s',v:2},{c:'e',v:1},{r:['n','<=',1]},{r:['n','<=',2]},{r:['sm','>=',0]},{r:['j1','>=',0]},{r:['fs','>=',0]},{r:['us','=',0]}].map(o=>idee(T,o));
+const TOUTES=()=>FAC.map(([c,v])=>({c,v})).concat(REG.map(z=>({r:z[0]})),FIG.map(k=>({r:['k','!=',k]})),CAL.flatMap(c=>[{r:['c:'+c,'=',1]},{r:['c:'+c,'>=',0]}]));
+const txt$=x=>(x>0?'+':x<0?'−':'')+nb(Math.abs(r1(100*x)))+' $';
+
+export function apprend(E,T,L){const P=E.app,ch=E.champ,recent=L.filter(o=>o.t>=T-FEN);P.nuits++;const note=(k,nom,x)=>{P.carnet.unshift({t:T,n:P.nuits,k,nom,x});P.carnet=P.carnet.slice(0,60)};let appris=null;
+  /* 1. les versions s'affrontent, chacune seulement sur les trades commencés après sa naissance */
+  const juge=()=>P.idees.filter(i=>!deja(E.champ,i)).map(i=>({i,...duel(avec(E.champ,i),E.champ,recent.filter(o=>o.t>=i.ne))}));let D=juge();
+  const mur=q=>q.n>=NTR&&T-q.i.ne>=NJ*JO&&q.J>=NBL&&q.n>=.2*q.nc,gagne=D.filter(q=>mur(q)&&q.z>=(q.i.ot?RETOUR:PREUVE)).sort((a,b)=>b.z-a.z)[0];
+  if(gagne){const i=gagne.i,v=avec(ch,i);E.champ={...v,id:'v'+P.nuits+'_'+T/MIN,ne:T};P.passe.unshift({t:T,id:ch.id,e:ch.e,s:ch.s,x:ch.x,f:ch.f});P.passe=P.passe.slice(0,20);appris=nomI(i);note('ok',i.ot?`Abandonné : ${regle(i.r).nom.toLowerCase()}.`:`Appris : ${nomI(i).toLowerCase()}.`,`${txt$(gagne.d)} par trade, sur ${gagne.n} trades jamais vus`);
+    P.idees=P.idees.filter(z=>cleI(z)!==cleI(i)||z.ot!==i.ot);/* ce qui vient d'être changé reste surveillé : si ça n'aide plus, retour en arrière */P.idees.push(i.ot?idee(T,{r:i.r}):i.r?idee(T,{r:i.r,ot:1}):idee(T,{c:i.c,v:ch[i.c]}));D=juge()}
+  /* 2. les idées qui n'aident pas laissent leur place */
+  const out=new Set();for(const q of D){const j=(T-q.i.ne)/JO;if(q.i.ot)continue;if(q.n>=150&&j>=5&&q.z<=-1.8){out.add(q.i);note('no',`Abandonné : ${nomI(q.i).toLowerCase()}.`,`${txt$(q.d)} par trade`)}else if(j>=21&&q.n>=300&&q.z<1){out.add(q.i);note('no',`Laissé de côté : ${nomI(q.i).toLowerCase()}.`,'ne change presque rien')}else if(j>=14&&q.n<NTR){out.add(q.i);note('no',`Laissé de côté : ${nomI(q.i).toLowerCase()}.`,'trop peu de trades')}}
+  for(const i of out)P.vu[cleI(i)]=T;P.idees=P.idees.filter(i=>!out.has(i));
+  /* 3. relecture des pertes : quel groupe de trades fait perdre le plus ? ça donne une idée, jugée seulement sur la suite */
+  P.pertes=null;const pris=recent.filter(o=>o.t>=T-14*JO&&prend(E.champ,o)&&res(E.champ,o)!=null),libre=i=>!P.idees.some(z=>cleI(z)===cleI(i))&&!deja(E.champ,i)&&!(P.vu[cleI(i)]>T-10*JO);
+  if(pris.length>=40){const O=[];for(const i of TOUTES()){if(!i.r)continue;const g=pris.filter(o=>passe(i.r,o)),m=pris.length-g.length;if(m<Math.max(12,.06*pris.length)||g.length<.3*pris.length)continue;const d=duel(avec(E.champ,i),E.champ,pris);if(d.z>0){const x=som(pris.filter(o=>!passe(i.r,o)),o=>res(E.champ,o))/m;O.push({i,z:d.z,x,m})}}O.sort((a,b)=>b.z-a.z);
+    const q=O.find(z=>z.x<0&&z.z>=.8);if(q){const r=regle(q.i.r);P.pertes={ou:r.ou,et:libre(q.i)?r.et:null,n:q.m,g:r1(100*q.x)};if(libre(q.i)&&P.idees.length<MAXI){P.idees.push(idee(T,{...q.i,src:'pertes'}));note('at',`À l’essai : ${nomI(q.i).toLowerCase()}.`,'vient de la relecture des pertes')}}
+    /* une deuxième idée : la meilleure piste encore jamais essayée */const q2=O.find(z=>libre(z.i)&&z.z>=1.2);if(q2&&P.idees.length<MAXI){P.idees.push(idee(T,{...q2.i,src:'piste'}));note('at',`À l’essai : ${nomI(q2.i).toLowerCase()}.`,'nouvelle piste')}}
+  /* 4. sinon, une idée au hasard : la curiosité fait partie du travail */
+  if(pris.length>=40&&P.idees.length<MAXI-4&&P.nuits%2===0){const C=TOUTES().filter(libre);if(C.length){let s=(Math.floor(T/MIN)*48271)%2147483647;s=(s*16807)%2147483647;const i=C[s%C.length];P.idees.push(idee(T,{...i,src:'hasard'}));note('at',`À l’essai : ${nomI(i).toLowerCase()}.`,'par curiosité')}}
+  return appris}
+
+function guide(E,T,L,appris){const ch={...E.champ,f:[]},O=[],pa=paris(T),pt=F=>{const Z=[];for(const o of F){const x=res(ch,o);if(x!=null)Z.push([bloc(o.t),Math.pow(2,-(T-o.t)/DEMI),100*x])}return moy(Z)};
+  for(const k of new Set(L.map(o=>o.k)))for(const s of [1,-1]){const m=pt(L.filter(o=>o.k===k&&o.s===s));if(m.n>=25&&m.m!=null)O.push({k,nom:nomF(k),s,g:r1(m.g*m.n/(m.n+40)),n:m.n,b:m.g-m.m/1.96,h:m.g+m.m/1.96})}
+  const oui=O.filter(z=>z.b>0).sort((a,b)=>b.g-a.g).slice(0,3).map(({k,nom,s,g,n})=>({k,nom,s,g,n}));
+  const M=[['3e passage du ping-pong et après',L.filter(o=>o.n>2)],['Pendant l’heure d’ouverture US',L.filter(o=>ouvUS(o.t))],['Entre minuit et 7 h',L.filter(o=>o.hr<7)],['Contre le sens du marché',L.filter(o=>marche(o.am)*o.s<0)]].map(([t,F])=>({t,...pt(F)})).concat(O.map(z=>({t:`${z.nom}, ${z.s>0?'long sur la ligne du bas':'short sur la ligne du haut'}`,n:z.n,g:z.g,h:z.h})));
+  const non=M.filter(z=>z.n>=25&&z.g!=null&&(z.h!=null?z.h:z.g+(z.m||0)/1.96)<0).sort((a,b)=>a.g-b.g).slice(0,3).map(z=>({t:z.t,g:r1(z.g),n:z.n}));
+  const h0=T-JO,hier=L.filter(o=>o.f>=h0),pris=hier.filter(o=>prend(E.champ,o)&&res(E.champ,o)!=null);
+  return {t:T,j:pa.j,h:pa.h,m:pa.m,oui,non,n:L.length,hier:{n:hier.length,g:pris.length?r1(100*som(pris,o=>res(E.champ,o))/pris.length):null,appris}}}
+
+/* ---------- appelé à chaque passage ---------- */
+export function lisJournal(dos){const D=path.join(dos,'journal'),O=[];if(!fs.existsSync(D))return O;for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.gz')).sort().slice(-120))for(const l of zlib.gunzipSync(fs.readFileSync(path.join(D,f))).toString().split('\n'))if(l)O.push(JSON.parse(l));return O}
+export function nuit(E,T,dos,dit){const J=lisJournal(dos),L=J.filter(o=>!o.g),G=J.filter(o=>o.g);if(!E.app)E.app={nuits:0,idees:depart(E.depart),carnet:[],passe:[],vu:{},pertes:null,guide:null};const P=E.app,pa=paris(T);
+  /* une fois par jour, au premier passage après 6 h (Paris) */
+  if(pa.h>=6&&E.nuit!==pa.j&&T-E.depart>=2*36e5){E.nuit=pa.j;const a=apprend(E,T,L);P.guide=guide(E,T,L,a);if(dit)dit(`nuit ${P.nuits} : ${P.idees.length} idées à l’essai, ${a?'une règle change':'rien ne change'}`)}
+  const rec=L.filter(o=>o.t>=T-FEN),V=[{nom:'EYE en ce moment',pl:1,...(()=>{const F=rec.filter(o=>o.t>=(E.champ.ne||E.depart)&&prend(E.champ,o)).map(o=>res(E.champ,o)).filter(x=>x!=null);return {n:F.length,g:F.length?r1(100*som(F,x=>x)/F.length):null}})()}].concat(P.idees.filter(i=>!deja(E.champ,i)).map(i=>{const d=duel(avec(E.champ,i),E.champ,rec.filter(o=>o.t>=i.ne));return {nom:nomI(i),n:d.n,g:d.gv==null?null:r1(100*d.gv),d:d.d==null?null:r1(100*d.d),z:r1(d.z||0),j:r1((T-i.ne)/JO),ne:i.ne,src:i.src||''}}));
+  return E.N={t:T,nuits:P.nuits,nm:nomChamp(E.champ),notes:notes(E,T,L,G),V,carnet:P.carnet.slice(0,14),pertes:P.pertes,guide:P.guide,seuil:NTR,pr:suivante(E,T)}}
+const nomChamp=c=>[nomFac('e',c.e),nomFac('s',c.s),nomFac('x',c.x)].concat(c.f.map(r=>regle(r).nom));
+const suivante=(E,T)=>{for(let t=T;t<T+2*JO;t+=MS){const p=paris(t);if(p.h>=6&&E.nuit!==p.j&&t-E.depart>=2*36e5)return Math.ceil(t/MS)*MS}return 0};

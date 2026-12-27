@@ -7,7 +7,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import {pathToFileURL} from 'node:url';
 import {sdFind,SDN,IDC,VIC,APC,MCC} from './eye_calc.mjs';
 
-export const VER=1,MIN=6e4,MS=9e5,H4=16*MS,NB=620,FEN=288,PMAX=8,VMIN=1e5;
+export const VER=1,MIN=6e4,MS=9e5,H4=16*MS,NB=620,FEN=288,PMAX=8,VMIN=5e4;
 /* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, be = le stop remonte ensuite à l'entrée */
 export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1}],NS=3,NX=SORT.length,NV=NS*NX,REF=1*NX+0;
 /* calques notés au moment de l'entrée, dans cet ordre */
