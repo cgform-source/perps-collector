@@ -8,8 +8,8 @@ import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:z
 import {sdFind,SDN,IDC,VIC,APC,MCC} from './eye_calc.mjs';
 
 export const VER=1,MIN=6e4,MS=9e5,H4=16*MS,NB=620,FEN=288,PMAX=8,VMIN=5e4;
-/* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, be = le stop remonte ensuite à l'entrée, cs = tout sortir si une bougie de 15 min ferme au-delà de la ligne */
-export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1}],NS=3,NX=SORT.length;
+/* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, a2 et p2 = le deuxième TP partiel, be = le stop remonte à l'entrée après le premier, cs = tout sortir si une bougie de 15 min ferme au-delà de la ligne */
+export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1}],NS=3,NX=SORT.length;
 /* place d'un résultat (stop s, sortie x) : une sortie ajoutée plus tard se met à la suite, les anciens résultats restent lisibles */
 export const ix=(s,x)=>x<6?s*6+x:18+(x-6)*3+s,NV=ix(NS-1,NX-1)+1,REF=ix(1,0);
 /* calques notés au moment de l'entrée, dans cet ordre */
@@ -61,20 +61,21 @@ export function avis(B,p,F){const D=IDC.prep(B,14),n=D.n,e=n-1,at=D.atr[e-1],V={
 function decor(A,F,s,p,t,at){const e=A.length-1,h=APC.H(F,t),n=[0,0],der=[-99,-99];let i=e;while(i>0&&A[i-1].t>=F.ta)i--;const i0=i;for(;i<=e;i++){const k=A[i],U=haut(F,k.t),B=bas(F,k.t),z=.08*(U-B);if(!(U>B))continue;if((s>0?k.l<=B+z:k.h>=U-z)){if(i-der[0]>3)n[0]++;der[0]=i}if((s>0?k.h>=U-z:k.l<=B+z)){if(i-der[1]>3)n[1]++;der[1]=i}}
   const v=A.slice(Math.max(0,e-40),e).map(k=>k.v).filter(x=>x>0).sort((a,b)=>a-b),m=v.length?v[v.length>>1]:0,r2=x=>isFinite(x)?Math.round(x*100)/100:null;return {m1:r2(s*(p-A[Math.max(0,e-3)].c)/at),m4:r2(s*(p-A[Math.max(0,e-15)].c)/at),nt:n[0],nu:n[1],ag:e-i0+1,pe:r2(s*(F.u.m+F.d.m)/2*(t-F.ta)/h),vr:m>0?r2(A[e].v/m):null}}
 
-/* ---------- un trade : une entrée, trois stops, six sorties ---------- */
-const jambe=(P,st,t)=>({P,st,t,r:Array(NV).fill(0),w:Array(NV).fill('.')}),ouverte=w=>w==='.'||w==='m';
-/* une minute. s stop · p moitié puis stop · e moitié puis sortie à l'entrée · c ligne d'en face · d tout à mi-course · t temps écoulé · k ligne cassée par une clôture · m moitié prise, le reste court */
+/* ---------- un trade : une entrée, trois stops, huit sorties ---------- */
+const jambe=(P,st,t)=>({P,st,t,r:Array(NV).fill(0),w:Array(NV).fill('.')}),ouverte=w=>w==='.'||w==='m'||w==='M';
+/* une minute. s stop · p moitié puis stop · e moitié puis sortie à l'entrée · c ligne d'en face · d tout à mi-course · t temps écoulé · k ligne cassée par une clôture · m premier TP partiel pris, le reste court · M les deux sont pris */
 function minute(G,ev,m,entree){const s=ev.s,F=ev.F,t=m.t,L=s>0?m.l:-m.h,H=s>0?m.h:-m.l,O=s*m.o,cb=s*(s>0?haut(F,t):bas(F,t)),P=G.P,D=cb-P;let reste=0;
-  for(let k=0;k<NS;k++)for(let x=0;x<NX;x++){const i=ix(k,x),w=G.w[i];if(!ouverte(w))continue;const S=SORT[x],ri=P-G.st[k],pr=w==='m'?1-S.p:1,sl=w==='m'&&S.be?P:G.st[k];
+  for(let k=0;k<NS;k++)for(let x=0;x<NX;x++){const i=ix(k,x),w=G.w[i];if(!ouverte(w))continue;const S=SORT[x],ri=P-G.st[k],pr=w==='.'?1:w==='m'?1-S.p:1-S.p-S.p2,sl=w!=='.'&&S.be?P:G.st[k];
     /* le stop d'abord, le cas le moins favorable ; si la minute ouvre déjà au-delà, il part à ce prix-là */
-    if(L<=sl){G.r[i]+=pr*((entree?sl:Math.min(sl,O))-P)/ri;G.w[i]=w!=='m'?'s':S.be?'e':'p';continue}
+    if(L<=sl){G.r[i]+=pr*((entree?sl:Math.min(sl,O))-P)/ri;G.w[i]=w==='.'?'s':S.be?'e':'p';continue}
     if(entree){reste++;continue}let q=pr;
     if(w==='.'&&S.a){const y=P+S.a*D;if(D>0&&H>=y){G.r[i]+=S.p*(y-P)/ri;if(S.p===1){G.w[i]='d';continue}G.w[i]='m';q=1-S.p}}
+    if(S.a2&&G.w[i]==='m'){const y=P+S.a2*D;if(D>0&&H>=y){G.r[i]+=S.p2*(y-P)/ri;G.w[i]='M';q=1-S.p-S.p2}}
     if(H>=cb){G.r[i]+=q*(cb-P)/ri;G.w[i]='c';continue}
     if(t>=ev.fin){G.r[i]+=q*(s*m.c-P)/ri;G.w[i]='t';continue}reste++}
   return reste}
 /* suivi de la version en place, pour l'écran : heure de la moitié prise, heure et prix de sortie */
-function suivi(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G)return;const i=ix(c.s,c.x),w=G.w[i],a=ev.a;if(a.v!==c.id){a.v=c.id;a.w='';}if(w===a.w)return;if(w==='m')a.tm=a.tm||m.t;else if(!ouverte(w)){if(SORT[c.x].a&&!a.tm&&w!=='s'&&w!=='t')a.tm=m.t;a.tf=m.t}a.w=w}
+function suivi(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G)return;const i=ix(c.s,c.x),w=G.w[i],a=ev.a;if(a.v!==c.id){a.v=c.id;a.w='';}if(w===a.w)return;if(w==='m'||w==='M'){a.tm=a.tm||m.t;if(w==='M')a.t2=a.t2||m.t}else if(!ouverte(w)){if(SORT[c.x].a&&!a.tm&&w!=='s'&&w!=='t')a.tm=m.t;a.tf=m.t}a.w=w}
 
 /* trois stops : juste derrière la ligne ; derrière la dernière mèche ; derrière toute la figure (prix × sens). A : bougies fermées */
 export function stops(A,F,s,p,t,at){const e=A.length-1,lo=j=>s>0?A[j].l:-A[j].h,P=s*p,st=[P-Math.max(.35*at,.1*APC.H(F,t))];let k=null;for(let j=e-3;j>e-140&&j>3;j--){let ok=true;for(let g=1;g<=3&&ok;g++)if(lo(j-g)<lo(j)||lo(j+g)<lo(j))ok=false;if(ok&&A[j].t>=F.ta-2*MS){k=j;break}}
@@ -121,7 +122,7 @@ export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=
 const neuf=()=>({lm:0,lb:0,cur:null,b:[],F:null,nc:0,main:null,pas:0,dj:'',ev:[],fg:[],vu:{},pl:0,dort:0});
 
 /* ---------- l'écran : un trade en quelques champs ---------- */
-export function petit(E,ev){const c=E.champ,G=ev.L[c.e],i=ix(c.s,c.x);return {id:ev.id,q:ev.q,t:G?G.t:ev.t,s:ev.s,p:sig(G?ev.s*G.P:ev.p),k:ev.F.key,fs:ev.F.s,n:ev.n,nt:ev.d?ev.d.nt:0,j1:ev.j1,am:ev.am,sl:G?sig(ev.s*G.st[c.s]):null,w:G?G.w[i]:'',r:G?Math.round(100*G.r[i]):0,tm:ev.a.tm||0,tf:ev.a.tf||0,V:ev.V,F:{u:[ev.F.u.t,sig(ev.F.u.v,9),ev.F.u.m],d:[ev.F.d.t,sig(ev.F.d.v,9),ev.F.d.m],ta:ev.F.ta,tx:ev.F.tx}}}
+export function petit(E,ev){const c=E.champ,G=ev.L[c.e],i=ix(c.s,c.x);return {id:ev.id,q:ev.q,t:G?G.t:ev.t,s:ev.s,p:sig(G?ev.s*G.P:ev.p),k:ev.F.key,fs:ev.F.s,n:ev.n,nt:ev.d?ev.d.nt:0,j1:ev.j1,am:ev.am,sl:G?sig(ev.s*G.st[c.s]):null,w:G?G.w[i]:'',r:G?Math.round(100*G.r[i]):0,tm:ev.a.tm||0,...(ev.a.t2?{t2:ev.a.t2}:{}),tf:ev.a.tf||0,V:ev.V,F:{u:[ev.F.u.t,sig(ev.F.u.v,9),ev.F.u.m],d:[ev.F.d.t,sig(ev.F.d.v,9),ev.F.d.m],ta:ev.F.ta,tx:ev.F.tx}}}
 function montre(E,ev){const o=petit(E,ev);if(o.w)E.rec.push(o)}
 
 /* ---------- ambiance : combien d'actifs montent ou baissent depuis 4 h, à chaque quart d'heure ---------- */
