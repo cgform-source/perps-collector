@@ -4,7 +4,7 @@
 //
 // Un passage (toutes les 30 min environ) : bougies 1 min depuis le dernier passage, une par une et dans l'ordre, jamais la suite en avance.
 //   figure en formation (triangle, biseau, drapeau, sinon canal) → prix sur une ligne = entrée → plusieurs stops et plusieurs sorties suivis en même temps → résultat en « R » (1 R = le risque).
-import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import {pathToFileURL} from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
 import {sdFind,SDN,IDC,VIC,APC,MCC} from './eye_calc.mjs';
 
 export const VER=1,MIN=6e4,MS=9e5,H4=16*MS,NB=620,FEN=288,PMAX=8,VMIN=5e4;
@@ -178,7 +178,3 @@ export function ecrit(E,T,N){const M=[],O=[];for(const q in E.A){const X=E.A[q],
     if(X.pl>90)x.d=1;M.push(x);for(const e of X.ev){const p=petit(E,e);if(p.w)O.push(p)}}
   const h=Object.entries(E.amb).map(([t,a])=>[+t,a[0],a[1]]).sort((a,b)=>a[0]-b[0]).slice(-96);
   return {v:1,maj:T,depart:E.depart,nb:E.nb,nf:E.nf,na:M.length,amb:h,champ:E.champ,M,O:O.sort((a,b)=>b.t-a.t),R:E.rec.slice().reverse(),N:N||E.N||null}}
-
-/* ---------- lancé tout seul ---------- */
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const dos=process.argv[2]||'eye',T=Math.floor((Date.now()-8e3)/MIN)*MIN;let nuit=null;try{nuit=(await import('./eye_nuit.mjs')).nuit}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e}
-  await passage({hl:guichet(),T,dos,nuit})}

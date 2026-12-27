@@ -41,7 +41,7 @@ jobs:
             echo "état introuvable : arrêt (code $c)"; exit 1
           fi
       - name: Un passage
-        run: node eye.mjs eye
+        run: node eye_passage.mjs eye
       - name: Publier sur eye-data (jamais sur main, un seul commit)
         run: |
           node -e "const e=JSON.parse(require('fs').readFileSync('eye/eye.json','utf8'));if(e.v!==1||!(e.M.length>50)||!e.depart)process.exit(1)"
