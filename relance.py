@@ -20,6 +20,7 @@ TACHES = {
     "replay.yml": {"jours": [0], "apres": (6, 47)},  # lundi
     "crise.yml": {"toutes_min": 15},  # salle de crise : à chaque collecte
     "voir.yml": {"toutes_min": 60},  # il décide seul s'il fait le passage complet ou léger
+    "eye.yml": {"toutes_min": 30},  # EYE : trades fictifs sur toutes les figures, même PC éteint
     "nuit_idees.yml": {"jours": [0, 1, 2, 3, 4, 5, 6], "apres": (0, 40)},  # chaque nuit, 1 h 40 en hiver à Paris
     "carnet.yml": {"jours": [0, 1, 2, 3, 4], "apres": (14, 25)},  # lun-ven, avant l'ouverture US (14 h 30 UTC en hiver)
 }

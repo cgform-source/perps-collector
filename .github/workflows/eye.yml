@@ -1,0 +1,55 @@
+name: EYE (trades fictifs sur toutes les figures, PC éteint)
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # relancée par relance.py : GitHub ne lance pas les tâches planifiées de ce dépôt
+  workflow_dispatch:
+    inputs:
+      neuf:
+        description: "oui : premier lancement, compteur à zéro (sinon, un état absent arrête tout)"
+        required: false
+        default: "non"
+permissions:
+  contents: write
+concurrency:
+  group: eye
+  cancel-in-progress: false
+jobs:
+  eye:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reprendre les bougies gardées
+        uses: actions/cache@v4
+        with:
+          path: eye/bougies.bin
+          key: eye-bougies-${{ github.run_id }}
+          restore-keys: eye-bougies-
+      - name: Reprendre l'état (jamais reparti de zéro par accident)
+        env:
+          NEUF: ${{ inputs.neuf }}
+        run: |
+          mkdir -p eye
+          c=0; git ls-remote --exit-code --heads origin eye-data > /dev/null || c=$?
+          if [ "$c" = 0 ]; then
+            git fetch -q --depth 1 origin eye-data
+            git archive FETCH_HEAD | tar -x -C eye
+            test -s eye/etat.json.gz
+          elif [ "$c" = 2 ] && [ "$NEUF" = oui ]; then
+            echo "premier lancement, compteur à zéro"
+          else
+            echo "état introuvable : arrêt (code $c)"; exit 1
+          fi
+      - name: Un passage
+        run: node eye.mjs eye
+      - name: Publier sur eye-data (jamais sur main, un seul commit)
+        run: |
+          node -e "const e=JSON.parse(require('fs').readFileSync('eye/eye.json','utf8'));if(e.v!==1||!(e.M.length>50)||!e.depart)process.exit(1)"
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          export GIT_DIR="$PWD/.git" GIT_INDEX_FILE="$RUNNER_TEMP/index-eye"
+          cd eye
+          git --work-tree=. add -f eye.json etat.json.gz journal
+          c=$(git commit-tree "$(git write-tree)" -m "eye $(date -u +%F_%H%M)")
+          for k in 1 2 3 4; do git push -qf origin "$c:refs/heads/eye-data" && exit 0; sleep $((k*8)); done
+          exit 1
