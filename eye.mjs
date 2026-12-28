@@ -5,7 +5,7 @@
 // Un passage (toutes les 30 min environ) : bougies 1 min depuis le dernier passage, une par une et dans l'ordre, jamais la suite en avance.
 //   figure en formation (triangle, biseau, drapeau, sinon canal) → prix sur une ligne = entrée → plusieurs stops et plusieurs sorties suivis en même temps → résultat en « R » (1 R = le risque).
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-import {sdFind,SDN,IDC,VIC,APC,MCC} from './eye_calc.mjs';
+import {sdFind,SDN,IDC,VIC,APC,MCC,RGSC,rgFind} from './eye_calc.mjs';
 
 export const VER=1,MIN=6e4,MS=9e5,H4=16*MS,NB=620,FEN=288,PMAX=8,VMIN=5e4;
 /* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, a2 et p2 = le deuxième TP partiel, be = le stop remonte à l'entrée après le premier, cs = tout sortir si une bougie de 15 min ferme au-delà de la ligne */
@@ -13,7 +13,7 @@ export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,b
 /* place d'un résultat (stop s, sortie x) : une sortie ajoutée plus tard se met à la suite, les anciens résultats restent lisibles */
 export const ix=(s,x)=>x<6?s*6+x:18+(x-6)*3+s,NV=ix(NS-1,NX-1)+1,REF=ix(1,0);
 /* calques notés au moment de l'entrée, dans cet ordre */
-export const CAL=['ema','vwap','boll','fib','macd','cis','veille','zones','nauto','pieg','vfc','seuil','canal','ferme','ltd','moyg','bonne','even','ecart','sar','acc','setup','sonde','transf','rond','pend','brot','deja','rsi','rails','seuils','terr','div'];
+export const CAL=['ema','vwap','boll','fib','macd','cis','veille','zones','nauto','pieg','vfc','seuil','canal','ferme','ltd','moyg','bonne','even','ecart','sar','acc','setup','sonde','transf','rond','pend','brot','deja','rsi','rails','seuils','terr','div','rang','poup','comb','rsirot','plan'];
 const LOIN=1e15,haut=APC.haut,bas=APC.bas,sg=(x,s)=>x>s?1:x<-s?-1:0,r3=x=>Math.round(x*1000)/1000,sig=(x,n=7)=>+(+x).toPrecision(n);
 
 /* ---------- heure de Paris ---------- */
@@ -25,8 +25,15 @@ const jsonF=F=>({key:F.key,fam:F.fam,s:F.s,st:F.st,u:{t:F.u.t,v:F.u.v,m:F.u.m},d
 function figures(b,P0){const L=[],vu=new Set();for(const w of [b.length,240,120]){if(w>b.length)continue;const x=w===b.length?b:b.slice(b.length-w),P=w===b.length?P0:sdFind(x);for(const p of P){if(!APC.FAM[p.fam]||p.stage!=='form'||vu.has(p.key))continue;const F=APC.figure(p,x,MS,0);if(F){vu.add(p.key);F.w=w;L.push(F)}}if(L.length)break}return L}
 function canal(A){const D=IDC.prep(A.slice(-500),14),e=D.n-1,q=MCC.canal(D,D.n,VIC.prepare(D,D.n));if(!q)return null;const t=D.t[e];return {key:'canal',fam:'canal',s:Math.abs(q.m)<.02*D.atr[e]?0:q.m>0?1:-1,st:'form',u:{t,v:q.hi.y(e),m:q.m/MS},d:{t,v:q.lo.y(e),m:q.m/MS},ta:D.t[q.i0],tx:LOIN,ms:MS,h0:q.w,C:[],w:D.n}}
 
-/* ---------- ce que dit chaque calque : 1 long, -1 short, 0 rien. B : bougies fermées + celle en cours, p : prix de l'entrée ---------- */
-export function avis(B,p,F){const D=IDC.prep(B,14),n=D.n,e=n-1,at=D.atr[e-1],V={},c=D.c,E=k=>IDC.ema(c,k),e20=E(20),e50=E(50),e200=E(200),TF=15;
+/* bougies de l'unité au-dessus : f bougies en font une, seulement les entières */
+export function plus(B,f){const ms=B[1].t-B[0].t,G=ms*f,O=[];let c=null,k=0;for(const x of B){const t=Math.floor(x.t/G)*G;if(!c||c.t!==t){if(c&&k===f)O.push(c);c={t,o:x.o,h:x.h,l:x.l,c:x.c,v:x.v||0};k=1}else{c.h=Math.max(c.h,x.h);c.l=Math.min(c.l,x.l);c.c=x.c;c.v+=x.v||0;k++}}if(c&&k===f)O.push(c);return O}
+/* plan calculé sur les bougies de 1 h, mêmes règles fixes que le graphique : tendance, RSI, support, résistance, cinq jours */
+export function planH(H,p){const n=H.length;if(n<80)return 0;const c=H.map(k=>k.c),E=k=>IDC.ema(c,k)[n-1],e20=E(20),e50=E(50),C4=[];for(let i=n%4;i+3<n;i+=4){const g=H.slice(i,i+4);C4.push({h:Math.max(...g.map(k=>k.h)),l:Math.min(...g.map(k=>k.l)),c:g[3].c})}if(C4.length<16)return 0;let A=0;for(let i=C4.length-14;i<C4.length;i++)A+=Math.max(C4[i].h-C4[i].l,Math.abs(C4[i].h-C4[i-1].c),Math.abs(C4[i].l-C4[i-1].c));A/=14;
+  let g=0,l=0;for(let i=1;i<=14;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}g/=14;l/=14;for(let i=15;i<n;i++){const d=c[i]-c[i-1];g=(g*13+Math.max(d,0))/14;l=(l*13+Math.max(-d,0))/14}const rs=l===0?(g===0?50:100):100-100/(1+g/l),W=H.slice(-240),P=[];
+  for(let i=3;i<W.length-3;i++){let u=true,d=true;for(let j=i-3;j<=i+3;j++){if(W[j].h>W[i].h)u=false;if(W[j].l<W[i].l)d=false}if(u)P.push(W[i].h);if(d)P.push(W[i].l)}const Z=[];P.sort((a,b)=>a-b).forEach(v=>{const z=Z[Z.length-1];if(z&&v-z.v/z.n<=A*.5){z.v+=v;z.n++}else Z.push({v,n:1})});const L=Z.filter(z=>z.n>=2).map(z=>z.v/z.n),su=L.filter(v=>v<p*.999).pop(),re=L.find(v=>v>p*1.001),v5=(p/c[Math.max(0,n-120)]-1)*100;
+  let s=e20>e50?1:-1;if(p>e20&&e20>e50)s+=.5;else if(p<e20&&e20<e50)s-=.5;if(rs<=30)s+=1;else if(rs>=70)s-=1;if(su!=null&&(p-su)/A<.7)s+=1;if(re!=null&&(re-p)/A<.7)s-=1;if(Math.abs(v5)>3)s+=v5>0?.5:-.5;return s>=1.5?1:s<=-1.5?-1:0}
+/* ---------- ce que dit chaque calque : 1 long, -1 short, 0 rien. B : bougies fermées + celle en cours, p : prix de l'entrée. Y : {L : les mêmes bougies, avec plus de passé, pl : le plan affiché, s'il est connu, f : bougies pour faire l'unité au-dessus, rg : règles des ranges} ---------- */
+export function avis(B,p,F,Y={}){const D=IDC.prep(B,14),n=D.n,e=n-1,at=D.atr[e-1],V={},c=D.c,E=k=>IDC.ema(c,k),e20=E(20),e50=E(50),e200=E(200),TF=15;
   V.ema=n>210?(e20[e]>e50[e]&&e50[e]>e200[e]?1:e20[e]<e50[e]&&e50[e]<e200[e]?-1:0):0;
   {const W=MCC.vwap(D,n);V.vwap=isFinite(W[e])?sg(p-W[e],.15*at):0}
   {const q=MCC.boll(D,n);V.boll=p<=q.M[e]-q.E[e]?1:p>=q.M[e]+q.E[e]?-1:0}
@@ -41,7 +48,7 @@ export function avis(B,p,F){const D=IDC.prep(B,14),n=D.n,e=n-1,at=D.atr[e-1],V={
   const K=VIC.prepare(D,n-1);
   {const q=MCC.canal(D,n,K);V.canal=0;V.ferme=0;if(q){const r=(p-q.lo.y(e))/q.w;V.canal=r<=.25?1:r>=.75?-1:0;if(q.st===1)V.ferme=-q.sq}}
   {let b=0;for(const q of MCC.tendances(D,n)){if(q.j!=null)b-=q.s;else if(Math.abs(p-q.y(e))<=.8*at)b+=q.s}V.ltd=Math.sign(b)}
-  {const f=TF===15?4:12,k=n>50*f+20?E(50*f):null,g=E(20*f);V.moyg=k?(p>k[e]&&p>g[e]?1:p<k[e]&&p<g[e]?-1:0):sg(p-g[e],.2*at)}
+  {const f=Y.f||(TF===15?4:12),k=n>50*f+20?E(50*f):null,g=E(20*f);V.moyg=k?(p>k[e]&&p>g[e]?1:p<k[e]&&p<g[e]?-1:0):sg(p-g[e],.2*at)}
   {const q=IDC.moyennes(D,0,e-1).bs;V.bonne=0;if(q&&Math.abs(p-q.E[e])<=.6*at){const av=c[Math.max(0,e-4)]-q.E[Math.max(0,e-4)];V.bonne=av>0?1:-1}}
   {const q=IDC.eventail(D);V.even=q.pc[e]>.35?1:q.pc[e]<-.35?-1:0}
   {const q=IDC.ecart(D);V.ecart=q.d!=null?((p-q.E[e])/q.at[e]>=.92*q.d?-1:(q.E[e]-p)/q.at[e]>=.92*q.d?1:0):0}
@@ -56,6 +63,12 @@ export function avis(B,p,F){const D=IDC.prep(B,14),n=D.n,e=n-1,at=D.atr[e-1],V={
   {const q=IDC.dejaVu(D,e-1);V.deja=q&&q.n>=4?(q.up/q.n>=.7?1:q.up/q.n<=.3?-1:0):0}
   {const r=D.rsi[e];V.rsi=r<=32?1:r>=68?-1:0;const b=IDC.rail(D,e,30),h=IDC.rail(D,e,70);V.rails=p-b<=1*at?1:h-p<=1*at?-1:0;const s=IDC.seuils(D);V.seuils=s.bas&&r<=s.bas.x?1:s.haut&&r>=s.haut.x?-1:0;V.terr=IDC.territoire(D).T[e]}
   {const P=IDC.piv(D.h,D.l,3,0,e),u=IDC.divPrep(D,e,P,1),d=IDC.divPrep(D,e,P,-1);V.div=u&&!d?1:d&&!u?-1:0}
+  /* 28 déc. : cinq calques de plus. Ranges, figure de l'unité au-dessus, combinaison, RSI rotatif, plan */
+  {const A=B.slice(0,-1),H=plus(Y.L||B,Y.f||4),ms=B[1].t-B[0].t,h=H.length>1?H[1].t-H[0].t:0,R=Y.rg||[1,2],z=r=>{if(!r)return 0;const x=(p-r.bot)/(r.top-r.bot);return x<-.1||x>1.1?0:x<=.25?1:x>=.75?-1:0};V.rang=Math.sign(z(rgFind(A,ms,RGSC[R[0]]))+(h?z(rgFind(H,h,RGSC[R[1]])):0));
+    const G=H.length>=60?sdFind(H.slice(-250)).find(q=>q.stage!=='hyp'&&Math.min(H.length,250)-1-q.end<=(q.stage==='conf'?10:3)):null;V.poup=G?(G.s>0?1:G.s<0?-1:0):0;
+    const co={lieu:1,rsi:35,meche:.33,vol:1.5},u=IDC.combi(D,N,e,{...co,s:1}).k,d=IDC.combi(D,N,e,{...co,s:-1}).k;V.comb=u>=3&&u>d?1:d>=3&&d>u?-1:0;
+    /* une ligne du RSI vient de casser : son côté ; sinon le seul côté que les figures encore possibles indiquent */const P=IDC.piv(D.rsi,D.rsi,3,D.P+3,e-1),r=D.rsi;let q=0;for(let i=e-1;i>=e-8&&!q;i--){const W=IDC.rsiFig(D,i,P).find(w=>w.U&&w.n>=5);if(!W)continue;for(let j=i+1;j<=e;j++){if(r[j]>W.U.y(j)+2){q=1;break}if(r[j]<W.B.y(j)-2){q=-1;break}}if(q&&!(q>0?r[e]>W.U.y(e)-1:r[e]<W.B.y(e)+1))q=0}if(!q){const L=IDC.rsiFig(D,e,P).map(w=>({dcr:1,etei:1,dso:-1,ete:-1})[w.k]||0);q=L.length&&L.every(w=>w===L[0])?L[0]:0}V.rsirot=q;
+    V.plan=Y.pl!=null?Y.pl:planH(H,p)}
   return {V:CAL.map(k=>V[k]>0?'+':V[k]<0?'-':'0').join(''),rs:Math.round(D.rsi[e])}}
 /* le décor de l'entrée, en chiffres : élan sur 1 h et 4 h (en bougies moyennes, + = dans le sens du trade), fois où chaque ligne a déjà tenu, âge et pente de la figure, volume de la dernière bougie */
 function decor(A,F,s,p,t,at){const e=A.length-1,h=APC.H(F,t),n=[0,0],der=[-99,-99];let i=e;while(i>0&&A[i-1].t>=F.ta)i--;const i0=i;for(;i<=e;i++){const k=A[i],U=haut(F,k.t),B=bas(F,k.t),z=.08*(U-B);if(!(U>B))continue;if((s>0?k.l<=B+z:k.h>=U-z)){if(i-der[0]>3)n[0]++;der[0]=i}if((s>0?k.h>=U-z:k.l<=B+z)){if(i-der[1]>3)n[1]++;der[1]=i}}
@@ -85,7 +98,7 @@ function entre(E,q,X,F,s,p,m,n){const A=X.b,e=A.length-1,t=m.t;if(e<120||APC.ava
   const P=s*p,st=stops(A,F,s,p,t,at);
   const pa=paris(t),am=E.amb[bk],pc=(u,d)=>u+d>9?Math.round(100*u/(u+d)):null;let vj=0;for(let j=Math.max(0,e-95);j<=e;j++)vj+=A[j].v;
   const ev={id:`${q}|${t/MIN}|${s}|${n}`,q,t,s,p,n,F:jsonF(F),st,at,h:r3(h/p*100),am:am?pc(am[0],am[1]):null,ac:am?(q.includes(':')?pc(am[2],am[3]):pc(am[0]-am[2],am[1]-am[3])):null,j1:X.dj!==pa.j?1:0,hr:pa.h,lv:Math.round(10*Math.log10(Math.max(1,vj))),av:Math.round(100*APC.avance(F,t)),
-    fin:Math.min(F.tx,t+96*MS),z:null,lt:null,tc:0,e1:0,lw:P,L:[jambe(P,st,t),null],a:{v:'',w:'',tm:0,tf:0},d:decor(A,F,s,p,t,at),...avis(A.slice(-500).concat([part]),p,F)};{const z=E.amb[bk-4*MS],y=z?pc(z[0],z[1]):null;ev.da=ev.am!=null&&y!=null?ev.am-y:null}
+    fin:Math.min(F.tx,t+96*MS),z:null,lt:null,tc:0,e1:0,lw:P,L:[jambe(P,st,t),null],a:{v:'',w:'',tm:0,tf:0},d:decor(A,F,s,p,t,at),...avis(A.slice(-500).concat([part]),p,F,{L:A.concat([part]),pl:E.pl?E.pl[q]:undefined})};{const z=E.amb[bk-4*MS],y=z?pc(z[0],z[1]):null;ev.da=ev.am!=null&&y!=null?ev.am-y:null}
   X.dj=pa.j;X.ev.push(ev);suisR(X,0,s,p,h,t);if(E.trace)E.trace.push(structuredClone(ev));/* essais seulement */minute(ev.L[0],ev,m,true);suivi(E,ev,m);X.main=ouverte(ev.L[0].w[REF])?ev.id:null;if(!X.main)X.pas=Math.max(t+MIN,ev.t+MS);return ev}
 
 /* ---------- la règle du jour : les rebonds et les cassures vont-ils au bout ? ----------
@@ -152,12 +165,14 @@ export function gardeB(f,A){const T=[],B=[];for(const q in A){const b=A[q].b.sli
 export function lisB(f){const O={};try{const z=zlib.gunzipSync(fs.readFileSync(f)),n=z.readUInt32LE(0),T=JSON.parse(z.subarray(4,4+n).toString());let o=4+n;for(const [q,k] of T){const x=new Float64Array(k*6);Buffer.from(x.buffer).set(z.subarray(o,o+k*48));o+=k*48;const b=[];for(let i=0;i<k;i++)b.push({t:x[6*i],o:x[6*i+1],h:x[6*i+2],l:x[6*i+3],c:x[6*i+4],v:x[6*i+5]});O[q]=b}}catch(e){}return O}
 
 export const DEPART_CHAMP={id:'v0',e:0,s:1,x:2,f:[]};
+/* plans du graphique (fichier du collecteur, déjà public) : 1 long, -1 short, 0 attendre ; sans fichier frais, chaque plan est recalculé */
+function plans(T){try{const j=JSON.parse(fs.readFileSync('data/feed.json','utf8')).proj,O={};if(!j||!j.by||!(T-j.at<3*36e5))return {};for(const q in j.by){const x=j.by[q],b=(x.open&&x.open.bias?x.open:x).bias;O[q]=b==='long'?1:b==='short'?-1:0}return O}catch(e){return {}}}
 export function neufE(T){return {v:VER,depart:T,T:0,ambT:0,amb:{},A:{},rec:[],nb:0,nf:0,champ:DEPART_CHAMP,nuit:'',sortie:[]}}
 
 /* ---------- un passage ---------- */
 export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=console.log,nuit=null,trace=null}){const t0=now(),fE=path.join(dos,'etat.json.gz'),fB=path.join(dos,'bougies.bin');fs.mkdirSync(path.join(dos,'journal'),{recursive:true});
   /* un état illisible arrête tout : le compteur ne repart jamais de zéro par accident */
-  const E=fs.existsSync(fE)?JSON.parse(dgz(fE)):neufE(T);if(E.v!==VER)throw new Error('version d’état inconnue');E.sortie=[];E.rj=(E.rj||[]).filter(o=>T-o[0]*MIN<30*36e5).slice(-1500);if(trace)E.trace=trace;const B=lisB(fB),U=await univers(hl);if(U.length<mini)throw new Error('liste des actifs trop courte');
+  const E=fs.existsSync(fE)?JSON.parse(dgz(fE)):neufE(T);if(E.v!==VER)throw new Error('version d’état inconnue');E.sortie=[];E.pl=plans(T);E.rj=(E.rj||[]).filter(o=>T-o[0]*MIN<30*36e5).slice(-1500);if(trace)E.trace=trace;const B=lisB(fB),U=await univers(hl);if(U.length<mini)throw new Error('liste des actifs trop courte');
   const vol=new Map(U.map(z=>[z.q,z.v]));let relus=0,rates=0,annules=0,suite=0;const neufs=[];
   for(const q of vol.keys())if(!E.A[q]&&vol.get(q)>=VMIN)E.A[q]=neuf();
   for(const q in E.A){const X=E.A[q],v=vol.get(q);X.dort=v==null||v<VMIN*(X.dort?1.2:.7)?1:0;/* retiré de la cote, ou endormi sans rien d'ouvert */if(v==null||X.dort&&!X.ev.length){annules+=X.ev.length;delete E.A[q];continue}
@@ -174,7 +189,7 @@ export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=c
   E.rec=E.rec.sort((a,b)=>a.tf-b.tf).slice(-160);
   let N=null;if(nuit)N=nuit(E,T,dos,dit);
   const ecran=ecrit(E,T,N);fs.writeFileSync(path.join(dos,'eye.json'),JSON.stringify(ecran));gardeB(fB,E.A);
-  const S={...E,trace:undefined,A:Object.fromEntries(Object.entries(E.A).map(([q,X])=>{const {b,...r}=X;return [q,r]}))};fs.writeFileSync(fE+'.tmp',gz(S));fs.renameSync(fE+'.tmp',fE);
+  const S={...E,trace:undefined,pl:undefined,A:Object.fromEntries(Object.entries(E.A).map(([q,X])=>{const {b,...r}=X;return [q,r]}))};fs.writeFileSync(fE+'.tmp',gz(S));fs.renameSync(fE+'.tmp',fE);
   const ouverts=Object.values(E.A).reduce((a,X)=>a+X.ev.length,0),fig=Object.values(E.A).filter(X=>X.F).length;
   dit(`actifs ${Object.keys(E.A).length} · figures suivies ${fig} · trades en cours ${ouverts} · finis dans ce passage ${J.filter(o=>!o.g).length}, en tout ${E.nb} · figures jugées ${E.nf} · bougies relues ${relus}, ratés ${rates}, remis au prochain ${suite}, annulés ${annules} · demandes ${hl.st?hl.st.n:0}, ralentis ${hl.st?hl.st.ralenti:0} · lecture ${Math.round((tl-t0)/1000)} s, calcul ${Math.round((now()-tl)/1000)} s`);
   return {E,J,ecran}}
