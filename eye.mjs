@@ -10,10 +10,15 @@ import {sdFind,SDN,IDC,VIC,APC,MCC,RGSC,rgFind} from './eye_calc.mjs';
 /* l'unité de cette copie de la machine : 15 min, sauf « ?u=60 » dans l'adresse du module. Les autres yeux d'EYE (5 min, 1 h, 4 h, voir eye_yeux.mjs) sont la même machine, sur d'autres bougies */
 export const UNITE=+(/[?&]u=(\d+)/.exec(import.meta.url)||[0,15])[1];
 export const VER=1,MIN=6e4,Q15=9e5,MS=UNITE*MIN,H4=144e5,NB=1000,FEN=288,LARGE=[480,672,864,960],PMAX=8,VMIN=5e4;
-/* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, a2 et p2 = le deuxième TP partiel, be = le stop remonte à l'entrée après le premier, cs = tout sortir si une bougie de 15 min ferme au-delà de la ligne */
-export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1}],NS=3,NX=SORT.length;
+/* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, a2 et p2 = le deuxième TP partiel, be = le stop remonte à l'entrée après le premier, cs = tout sortir si une bougie de 15 min ferme au-delà de la ligne.
+   28 déc., nuit : EYE trade comme un trader humain : f = TP posés à l'entrée, à prix fixe, comme de vrais ordres ; sv = après le premier TP partiel, le stop suit le prix, à tant de bougies moyennes du plus haut ; nt = pas de TP final, on laisse courir ; d = la même sortie avec la ligne qui bouge, pour les trades d'avant */
+export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1},{a:.5,p:.5,be:1,f:1,d:2},{f:1,d:0},{a:.5,p:.5,f:1,d:1},{a:.5,p:.5,be:1,f:1,sv:1.5,d:2},{a:.5,p:.5,be:1,f:1,sv:1.5,nt:1,d:2}],NS=3,NX=SORT.length;
+/* les choix offerts dans le dashboard, suivis minute par minute avec leur heure de sortie : d'autres stops (a : en bougies moyennes, p : en % du prix) avec les TP posés, puis d'autres sorties (x) avec le stop d'EYE. Ils ne changent rien à ce que fait EYE */
+export const CHX=[['a',.5],['a',1],['a',1.5],['a',2.5],['p',.3],['p',.5],['p',1],['p',1.5],['p',2],['x',9],['x',7],['x',11],['x',12]],XP=8;
 /* place d'un résultat (stop s, sortie x) : une sortie ajoutée plus tard se met à la suite, les anciens résultats restent lisibles */
 export const ix=(s,x)=>x<6?s*6+x:18+(x-6)*3+s,NV=ix(NS-1,NX-1)+1,REF=ix(1,0);
+/* la sortie en place pour ce trade : la même qu'EYE, ou sa version d'avant si le trade a commencé avant elle. [place, sortie] */
+export const ixv=(w,c)=>{let x=c.x,i=ix(c.s,x);if(w&&w[i]===undefined&&SORT[x].d!=null){x=SORT[x].d;i=ix(c.s,x)}return [i,x]};
 /* calques notés au moment de l'entrée, dans cet ordre */
 export const CAL=['ema','vwap','boll','fib','macd','cis','veille','zones','nauto','pieg','vfc','seuil','canal','ferme','ltd','moyg','bonne','even','ecart','sar','acc','setup','sonde','transf','rond','pend','brot','deja','rsi','rails','seuils','terr','div','rang','poup','comb','rsirot','plan'];
 const LOIN=1e15,haut=APC.haut,bas=APC.bas,sg=(x,s)=>x>s?1:x<-s?-1:0,r3=x=>Math.round(x*1000)/1000,sig=(x,n=7)=>+(+x).toPrecision(n);
@@ -74,43 +79,58 @@ export function avis(B,p,F,Y={}){const D=IDC.prep(B,14),n=D.n,e=n-1,at=D.atr[e-1
     /* une ligne du RSI vient de casser : son côté ; sinon le seul côté que les figures encore possibles indiquent */const P=IDC.piv(D.rsi,D.rsi,3,D.P+3,e-1),r=D.rsi;let q=0;for(let i=e-1;i>=e-8&&!q;i--){const W=IDC.rsiFig(D,i,P).find(w=>w.U&&w.n>=5);if(!W)continue;for(let j=i+1;j<=e;j++){if(r[j]>W.U.y(j)+2){q=1;break}if(r[j]<W.B.y(j)-2){q=-1;break}}if(q&&!(q>0?r[e]>W.U.y(e)-1:r[e]<W.B.y(e)+1))q=0}if(!q){const L=IDC.rsiFig(D,e,P).map(w=>({dcr:1,etei:1,dso:-1,ete:-1})[w.k]||0);q=L.length&&L.every(w=>w===L[0])?L[0]:0}V.rsirot=q;
     V.plan=Y.pl!=null?Y.pl:planH(H,p)}
   return {V:CAL.map(k=>V[k]>0?'+':V[k]<0?'-':'0').join(''),rs:Math.round(D.rsi[e])}}
+/* où poser le TP final, à l'entrée et une fois pour toutes ? (en prix × sens)
+   Sur la ligne d'en face, là où elle passe maintenant. Si elle se rapproche, là où elle sera à l'arrivée (le temps du dernier trajet d'une ligne à l'autre). Dans un canal, deux façons de tracer la ligne d'en face : la parallèle, et celle qui relie les vrais sommets ou les vrais creux ; la plus proche des deux est gardée */
+export function cible(A,F,s,p,t,at,tr){const P=s*p,o=x=>s*(s>0?haut(F,x):bas(F,x)),n=Math.max(4,Math.min(40,tr||12)),t2=Math.min(t+n*MS,isFinite(F.tx)?F.tx:LOIN),D0=o(t)-P;let c=Math.min(o(t),o(t2)),v=0;if(!(D0>0))return {c:o(t),v:0};if(c-P<.4*D0)c=P+.4*D0;
+  if(F.fam==='canal'){const e=A.length-1,hi=j=>s>0?A[j].h:-A[j].l,V=[];for(let j=e-2;j>3&&A[j].t>=F.ta-2*MS&&V.length<4;j--){let ok=true;for(let g=1;g<=3&&ok;g++)if(hi(j-g)>hi(j)||j+g<=e&&hi(j+g)>hi(j))ok=false;const y=o(A[j].t),h=APC.H(F,A[j].t);if(ok&&y-hi(j)<=.35*h&&hi(j)-y<=.35*h&&(!V.length||V[V.length-1][0]-j>=5))V.push([j,hi(j)])}
+    if(V.length>=2){const m=V.reduce((a,q)=>a+q[0],0)/V.length,y=V.reduce((a,q)=>a+q[1],0)/V.length;let u=0,w=0;for(const q of V){u+=(q[0]-m)*(q[1]-y);w+=(q[0]-m)**2}const k=w>0?u/w:0,z=i=>y+k*(i-m),x=Math.min(z(e+1),z(e+1+n));if(x-P>=.55*D0&&x<c-.02*D0){c=x;v=1}}}
+  return {c,v}}
 /* le décor de l'entrée, en chiffres : élan sur 1 h et 4 h (en bougies moyennes, + = dans le sens du trade), fois où chaque ligne a déjà tenu, âge et pente de la figure, volume de la dernière bougie */
 function decor(A,F,s,p,t,at){const e=A.length-1,h=APC.H(F,t),n=[0,0],der=[-99,-99];let i=e;while(i>0&&A[i-1].t>=F.ta)i--;const i0=i;for(;i<=e;i++){const k=A[i],U=haut(F,k.t),B=bas(F,k.t),z=.08*(U-B);if(!(U>B))continue;if((s>0?k.l<=B+z:k.h>=U-z)){if(i-der[0]>3)n[0]++;der[0]=i}if((s>0?k.h>=U-z:k.l<=B+z)){if(i-der[1]>3)n[1]++;der[1]=i}}
-  const v=A.slice(Math.max(0,e-40),e).map(k=>k.v).filter(x=>x>0).sort((a,b)=>a-b),m=v.length?v[v.length>>1]:0,r2=x=>isFinite(x)?Math.round(x*100)/100:null;return {m1:r2(s*(p-A[Math.max(0,e-3)].c)/at),m4:r2(s*(p-A[Math.max(0,e-15)].c)/at),nt:n[0],nu:n[1],ag:e-i0+1,pe:r2(s*(F.u.m+F.d.m)/2*(t-F.ta)/h),vr:m>0?r2(A[e].v/m):null}}
+  const v=A.slice(Math.max(0,e-40),e).map(k=>k.v).filter(x=>x>0).sort((a,b)=>a-b),m=v.length?v[v.length>>1]:0,r2=x=>isFinite(x)?Math.round(x*100)/100:null;return {tr:der[1]>=0?e-der[1]:0,m1:r2(s*(p-A[Math.max(0,e-3)].c)/at),m4:r2(s*(p-A[Math.max(0,e-15)].c)/at),nt:n[0],nu:n[1],ag:e-i0+1,pe:r2(s*(F.u.m+F.d.m)/2*(t-F.ta)/h),vr:m>0?r2(A[e].v/m):null}}
 
 /* ---------- un trade : une entrée, trois stops, huit sorties ---------- */
 const jambe=(P,st,t)=>({P,st,t,r:Array(NV).fill(0),w:Array(NV).fill('.')});export const ouverte=w=>w==='.'||w==='m'||w==='M';
-/* une minute. s stop · p moitié puis stop · e moitié puis sortie à l'entrée · c ligne d'en face · d tout à mi-course · t temps écoulé · k ligne cassée par une clôture · m premier TP partiel pris, le reste court · M les deux sont pris */
-function minute(G,ev,m,entree){const s=ev.s,F=ev.F,t=m.t,L=s>0?m.l:-m.h,H=s>0?m.h:-m.l,O=s*m.o,cb=s*(s>0?haut(F,t):bas(F,t)),P=G.P,D=cb-P;let reste=0;
-  for(let k=0;k<NS;k++)for(let x=0;x<NX;x++){const i=ix(k,x),w=G.w[i];if(!ouverte(w))continue;const S=SORT[x],ri=P-G.st[k],pr=w==='.'?1:w==='m'?1-S.p:1-S.p-S.p2,sl=w!=='.'&&S.be?P:G.st[k];
-    /* le stop d'abord, le cas le moins favorable ; si la minute ouvre déjà au-delà, il part à ce prix-là */
-    if(L<=sl){G.r[i]+=pr*((entree?sl:Math.min(sl,O))-P)/ri;G.w[i]=w==='.'?'s':S.be?'e':'p';continue}
-    if(entree){reste++;continue}let q=pr;
-    if(w==='.'&&S.a){const y=P+S.a*D;if(D>0&&H>=y){G.r[i]+=S.p*(y-P)/ri;if(S.p===1){G.w[i]='d';continue}G.w[i]='m';q=1-S.p}}
-    if(S.a2&&G.w[i]==='m'){const y=P+S.a2*D;if(D>0&&H>=y){G.r[i]+=S.p2*(y-P)/ri;G.w[i]='M';q=1-S.p-S.p2}}
-    if(H>=cb){G.r[i]+=q*(cb-P)/ri;G.w[i]='c';continue}
-    if(t>=ev.fin){G.r[i]+=q*(s*m.c-P)/ri;G.w[i]='t';continue}reste++}
+/* une minute. s stop · p moitié puis stop · e moitié puis sortie à l'entrée · v moitié puis stop suiveur, au-dessus de l'entrée · c ligne d'en face ou TP final · d tout à mi-course · t temps écoulé · k ligne cassée par une clôture · m premier TP partiel pris, le reste court · M les deux sont pris */
+/* une combinaison (un stop, une sortie) avance d'une minute ; vrai si elle court encore. r, w : résultats et états ; z : ce que la minute a de commun à toutes */
+function pas1(r,w,i,S,st,z){const {P,L,H,O,C,t,entree}=z,w0=w[i],ri=P-st,cb=S.f?z.cf:z.cb,D=cb-P,pr=w0==='.'?1:w0==='m'?1-S.p:1-S.p-S.p2,sl=w0!=='.'&&S.be?S.sv?Math.max(P,z.bh-S.sv*z.at):P:st;
+  /* le stop d'abord, le cas le moins favorable ; si la minute ouvre déjà au-delà, il part à ce prix-là */
+  if(L<=sl){r[i]+=pr*((entree?sl:Math.min(sl,O))-P)/ri;w[i]=w0==='.'?'s':S.sv&&sl>P?'v':S.be?'e':'p';return false}
+  if(entree)return true;let q=pr;
+  if(w0==='.'&&S.a){const y=P+S.a*D;if(D>0&&H>=y){r[i]+=S.p*(y-P)/ri;if(S.p===1){w[i]='d';return false}w[i]='m';q=1-S.p}}
+  if(S.a2&&w[i]==='m'){const y=P+S.a2*D;if(D>0&&H>=y){r[i]+=S.p2*(y-P)/ri;w[i]='M';q=1-S.p-S.p2}}
+  if(!S.nt&&H>=cb){r[i]+=q*(cb-P)/ri;w[i]='c';return false}
+  if(t>=z.fin){r[i]+=q*(C-P)/ri;w[i]='t';return false}return true}
+function minute(G,ev,m,entree){const s=ev.s,F=ev.F,t=m.t,z={P:G.P,L:s>0?m.l:-m.h,H:s>0?m.h:-m.l,O:s*m.o,C:s*m.c,t,entree,cb:s*(s>0?haut(F,t):bas(F,t)),cf:ev.c0,bh:ev.bh,at:ev.at,fin:ev.fin};let reste=0;
+  for(let k=0;k<NS;k++)for(let x=0;x<NX;x++){const i=ix(k,x);if(ouverte(G.w[i])&&pas1(G.r,G.w,i,SORT[x],G.st[k],z))reste++}
+  /* les choix du dashboard, avec l'heure du TP partiel et celle de la sortie */
+  const Z=ev.Z;if(Z&&G===ev.L[0])for(let i=0;i<CHX.length;i++){const w0=Z.w[i];if(!ouverte(w0))continue;pas1(Z.r,Z.w,i,SORT[CHX[i][0]==='x'?CHX[i][1]:XP],Z.st[i],z);const w=Z.w[i];if(w===w0)continue;if(!Z.tm[i]&&(w==='m'||w==='M'||w==='d'||w==='c'&&w0==='.'&&SORT[CHX[i][0]==='x'?CHX[i][1]:XP].a))Z.tm[i]=t;if(!ouverte(w))Z.tf[i]=t}
   return reste}
 /* suivi de la version en place, pour l'écran : heure de la moitié prise, heure et prix de sortie */
-function suivi(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G)return;const i=ix(c.s,c.x),w=G.w[i],a=ev.a;if(a.v!==c.id){a.v=c.id;a.w='';}if(w===a.w)return;if(w==='m'||w==='M'){a.tm=a.tm||m.t;if(w==='M')a.t2=a.t2||m.t}else if(!ouverte(w)){if(SORT[c.x].a&&!a.tm&&w!=='s'&&w!=='t')a.tm=m.t;a.tf=m.t}a.w=w}
+function suivi(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G)return;const [i,x_]=ixv(G.w,c),w=G.w[i],a=ev.a;if(a.i===undefined&&a.v==='v0')a.i=ix(1,2);/* la version change, mais pas la sortie de ce trade : ses heures restent */if(a.v!==c.id){a.v=c.id;if(a.i!==i){a.i=i;a.w=''}}if(w===a.w)return;if(w==='m'||w==='M'){a.tm=a.tm||m.t;if(w==='M')a.t2=a.t2||m.t}else if(!ouverte(w)){if(SORT[x_].a&&!a.tm&&w!=='s'&&w!=='t')a.tm=m.t;a.tf=m.t}a.w=w}
 
 /* 28 déc., soir : le plus haut qu'a valu le trade de la version en place, minute après minute, jusqu'à sa sortie (pour comparer avec ce qu'il a donné à la fin) */
-function sommet(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G||ev.mf)return;const i=ix(c.s,c.x),w=G.w[i],S=SORT[c.x],s=ev.s,ri=G.P-G.st[c.s];if(!(ri>0))return;const v=ouverte(w)?G.r[i]+(w==='m'?1-S.p:w==='M'?1-S.p-S.p2:1)*(s>0?m.h-G.P:-m.l-G.P)/ri:G.r[i];if(!(v<=ev.mx)){ev.mx=v;ev.mt=m.t}if(!ouverte(w))ev.mf=1}
+function sommet(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G||ev.mf)return;const [i,x_]=ixv(G.w,c),w=G.w[i],S=SORT[x_],s=ev.s,ri=G.P-G.st[c.s];if(!(ri>0))return;const v=ouverte(w)?G.r[i]+(w==='m'?1-S.p:w==='M'?1-S.p-S.p2:1)*(s>0?m.h-G.P:-m.l-G.P)/ri:G.r[i];if(!(v<=ev.mx)){ev.mx=v;ev.mt=m.t}if(!ouverte(w))ev.mf=1}
 /* ce que vaut ce trade au prix donné, en R : ce qui est déjà pris, plus le reste ; rien s'il est fermé */
-export function valeur(E,ev,px){const c=E.champ,G=ev.L[c.e];if(!G)return null;const i=ix(c.s,c.x),w=G.w[i],S=SORT[c.x],ri=G.P-G.st[c.s];if(!ouverte(w)||!(ri>0)||!(px>0))return null;return G.r[i]+(w==='m'?1-S.p:w==='M'?1-S.p-S.p2:1)*Math.max(w!=='.'&&S.be?0:-1,(ev.s*px-G.P)/ri)}
+export function valeur(E,ev,px){const c=E.champ,G=ev.L[c.e];if(!G)return null;const [i,x_]=ixv(G.w,c),w=G.w[i],S=SORT[x_],ri=G.P-G.st[c.s];if(!ouverte(w)||!(ri>0)||!(px>0))return null;return G.r[i]+(w==='m'?1-S.p:w==='M'?1-S.p-S.p2:1)*Math.max(w!=='.'&&S.be?0:-1,(ev.s*px-G.P)/ri)}
 
 /* 28 déc. (un long sur un drapeau baissier n'a pas de sens) : un drapeau ne se joue que dans le sens qu'il annonce. Les autres figures se jouent des deux côtés */
 export const joue=(F,s)=>F.fam!=='drp'&&F.fam!=='ret'||F.s===s;
 /* trois stops : juste derrière la ligne ; derrière la dernière mèche ; derrière toute la figure (prix × sens). A : bougies fermées */
 export function stops(A,F,s,p,t,at){const e=A.length-1,lo=j=>s>0?A[j].l:-A[j].h,P=s*p,st=[P-Math.max(.35*at,.1*APC.H(F,t))];let k=null;for(let j=e-3;j>e-140&&j>3;j--){let ok=true;for(let g=1;g<=3&&ok;g++)if(lo(j-g)<lo(j)||lo(j+g)<lo(j))ok=false;if(ok&&A[j].t>=F.ta-2*MS){k=j;break}}
   st[1]=k!=null?Math.min(lo(k)-.15*at,P-.35*at):P-.6*at;let mn=Infinity;for(let j=e;j>=0&&A[j].t>=F.ta;j--)mn=Math.min(mn,lo(j));st[2]=Math.min(isFinite(mn)?mn-.15*at:P-at,st[1]);return st}
-function entre(E,q,X,F,s,p,m,n,es){const A=X.b,e=A.length-1,t=m.t;if(e<120||APC.avance(F,t)>.85)return null;const at=APC.atr(A.slice(-21)),h=APC.H(F,t);if(!(at>0)||!(h>0))return null;
+function prepare(E,q,X,F,s,p,m,n){const A=X.b,e=A.length-1,t=m.t;if(e<120||APC.avance(F,t)>.85)return null;const at=APC.atr(A.slice(-21)),h=APC.H(F,t);if(!(at>0)||!(h>0))return null;
   const b15=Math.floor(t/Q15)*Q15,bk=Math.floor(t/MS)*MS,c0=X.cur&&X.cur.t===bk?X.cur:null,part={t:bk,o:c0?c0.o:m.o,h:Math.max(c0?c0.h:-Infinity,m.o,p),l:Math.min(c0?c0.l:Infinity,m.o,p),c:p,v:c0?c0.v:0};
   const P=s*p,st=stops(A,F,s,p,t,at);
   const pa=paris(t),am=E.amb[b15],pc=(u,d)=>u+d>9?Math.round(100*u/(u+d)):null;let vj=0;for(let j=Math.max(0,e+1-Math.round(864e5/MS));j<=e;j++)vj+=A[j].v;
   const ev={id:`${q}|${t/MIN}|${s}|${n}`,q,t,s,p,n,F:jsonF(F),st,at,h:r3(h/p*100),am:am?pc(am[0],am[1]):null,ac:am?(q.includes(':')?pc(am[2],am[3]):pc(am[0]-am[2],am[1]-am[3])):null,j1:X.dj!==pa.j?1:0,hr:pa.h,lv:Math.round(10*Math.log10(Math.max(1,vj))),av:Math.round(100*APC.avance(F,t)),
     fin:Math.min(F.tx,t+96*MS),z:null,lt:null,tc:0,e1:0,lw:P,L:[jambe(P,st,t),null],a:{v:'',w:'',tm:0,tf:0},d:decor(A,F,s,p,t,at),...avis(A.slice(-500).concat([part]),p,F,{L:A.concat([part]),pl:E.pl?E.pl[q]:undefined,f:{5:3,60:4,240:6}[UNITE]})};{const z=E.amb[b15-4*Q15],y=z?pc(z[0],z[1]):null;ev.da=ev.am!=null&&y!=null?ev.am-y:null}
   /* les autres unités voient-elles une ligne au même endroit ? un bit par unité */if(E.autres)ev.yx=E.autres(q,t,s,p,h);
+  {const c=cible(A,F,s,p,t,at,ev.d.tr);ev.c0=c.c;if(c.v)ev.cv=1;ev.bh=P}
+  ev.Z={st:CHX.map(([k,v])=>k==='a'?P-v*at:k==='p'?P-v/100*p:st[1]),r:Array(CHX.length).fill(0),w:Array(CHX.length).fill('.'),tm:Array(CHX.length).fill(0),tf:Array(CHX.length).fill(0)};
+  /* sa note, de 0 à 100, fixée ici et jamais changée ensuite (eye_note.mjs) */if(E.note&&UNITE===15&&F.fam!=='ret')ev.no=E.note(ligne(ev,t));
+  return ev}
+function entre(E,q,X,F,s,p,m,n,es){const ev=prepare(E,q,X,F,s,p,m,n);if(!ev)return null;const t=m.t,h=APC.H(F,t),pa=paris(t);
   /* un essai (retour sur la ligne) : suivi à part, il ne prend la place d'aucun trade */if(es){ev.es=1;X.ev.push(ev);minute(ev.L[0],ev,m,true);suivi(E,ev,m);X.main2=ouverte(ev.L[0].w[REF])?ev.id:null;return ev}
   X.dj=pa.j;X.ev.push(ev);suisR(X,0,s,p,h,t);if(E.trace)E.trace.push(structuredClone(ev));/* essais seulement */minute(ev.L[0],ev,m,true);suivi(E,ev,m);X.main=ouverte(ev.L[0].w[REF])?ev.id:null;if(!X.main)X.pas=Math.max(t+MIN,ev.t+MS);return ev}
 
@@ -122,11 +142,11 @@ function avanceR(E,q,X,m){if(!X.rj||!X.rj.length)return;X.rj=X.rj.filter(o=>{if(
 
 /* un trade ouvert avance d'une minute */
 function avance(E,q,X,ev,m){const s=ev.s,H=s>0?m.h:-m.l,L=s>0?m.l:-m.h,cb=s*(s>0?haut(ev.F,m.t):bas(ev.F,m.t)),P=s*ev.p,av=ev.L[0].w[REF];ev.lw=Math.min(ev.lw,L);if(H>=cb){if(ev.z==null)ev.z=1;if(!ev.tc)ev.tc=m.t}if(ev.lt==null&&H>=(P+cb)/2)ev.lt=1;
-  minute(ev.L[0],ev,m,false);if(ev.L[1])minute(ev.L[1],ev,m,false);suivi(E,ev,m);sommet(E,ev,m);const ap=ev.L[0].w[REF];if(X.main2===ev.id&&!ouverte(ap))X.main2=null;
+  minute(ev.L[0],ev,m,false);if(ev.L[1])minute(ev.L[1],ev,m,false);suivi(E,ev,m);sommet(E,ev,m);if(!(H<=ev.bh))ev.bh=H;const ap=ev.L[0].w[REF];if(X.main2===ev.id&&!ouverte(ap))X.main2=null;
   if(ouverte(av)&&!ouverte(ap)&&X.main===ev.id){X.main=null;X.pas=Math.max(m.t+MIN,ev.t+MS);
     /* ping-pong : arrivé en face, on repart dans l'autre sens, à la même minute */if(ap==='c'&&ev.n<PMAX&&m.t>=E.depart&&joue(ev.F,-s))entre(E,q,X,ev.F,-s,s*cb,m,ev.n+1)}}
-const fini=(ev,t)=>!ev.L[0].w.some(ouverte)&&(t>=ev.fin||ev.e1>1&&(!ev.L[1]||!ev.L[1].w.some(ouverte))&&ev.z!=null&&ev.lt!=null);
-export function ligne(ev,t){const G=ev.L[1],o={q:ev.q,t:ev.t,s:ev.s,k:ev.F.key,fs:ev.F.s,w:ev.F.w,n:ev.n,h:ev.h,r:ev.st.map(x=>r3((ev.s*ev.p-x)/ev.at)),rp:ev.st.map(x=>sig((ev.s*ev.p-x)/ev.p*100,4)),am:ev.am,ac:ev.ac,j1:ev.j1,hr:ev.hr,lv:ev.lv,av:ev.av,da:ev.da,rs:ev.rs,...ev.d,z:ev.z,lt:ev.lt,R:ev.L[0].r.map(r3),W:ev.L[0].w.join(''),V:ev.V,f:t};if(ev.es)o.es=1;if(ev.yx!=null)o.yx=ev.yx;if(ev.hi)o.hi=1;if(ev.mx!=null){o.mx=r3(ev.mx);o.mt=ev.mt}if(G){o.t1=G.t;o.R1=G.r.map(r3);o.W1=G.w.join('')}return o}
+const fini=(ev,t)=>!ev.L[0].w.some(ouverte)&&!(ev.Z&&ev.Z.w.some(ouverte))&&(t>=ev.fin||ev.e1>1&&(!ev.L[1]||!ev.L[1].w.some(ouverte))&&ev.z!=null&&ev.lt!=null);
+export function ligne(ev,t){const G=ev.L[1],o={q:ev.q,t:ev.t,s:ev.s,k:ev.F.key,fs:ev.F.s,w:ev.F.w,n:ev.n,h:ev.h,r:ev.st.map(x=>r3((ev.s*ev.p-x)/ev.at)),rp:ev.st.map(x=>sig((ev.s*ev.p-x)/ev.p*100,4)),am:ev.am,ac:ev.ac,j1:ev.j1,hr:ev.hr,lv:ev.lv,av:ev.av,da:ev.da,rs:ev.rs,...ev.d,z:ev.z,lt:ev.lt,R:ev.L[0].r.map(r3),W:ev.L[0].w.join(''),V:ev.V,f:t};if(ev.es)o.es=1;if(ev.yx!=null)o.yx=ev.yx;if(ev.no!=null)o.no=ev.no;if(ev.c0!=null)o.c0=r3((ev.c0-ev.s*ev.p)/ev.at);if(ev.cv)o.cv=1;if(ev.Z){o.Z=ev.Z.r.map(r3);o.ZW=ev.Z.w.join('');o.Zm=ev.Z.tm.map(x=>x?Math.round((x-ev.t)/MIN):0);o.Zf=ev.Z.tf.map(x=>x?Math.round((x-ev.t)/MIN):0);o.at=sig(ev.at/ev.p*100,4)}if(ev.hi)o.hi=1;if(ev.mx!=null){o.mx=r3(ev.mx);o.mt=ev.mt}if(G){o.t1=G.t;o.R1=G.r.map(r3);o.W1=G.w.join('')}return o}
 
 /* ---------- le retour sur la ligne ---------- 28 déc., soir : « Une ligne casse ? EYE attend que le prix revienne la toucher de l'autre côté, puis entre dans le sens de la cassure. »
    La ligne cassée devient un appui ; l'objectif est une hauteur de figure plus loin (celle du début de la figure, au plus deux fois et demie celle du moment). Un essai : compté à part, il ne touche ni aux autres trades, ni à l'apprentissage */
@@ -159,8 +179,10 @@ export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=
     /* 3. la bougie en cours */const c=X.cur;if(c){c.h=Math.max(c.h,m.h);c.l=Math.min(c.l,m.l);c.c=m.c;c.b+=m.b;c.v=c.b*m.c}else X.cur={t:b,o:m.o,h:m.h,l:m.l,c:m.c,b:m.b,v:m.v};X.lm=m.t;if(m.t+MIN===b+MS)cloture(E,q,X)}}
 export const neuf=()=>({lm:0,lb:0,cur:null,b:[],F:null,nc:0,main:null,pas:0,dj:'',ev:[],fg:[],vu:{},pl:0,dort:0});
 
+/* la note qu'aurait un trade si le prix touchait la ligne maintenant : [short sur celle du haut, long sur celle du bas] */
+export function notesAvance(E,T){const O={};if(!E.note)return O;for(const q in E.A){const X=E.A[q],F=X.F;if(!F||X.main||X.nc||X.dort||!X.b.length)continue;const c=X.cur?X.cur.c:X.b[X.b.length-1].c,m={t:T-MIN,o:c,h:c,l:c,c},r=[-1,1].map(s=>{if(!joue(F,s))return null;const p=s>0?bas(F,m.t):haut(F,m.t),ev=p>0?prepare(E,q,X,F,s,p,m,1):null;return ev&&ev.no!=null?ev.no:null});if(r[0]!=null||r[1]!=null)O[q]=r}return O}
 /* ---------- l'écran : un trade en quelques champs ---------- */
-export function petit(E,ev){const c=E.champ,G=ev.L[c.e],i=ix(c.s,c.x);return {id:ev.id,q:ev.q,t:G?G.t:ev.t,s:ev.s,p:sig(G?ev.s*G.P:ev.p),k:ev.F.key,fs:ev.F.s,n:ev.n,nt:ev.d?ev.d.nt:0,j1:ev.j1,am:ev.am,sl:G?sig(ev.s*G.st[c.s]):null,w:G?G.w[i]:'',r:G?Math.round(100*G.r[i]):0,tm:ev.a.tm||0,...(ev.a.t2?{t2:ev.a.t2}:{}),tf:ev.a.tf||0,...(ev.mx!=null?{mx:Math.round(100*ev.mx),mt:ev.mt}:{}),...(ev.np?{np:1}:{}),...(ev.yx!=null?{yx:ev.yx}:{}),...(ev.tb?{tb:ev.tb}:{}),V:ev.V,F:{u:[ev.F.u.t,sig(ev.F.u.v,9),ev.F.u.m],d:[ev.F.d.t,sig(ev.F.d.v,9),ev.F.d.m],ta:ev.F.ta,tx:ev.F.tx}}}
+export function petit(E,ev){const c=E.champ,G=ev.L[c.e],[i,x_]=ixv(G&&G.w,c),S=SORT[x_],tp=S.f&&G&&ev.c0!=null?[S.a?sig(ev.s*(G.P+S.a*(ev.c0-G.P))):0,sig(ev.s*ev.c0)]:null;return {id:ev.id,q:ev.q,t:G?G.t:ev.t,s:ev.s,p:sig(G?ev.s*G.P:ev.p),k:ev.F.key,fs:ev.F.s,n:ev.n,nt:ev.d?ev.d.nt:0,j1:ev.j1,am:ev.am,sl:G?sig(ev.s*G.st[c.s]):null,w:G?G.w[i]:'',r:G?Math.round(100*G.r[i]):0,tm:ev.a.tm||0,...(ev.a.t2?{t2:ev.a.t2}:{}),tf:ev.a.tf||0,...(ev.mx!=null?{mx:Math.round(100*ev.mx),mt:ev.mt}:{}),...(ev.np?{np:1}:{}),...(ev.yx!=null?{yx:ev.yx}:{}),...(ev.tb?{tb:ev.tb}:{}),...(tp?{tp}:{}),...(tp&&ev.cv?{cv:1}:{}),...(ev.no!=null?{no:ev.no}:{}),V:ev.V,F:{u:[ev.F.u.t,sig(ev.F.u.v,9),ev.F.u.m],d:[ev.F.d.t,sig(ev.F.d.v,9),ev.F.d.m],ta:ev.F.ta,tx:ev.F.tx}}}
 function montre(E,ev){const o=petit(E,ev);if(o.w)(ev.es?(E.recE=E.recE||[]):E.rec).push(o)}
 
 /* ---------- ambiance : combien d'actifs montent ou baissent depuis 4 h, à chaque quart d'heure ---------- */
@@ -189,9 +211,10 @@ function plans(T){try{const j=JSON.parse(fs.readFileSync('data/feed.json','utf8'
 export function neufE(T){return {v:VER,depart:T,T:0,ambT:0,amb:{},A:{},rec:[],nb:0,nf:0,champ:DEPART_CHAMP,nuit:'',sortie:[]}}
 
 /* ---------- un passage ---------- */
-export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=console.log,nuit=null,trace=null,yeux=null,retours=true}){const t0=now(),fE=path.join(dos,'etat.json.gz'),fB=path.join(dos,'bougies.bin');fs.mkdirSync(path.join(dos,'journal'),{recursive:true});
+export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=console.log,nuit=null,trace=null,yeux=null,retours=true,noteur=null,apres=null}){const t0=now(),fE=path.join(dos,'etat.json.gz'),fB=path.join(dos,'bougies.bin');fs.mkdirSync(path.join(dos,'journal'),{recursive:true});
   /* un état illisible arrête tout : le compteur ne repart jamais de zéro par accident */
-  const E=fs.existsSync(fE)?JSON.parse(dgz(fE)):neufE(T);if(E.v!==VER)throw new Error('version d’état inconnue');E.sortie=[];E.retour=retours?1:0;E.autres=null;E.Y=null;E.pl=plans(T);E.rj=(E.rj||[]).filter(o=>T-o[0]*MIN<30*36e5).slice(-1500);if(trace)E.trace=trace;if(!E.drp0){E.drp0=E.T?T:E.depart;for(const q in E.A){const F=E.A[q].F;if(F&&F.fam==='drp')E.A[q].F=null}}const B=lisB(fB),U=await univers(hl);if(U.length<mini)throw new Error('liste des actifs trop courte');
+  const E=fs.existsSync(fE)?JSON.parse(dgz(fE)):neufE(T);if(E.v!==VER)throw new Error('version d’état inconnue');E.sortie=[];E.retour=retours?1:0;E.autres=null;E.Y=null;E.note=noteur?noteur(E):null;/* les TP posés à l'entrée : pour les trades commencés à partir d'ici. Ceux d'avant finissent comme ils ont commencé */if(!E.tpf){E.tpf=E.T?T:E.depart;const x={0:9,1:10,2:8}[E.champ.x];if(x)E.champ={...E.champ,x,id:E.T?'p'+T/MIN:E.champ.id}}
+  E.pl=plans(T);E.rj=(E.rj||[]).filter(o=>T-o[0]*MIN<30*36e5).slice(-1500);if(trace)E.trace=trace;if(!E.drp0){E.drp0=E.T?T:E.depart;for(const q in E.A){const F=E.A[q].F;if(F&&F.fam==='drp')E.A[q].F=null}}const B=lisB(fB),U=await univers(hl);if(U.length<mini)throw new Error('liste des actifs trop courte');
   const vol=new Map(U.map(z=>[z.q,z.v]));let relus=0,rates=0,annules=0,suite=0;const neufs=[];
   for(const q of vol.keys())if(!E.A[q]&&vol.get(q)>=VMIN)E.A[q]=neuf();
   for(const q in E.A){const X=E.A[q],v=vol.get(q);X.dort=v==null||v<VMIN*(X.dort?1.2:.7)?1:0;/* retiré de la cote, ou endormi sans rien d'ouvert */if(v==null||X.dort&&!X.ev.length){annules+=X.ev.length;delete E.A[q];continue}
@@ -210,8 +233,8 @@ export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=c
   /* journal : un fichier par jour, seulement des lignes ajoutées */const par={};for(const o of J){const d=new Date(o.f).toISOString().slice(0,10);(par[d]=par[d]||[]).push(JSON.stringify(o))}for(const d in par){const f=path.join(dos,'journal',d+'.jsonl.gz'),a=fs.existsSync(f)?dgz(f):'';fs.writeFileSync(f,gz(a+par[d].join('\n')+'\n'))}
   E.rec.sort((a,b)=>a.tf-b.tf);
   E.frais=J.filter(o=>!o.g&&!o.es);let N=null;if(nuit)N=nuit(E,T,dos,dit);if(Y)try{Y.fin(J.filter(o=>o.es))}catch(e){dit('autres yeux, fin : '+e.message)}
-  E.rec=E.rec.slice(-160);const ecran=ecrit(E,T,N);fs.writeFileSync(path.join(dos,'eye.json'),JSON.stringify(ecran));try{fs.writeFileSync(path.join(dos,'mini.json'),JSON.stringify(jour24(E,T)))}catch(e){dit('petits graphiques : '+e.message)}gardeB(fB,E.A);
-  const S={...E,trace:undefined,pl:undefined,frais:undefined,autres:undefined,Y:undefined,A:Object.fromEntries(Object.entries(E.A).map(([q,X])=>{const {b,...r}=X;return [q,r]}))};fs.writeFileSync(fE+'.tmp',gz(S));fs.renameSync(fE+'.tmp',fE);
+  E.rec=E.rec.slice(-160);E.NA=null;try{E.note=noteur?noteur(E):null;E.NA=notesAvance(E,T)}catch(e){dit('notes : '+e.message)}const ecran=ecrit(E,T,N);fs.writeFileSync(path.join(dos,'eye.json'),JSON.stringify(ecran));try{fs.writeFileSync(path.join(dos,'mini.json'),JSON.stringify(jour24(E,T)))}catch(e){dit('petits graphiques : '+e.message)}gardeB(fB,E.A);if(apres)try{apres(E,T,dos)}catch(e){dit('portefeuille : '+e.message)}
+  const S={...E,trace:undefined,pl:undefined,frais:undefined,autres:undefined,Y:undefined,note:undefined,NA:undefined,A:Object.fromEntries(Object.entries(E.A).map(([q,X])=>{const {b,...r}=X;return [q,r]}))};fs.writeFileSync(fE+'.tmp',gz(S));fs.renameSync(fE+'.tmp',fE);
   const ouverts=Object.values(E.A).reduce((a,X)=>a+X.ev.length,0),fig=Object.values(E.A).filter(X=>X.F).length;
   dit(`actifs ${Object.keys(E.A).length} · figures suivies ${fig} · trades en cours ${ouverts} · finis dans ce passage ${J.filter(o=>!o.g&&!o.es).length}, en tout ${E.nb} · figures jugées ${E.nf} · bougies relues ${relus}, complétées ${pleins}, ratés ${rates}, remis au prochain ${suite}, annulés ${annules} · demandes ${hl.st?hl.st.n:0}, ralentis ${hl.st?hl.st.ralenti:0} · lecture ${Math.round((tl-t0)/1000)} s, calcul ${Math.round((now()-tl)/1000)} s`);
   return {E,J,ecran}}
@@ -224,6 +247,6 @@ export const groupe=(b,g)=>{const O=[];for(let i=b.length%g?b.length%g-g:0;i<b.l
 export function jour24(E,T){const M={};for(const q in E.A){const X=E.A[q],b=(X.b||[]).concat(X.cur?[X.cur]:[]).slice(-97);if(b.length<8)continue;const c=b.map(k=>k.c),lo=Math.min(...c),hi=Math.max(...c),d=hi-lo||hi*1e-6||1;M[q]=[sig(lo,9),sig(hi,9),c.map(v=>C1[Math.max(0,Math.min(N1-1,Math.round((v-lo)/d*(N1-1))))]).join('')]}return {v:1,t:T,M}}
 export function ecrit(E,T,N){const M=[],O=[];for(const q in E.A){const X=E.A[q],b=X.b.concat(X.cur?[X.cur]:[]);if(b.length<20)continue;const main=X.ev.find(e=>e.id===X.main),F=main?main.F:X.F,x={q};
     if(F){let i=b.findIndex(k=>k.t>=F.ta);if(i<0)i=b.length-40;const n=b.length-i,j=Math.max(0,i-Math.max(4,Math.round(n*.12))),g=Math.max(1,Math.ceil((b.length-j)/64)),K=groupe(b.slice(j),g);x.g=g;x.t=b[b.length-1].t+MS;x.b=serre(K,1);x.F=[F.key,F.s,[F.u.t,sig(F.u.v,9),F.u.m],[F.d.t,sig(F.d.v,9),F.d.m],F.ta,F.tx>=LOIN?0:Math.round(F.tx),F.C.filter(c=>c[0]>=K[0].t)]}else x.b=serre(b.slice(-24),0);
-    if(X.pl>90)x.d=1;if(x.F&&E.Y&&E.Y[q])x.y=E.Y[q];/* lignes vues aussi par une autre unité : [celle du haut, celle du bas], un bit par unité */M.push(x);for(const e of X.ev){if(e.es)continue;const p=petit(E,e);if(p.w)O.push(p)}}
+    if(X.pl>90)x.d=1;if(x.F&&E.NA&&E.NA[q])x.n=E.NA[q];/* notes d'avance : [haut, bas] */if(x.F&&E.Y&&E.Y[q])x.y=E.Y[q];/* lignes vues aussi par une autre unité : [celle du haut, celle du bas], un bit par unité */M.push(x);for(const e of X.ev){if(e.es)continue;const p=petit(E,e);if(p.w)O.push(p)}}
   const h=Object.entries(E.amb).map(([t,a])=>[+t,a[0],a[1]]).sort((a,b)=>a[0]-b[0]).slice(-96);
-  return {v:1,maj:T,depart:E.depart,nb:E.nb,nf:E.nf,na:M.length,amb:h,champ:E.champ,M,O:O.sort((a,b)=>b.t-a.t),R:E.rec.slice().reverse(),rj:E.rj||[],tot:E.tot||null,N:N||E.N||null}}
+  return {v:1,maj:T,depart:E.depart,nb:E.nb,nf:E.nf,na:M.length,amb:h,/* les pages ouvertes avant la mise à jour ne connaissent pas les TP posés : elles lisent la sortie d'avant */champ:{...E.champ,x:SORT[E.champ.x].d??E.champ.x},ch2:E.champ,tpf:E.tpf||0,no:E.no?{t:E.no.t,n:E.no.n}:null,M,O:O.sort((a,b)=>b.t-a.t),R:E.rec.slice().reverse(),rj:E.rj||[],tot:E.tot||null,N:N||E.N||null}}
