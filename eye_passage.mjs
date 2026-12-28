@@ -1,3 +1,4 @@
 // EYE : un passage (lancé par la tâche GitHub « eye.yml »). node eye_passage.mjs <dossier>
 import {passage,guichet,MIN} from './eye.mjs'; import {nuit} from './eye_nuit.mjs';
-await passage({hl:guichet(),T:Math.floor((Date.now()-8e3)/MIN)*MIN,dos:process.argv[2]||'eye',nuit});
+/* les autres yeux sont un plus : s'ils ne se chargent pas, le passage se fait sans eux */let yeux=null;try{yeux=(await import('./eye_yeux.mjs')).yeux}catch(e){console.log('autres yeux absents : '+e.message)}
+await passage({hl:guichet(),T:Math.floor((Date.now()-8e3)/MIN)*MIN,dos:process.argv[2]||'eye',nuit,yeux});
