@@ -150,7 +150,7 @@ export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=
 const neuf=()=>({lm:0,lb:0,cur:null,b:[],F:null,nc:0,main:null,pas:0,dj:'',ev:[],fg:[],vu:{},pl:0,dort:0});
 
 /* ---------- l'écran : un trade en quelques champs ---------- */
-export function petit(E,ev){const c=E.champ,G=ev.L[c.e],i=ix(c.s,c.x);return {id:ev.id,q:ev.q,t:G?G.t:ev.t,s:ev.s,p:sig(G?ev.s*G.P:ev.p),k:ev.F.key,fs:ev.F.s,n:ev.n,nt:ev.d?ev.d.nt:0,j1:ev.j1,am:ev.am,sl:G?sig(ev.s*G.st[c.s]):null,w:G?G.w[i]:'',r:G?Math.round(100*G.r[i]):0,tm:ev.a.tm||0,...(ev.a.t2?{t2:ev.a.t2}:{}),tf:ev.a.tf||0,...(ev.mx!=null?{mx:Math.round(100*ev.mx),mt:ev.mt}:{}),V:ev.V,F:{u:[ev.F.u.t,sig(ev.F.u.v,9),ev.F.u.m],d:[ev.F.d.t,sig(ev.F.d.v,9),ev.F.d.m],ta:ev.F.ta,tx:ev.F.tx}}}
+export function petit(E,ev){const c=E.champ,G=ev.L[c.e],i=ix(c.s,c.x);return {id:ev.id,q:ev.q,t:G?G.t:ev.t,s:ev.s,p:sig(G?ev.s*G.P:ev.p),k:ev.F.key,fs:ev.F.s,n:ev.n,nt:ev.d?ev.d.nt:0,j1:ev.j1,am:ev.am,sl:G?sig(ev.s*G.st[c.s]):null,w:G?G.w[i]:'',r:G?Math.round(100*G.r[i]):0,tm:ev.a.tm||0,...(ev.a.t2?{t2:ev.a.t2}:{}),tf:ev.a.tf||0,...(ev.mx!=null?{mx:Math.round(100*ev.mx),mt:ev.mt}:{}),...(ev.np?{np:1}:{}),V:ev.V,F:{u:[ev.F.u.t,sig(ev.F.u.v,9),ev.F.u.m],d:[ev.F.d.t,sig(ev.F.d.v,9),ev.F.d.m],ta:ev.F.ta,tx:ev.F.tx}}}
 function montre(E,ev){const o=petit(E,ev);if(o.w)E.rec.push(o)}
 
 /* ---------- ambiance : combien d'actifs montent ou baissent depuis 4 h, à chaque quart d'heure ---------- */
