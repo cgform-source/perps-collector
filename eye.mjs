@@ -86,7 +86,13 @@ function entre(E,q,X,F,s,p,m,n){const A=X.b,e=A.length-1,t=m.t;if(e<120||APC.ava
   const pa=paris(t),am=E.amb[bk],pc=(u,d)=>u+d>9?Math.round(100*u/(u+d)):null;let vj=0;for(let j=Math.max(0,e-95);j<=e;j++)vj+=A[j].v;
   const ev={id:`${q}|${t/MIN}|${s}|${n}`,q,t,s,p,n,F:jsonF(F),st,at,h:r3(h/p*100),am:am?pc(am[0],am[1]):null,ac:am?(q.includes(':')?pc(am[2],am[3]):pc(am[0]-am[2],am[1]-am[3])):null,j1:X.dj!==pa.j?1:0,hr:pa.h,lv:Math.round(10*Math.log10(Math.max(1,vj))),av:Math.round(100*APC.avance(F,t)),
     fin:Math.min(F.tx,t+96*MS),z:null,lt:null,tc:0,e1:0,lw:P,L:[jambe(P,st,t),null],a:{v:'',w:'',tm:0,tf:0},d:decor(A,F,s,p,t,at),...avis(A.slice(-500).concat([part]),p,F)};{const z=E.amb[bk-4*MS],y=z?pc(z[0],z[1]):null;ev.da=ev.am!=null&&y!=null?ev.am-y:null}
-  X.dj=pa.j;X.ev.push(ev);if(E.trace)E.trace.push(structuredClone(ev));/* essais seulement */minute(ev.L[0],ev,m,true);suivi(E,ev,m);X.main=ouverte(ev.L[0].w[REF])?ev.id:null;if(!X.main)X.pas=Math.max(t+MIN,ev.t+MS);return ev}
+  X.dj=pa.j;X.ev.push(ev);suisR(X,0,s,p,h,t);if(E.trace)E.trace.push(structuredClone(ev));/* essais seulement */minute(ev.L[0],ev,m,true);suivi(E,ev,m);X.main=ouverte(ev.L[0].w[REF])?ev.id:null;if(!X.main)X.pas=Math.max(t+MIN,ev.t+MS);return ev}
+
+/* ---------- la règle du jour : les rebonds et les cassures vont-ils au bout ? ----------
+   À chaque ligne touchée (rebond) et à chaque ligne cassée par une clôture (cassure), deux bornes à égale distance : un quart de la figure. Au hasard, ce serait une fois sur deux.
+   Aucun lien avec les trades, leurs résultats ou l'apprentissage. E.rj : [minute, 0 rebond ou 1 cassure, 1 action ou 0 crypto, sens, 1 réussi] */
+const suisR=(X,k,s,p,h,t)=>{if(h>0&&p>0)(X.rj=X.rj||[]).push({k,s,p,q:.25*h,t,f:t+24*MS})};
+function avanceR(E,q,X,m){if(!X.rj||!X.rj.length)return;X.rj=X.rj.filter(o=>{if(m.t<=o.t)return true;const h=o.s>0?m.h>=o.p+o.q:m.l<=o.p-o.q,b=o.s>0?m.l<=o.p-o.q:m.h>=o.p+o.q;if(!h&&!b)return m.t<o.f;if(h!==b)E.rj.push([Math.round(m.t/MIN),o.k,q.includes(':')?1:0,o.s,h?1:0]);return false})}
 
 /* un trade ouvert avance d'une minute */
 function avance(E,q,X,ev,m){const s=ev.s,H=s>0?m.h:-m.l,L=s>0?m.l:-m.h,cb=s*(s>0?haut(ev.F,m.t):bas(ev.F,m.t)),P=s*ev.p,av=ev.L[0].w[REF];ev.lw=Math.min(ev.lw,L);if(H>=cb){if(ev.z==null)ev.z=1;if(!ev.tc)ev.tc=m.t}if(ev.lt==null&&H>=(P+cb)/2)ev.lt=1;
@@ -97,7 +103,7 @@ const fini=(ev,t)=>!ev.L[0].w.some(ouverte)&&(t>=ev.fin||ev.e1>1&&(!ev.L[1]||!ev
 function ligne(ev,t){const G=ev.L[1],o={q:ev.q,t:ev.t,s:ev.s,k:ev.F.key,fs:ev.F.s,w:ev.F.w,n:ev.n,h:ev.h,r:ev.st.map(x=>r3((ev.s*ev.p-x)/ev.at)),am:ev.am,ac:ev.ac,j1:ev.j1,hr:ev.hr,lv:ev.lv,av:ev.av,da:ev.da,rs:ev.rs,...ev.d,z:ev.z,lt:ev.lt,R:ev.L[0].r.map(r3),W:ev.L[0].w.join(''),V:ev.V,f:t};if(G){o.t1=G.t;o.R1=G.r.map(r3);o.W1=G.w.join('')}return o}
 
 /* ---------- fin d'une bougie de 15 min ---------- */
-function cloture(E,q,X){const k=X.cur;X.cur=null;const A=X.b;if(A.length){/* trou (ne devrait pas arriver : les minutes se suivent) : bougies plates */let l=A[A.length-1];while(k.t-l.t>MS){l={t:l.t+MS,o:l.c,h:l.c,l:l.c,c:l.c,v:0};A.push(l)}}A.push(k);if(A.length>NB+80)A.splice(0,A.length-NB);X.lb=k.t;const fin=k.t+MS;
+function cloture(E,q,X){const k=X.cur;X.cur=null;const A=X.b;if(A.length){/* trou (ne devrait pas arriver : les minutes se suivent) : bougies plates */let l=A[A.length-1];while(k.t-l.t>MS){l={t:l.t+MS,o:l.c,h:l.c,l:l.c,c:l.c,v:0};A.push(l)}}A.push(k);if(A.length>NB+80)A.splice(0,A.length-NB);X.lb=k.t;const fin=k.t+MS;if(X.F&&fin>=E.depart&&A.length>30){const d=APC.cassee(X.F,k,APC.atr(A.slice(-21)));if(d)suisR(X,1,d,k.c,APC.H(X.F,k.t),fin-MIN)}
   for(const ev of X.ev){if(k.t<Math.floor(ev.t/MS)*MS)continue;const s=ev.s,B=s>0?bas(ev.F,k.t):haut(ev.F,k.t),h=APC.H(ev.F,k.t),y=s*(k.c-B)/h,cas=s*(k.c-B)<-.15*ev.at;if(cas){if(ev.z==null)ev.z=0;if(ev.lt==null)ev.lt=0;for(const G of ev.L)if(G)for(let st_=0;st_<NS;st_++)for(let x=0;x<NX;x++){const i=ix(st_,x);if(!SORT[x].cs||!ouverte(G.w[i]))continue;G.r[i]+=(G.w[i]==='m'?1-SORT[x].p:1)*(s*k.c-G.P)/(G.P-G.st[st_]);G.w[i]='k'}suivi(E,ev,{t:fin-MIN})}
     /* deuxième façon d'entrer : attendre que la bougie rejette la ligne (celle du contact, sinon la suivante) */
     if(ev.e1<2){if(fin>=ev.fin||cas||!(h>0)||y>.35)ev.e1=2;else if(y>.05&&s*(k.c-k.o)>0){const P=s*k.c,s0=Math.min(s*B,ev.lw)-.15*ev.at;ev.L[1]=jambe(P,[s0,Math.min(ev.st[1],s0),Math.min(ev.st[2],s0)],fin);ev.e1=2}else ev.e1++}}
@@ -113,7 +119,7 @@ function detecte(E,q,X){const A=X.b,k=A[A.length-1],fin=k.t+MS;X.F=null;X.nc=0;c
   const bon=z=>APC.H(z,fin)/k.c*100>=.6&&!APC.cassee(z,k,at);let F=figures(b,P).find(bon);if(!F){const c=canal(A);if(c&&bon(c))F=c}if(F)X.F=jsonF(F)}
 
 /* ---------- un actif : ses nouvelles minutes, une par une ---------- */
-export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=Math.floor(m.t/MS)*MS;if(X.cur&&X.cur.t!==b)cloture(E,q,X);
+export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=Math.floor(m.t/MS)*MS;if(X.cur&&X.cur.t!==b)cloture(E,q,X);avanceR(E,q,X,m);
     /* 1. les trades ouverts */for(const ev of X.ev.slice())if(ev.t<m.t)avance(E,q,X,ev,m);
     /* 2. le prix touche-t-il une ligne ? (en venant de l'intérieur de la figure) */
     if(!X.main&&X.F&&!X.nc&&!X.dort&&m.t>=X.pas&&m.t>=E.depart){const U=haut(X.F,m.t),B=bas(X.F,m.t);if(!(U>B)||m.o>=U||m.o<=B)X.nc=1;else{const x=m.l<=B,y=m.h>=U;if(x&&y)X.nc=1;else if((x||y)&&!entre(E,q,X,X.F,x?1:-1,x?B:U,m,1))X.nc=1}}
@@ -151,7 +157,7 @@ export function neufE(T){return {v:VER,depart:T,T:0,ambT:0,amb:{},A:{},rec:[],nb
 /* ---------- un passage ---------- */
 export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=console.log,nuit=null,trace=null}){const t0=now(),fE=path.join(dos,'etat.json.gz'),fB=path.join(dos,'bougies.bin');fs.mkdirSync(path.join(dos,'journal'),{recursive:true});
   /* un état illisible arrête tout : le compteur ne repart jamais de zéro par accident */
-  const E=fs.existsSync(fE)?JSON.parse(dgz(fE)):neufE(T);if(E.v!==VER)throw new Error('version d’état inconnue');E.sortie=[];if(trace)E.trace=trace;const B=lisB(fB),U=await univers(hl);if(U.length<mini)throw new Error('liste des actifs trop courte');
+  const E=fs.existsSync(fE)?JSON.parse(dgz(fE)):neufE(T);if(E.v!==VER)throw new Error('version d’état inconnue');E.sortie=[];E.rj=(E.rj||[]).filter(o=>T-o[0]*MIN<30*36e5).slice(-1500);if(trace)E.trace=trace;const B=lisB(fB),U=await univers(hl);if(U.length<mini)throw new Error('liste des actifs trop courte');
   const vol=new Map(U.map(z=>[z.q,z.v]));let relus=0,rates=0,annules=0,suite=0;const neufs=[];
   for(const q of vol.keys())if(!E.A[q]&&vol.get(q)>=VMIN)E.A[q]=neuf();
   for(const q in E.A){const X=E.A[q],v=vol.get(q);X.dort=v==null||v<VMIN*(X.dort?1.2:.7)?1:0;/* retiré de la cote, ou endormi sans rien d'ouvert */if(v==null||X.dort&&!X.ev.length){annules+=X.ev.length;delete E.A[q];continue}
@@ -181,4 +187,4 @@ export function ecrit(E,T,N){const M=[],O=[];for(const q in E.A){const X=E.A[q],
     if(F){let i=b.findIndex(k=>k.t>=F.ta);if(i<0)i=b.length-40;const n=b.length-i,j=Math.max(0,i-Math.max(4,Math.round(n*.12))),g=Math.max(1,Math.ceil((b.length-j)/64)),K=groupe(b.slice(j),g);x.g=g;x.t=b[b.length-1].t+MS;x.b=serre(K,1);x.F=[F.key,F.s,[F.u.t,sig(F.u.v,9),F.u.m],[F.d.t,sig(F.d.v,9),F.d.m],F.ta,F.tx>=LOIN?0:Math.round(F.tx),F.C.filter(c=>c[0]>=K[0].t)]}else x.b=serre(b.slice(-24),0);
     if(X.pl>90)x.d=1;M.push(x);for(const e of X.ev){const p=petit(E,e);if(p.w)O.push(p)}}
   const h=Object.entries(E.amb).map(([t,a])=>[+t,a[0],a[1]]).sort((a,b)=>a[0]-b[0]).slice(-96);
-  return {v:1,maj:T,depart:E.depart,nb:E.nb,nf:E.nf,na:M.length,amb:h,champ:E.champ,M,O:O.sort((a,b)=>b.t-a.t),R:E.rec.slice().reverse(),N:N||E.N||null}}
+  return {v:1,maj:T,depart:E.depart,nb:E.nb,nf:E.nf,na:M.length,amb:h,champ:E.champ,M,O:O.sort((a,b)=>b.t-a.t),R:E.rec.slice().reverse(),rj:E.rj||[],N:N||E.N||null}}
