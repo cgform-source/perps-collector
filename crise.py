@@ -385,6 +385,57 @@ def presse(F, i, h):
     x = L[0]; t0 = min(y["t"] for y in L); q = re.sub(r"https?://\S+", "", x["fr"] if x["fr"] and x["fr"] != x["en"] else x["en"]).strip()
     return {"n": n, "s": len(L), "a": al(f"{i}{n}{t0 // (12 * H)}", t0, ti, q[:240], [("Preuve", f"{len(L)} sources" if len(L) > 1 else x["h"][:28])], x["u"])}
 ENL, SUITE = re.compile(r"enl[eè]v|s[ée]questr|kidnapp|\brapts?\b|ravisseur|crypto-?rapt", re.I), re.compile(r"condamn|proc[eè]s|jug[ée]|garde à vue|mis en examen|mise en examen|arr[eê]t[ée]|interpell|prison|tribunal|assises|requis|suspect|comment |pourquoi |tentative d[ée]jou", re.I)
+# ---------- guerre (28 déc.) : la même règle que dans la page ----------
+# Orange : une attaque nouvelle contre un pays, lue dans trois journaux au moins (deux avec une agence), même marchés calmes. Rouge : pareil, et les marchés réagissent.
+# Une guerre déjà installée n'allume l'écran que si les marchés bougent. Un même pays n'alerte qu'une fois, pendant 24 h après les premiers titres.
+CNF = json.loads(r'''{"att":"\\b(?:air|missile|drone|precision|military|nuclear|retaliatory|surprise)[ -]{0,3}strikes?\\b|\\bairstrikes?\\b|\\bstrikes?\\s+(?:on|against|in|at|inside|near)\\b|\\battacks?\\s+(?:on|against)\\b|\\b(?:strikes|struck|attacks|attacked|bombs|bombed|hits)\\s+(?:\\S+\\s+){0,3}?(?=%P%)|\\bbomb(?:ing|ings|ardment|ards|arded)\\b|\\bmissiles?\\s+(?:hit|hits|strike|strikes|struck|fired|launched|attack)|\\b(?:launch(?:es|ed|ing)?|carr(?:y|ies|ied) out|orders?|ordered)\\s+(?:\\S+\\s+){0,3}?(?:strikes?|attacks?|missiles?|invasion|offensive)\\b|\\binva(?:des?|ded|ding|sion of)\\b|\\bdeclare[sd]? war\\b|\\bfrappes?\\s+(?:\\S+\\s+){0,4}?(?:sur|contre|à|au|en)\\b|\\bbombard\\w+|\\battaque\\s+(?:militaire|a[ée]rienne|de missiles?|am[ée]ricaine|russe|chinoise|isra[ée]lienne|iranienne)|\\bd[ée]clare la guerre\\b|\\benvahi(?:t|ssent|e)?\\b","non":"\\b(?:trade war|price war|tariff war|ceasefire|cease-fire|truce|peace (?:deal|talks|plan)|anniversary|movie|film|game|heart attack|shark|panic attack|knife|stabbing|labou?r|unions?|walkout|workers?|nurses|teachers|pilots|dockworkers|strikes? (?:a )?(?:deal|balance|price|agreement|gold|partnership)|tariffs?|duties|nostrada\\w*|prophecy|predict\\w*|simulat\\w*|exercises?|drills?|years? ago|since \\d{4}|cessez-le-feu|tr[êe]ve|gr[èe]ve|crise cardiaque|(?:new|record|all-time|fresh)[ -](?:highs?|lows?|record))\\b|cyber","peut":"\\b(?:could|may|might|would|should|fears? of|threatens? to|threat of|warns? of|plans? to|considers?|considering|weighs?|weighing|mulls|if|ready to|prepares? to|preparing|urges?|calls? for|pourrait|menace de|envisage)\\b","fait":"\\b(?:launched|launches|has struck|struck|killed|kill|kills|hits?|bombed|destroyed|carried out|invaded|under way|underway|a lanc[ée]|ont lanc[ée]|a frapp[ée]|ont frapp[ée])\\b","vieux":"ukrain\\w*|kyiv|kiev|odes+a|kharkiv|zaporizh\\w*|dnipro|russia\\w*|russie|moscow|moscou|crimea|belgorod|kremlin|gaza|hamas|west bank|cisjordanie|rafah|hezbollah|leban\\w*|liban|beirut|beyrouth|houthis?|yemen\\w*|y[ée]men|sanaa|syria\\w*|syrie|damascus|damas|sudan\\w*|soudan|khartoum|darfur|myanmar|birmanie|congo\\w*|somali\\w*|sahel","pays":[["cuba","cuba\\w*|havana|la havane","Cuba"],["iran","iran\\w*|tehran|t[ée]h[ée]ran","l’Iran"],["venezuela","venezuela\\w*|caracas","le Venezuela"],["taiwan","ta[iï]wan\\w*|taipei","Taïwan"],["coree","north korea\\w*|pyongyang|cor[ée]e du nord","la Corée du Nord"],["seoul","south korea\\w*|seoul|s[ée]oul|cor[ée]e du sud","la Corée du Sud"],["chine","chin(?:a|ese|e|ois\\w*)|beijing|p[ée]kin","la Chine"],["japon","japan\\w*|tokyo|japon","le Japon"],["pakistan","pakistan\\w*|islamabad|karachi","le Pakistan"],["inde","india\\w*|new delhi|inde","l’Inde"],["israel","isra[eë]l\\w*|tel aviv|jerusalem|j[ée]rusalem","Israël"],["irak","ira[qk]\\w*|baghdad|bagdad","l’Irak"],["arabie","saudi\\w*|riyadh|arabie saoudite","l’Arabie saoudite"],["golfe","qatar\\w*|doha|emirat\\w*|uae|dubai|abu dhabi|kuwait\\w*|bahrain\\w*|oman\\w*","un pays du Golfe"],["jordanie","jordan(?:ian)?|jordanie","la Jordanie"],["egypte","egypt\\w*|[ée]gypte|cairo","l’Égypte"],["turquie","turkey|turkish|t[üu]rkiye|ankara|turquie","la Turquie"],["otan","nato|otan","un pays de l’OTAN"],["pologne","poland|polish|warsaw|pologne","la Pologne"],["baltes","lithuania\\w*|latvia\\w*|estonia\\w*|baltic|baltes","les pays baltes"],["roumanie","romania\\w*|roumanie|moldova\\w*|moldavie","la Roumanie ou la Moldavie"],["nordiques","finland|finnish|finlande|sweden|norway|denmark|greenland|groenland","un pays nordique"],["france","france|paris","la France"],["allemagne","german\\w*|berlin|allemagne","l’Allemagne"],["royaume","britain|u\\.?k\\.?|london|royaume-uni","le Royaume-Uni"],["mexique","mexic\\w*|mexique","le Mexique"],["colombie","colombia\\w*|colombie|bogota","la Colombie"],["panama","panama\\w*","le Panama"],["nigeria","nigeria\\w*|nig[ée]ria","le Nigeria"],["libye","libya\\w*|libye|tripoli","la Libye"],["afghanistan","afghan\\w*|kabul|kaboul","l’Afghanistan"],["caucase","armenia\\w*|arm[ée]nie|azerbaijan\\w*|azerba[iï]djan","le Caucase"],["philippines","philippin\\w*|manila|manille","les Philippines"],["vietnam","vietnam\\w*|hanoi","le Vietnam"],["asie","thailand|tha[iï]lande|cambodia\\w*|cambodge","la Thaïlande ou le Cambodge"]],"usa":"\\b(?:attacks?|strikes?)\\s+(?:on|against)\\s+(?:the\\s+)?(?:u\\.?s\\.?|united states|america\\w*|washington|pentagon)\\b"}''')
+CTOUS = "(?:" + "|".join([CNF["vieux"]] + [x[1] for x in CNF["pays"]]) + r")\b"
+CATT, CNON, CPEUT, CFAIT, CVIEUX, CUSA = (re.compile(x, re.I) for x in (CNF["att"].replace("%P%", CTOUS), CNF["non"], CNF["peut"], CNF["fait"], r"\b(?:" + CNF["vieux"] + r")\b", CNF["usa"]))
+CPAYS = [(k, re.compile(r"\b(?:" + x + r")\b", re.I)) for k, x, _ in CNF["pays"]]; CNOM = dict([(k, n) for k, _, n in CNF["pays"]] + [("usa", "les États-Unis")]); EXAG = re.compile(r"^(?:rt )?.{0,12}\b(?:opinion|podcast|interview|watch|thread)\b", re.I)
+def cible(t):
+    """None : pas une attaque ; "" : une guerre déjà installée ; sinon la clé du pays attaqué"""
+    m = CATT.search(t)
+    if not m or CNON.search(t) or CPEUT.search(t) and not CFAIT.search(t): return None
+    def ou(x):
+        L = [(q.start(), k) for k, r in CPAYS for q in [r.search(x)] if q] + [(q.start(), "") for q in [CVIEUX.search(x)] if q]
+        return min(L)[1] if L else None
+    if CUSA.search(t): return "usa"
+    a = ou(t[m.start():]); return a if a is not None else ou(t[:m.start()])
+def guerre(E, F, bouge):
+    t, G, L, M = now(), {}, [], E.setdefault("cnf", {})
+    for x in titres(F, 24):
+        c = cible(x["en"])
+        if c is None: continue
+        L.append(x)
+        if EXAG.search(x["en"]): continue
+        g = G.setdefault(c, {"S": {}, "t0": x["t"]}); g["t0"] = min(g["t0"], x["t"]); g["S"].setdefault(x["h"].lower(), x)
+    for k in [k for k, z in M.items() if t - z.get("v", 0) > 5 * J]: del M[k]
+    dit = lambda x: re.sub(r"https?://\S+", "", x["fr"] if x["fr"] and x["fr"] != x["en"] else x["en"]).strip(); ti, V, best = [], set(), None
+    for x in L:
+        k = re.sub(r"\W+", "", x["en"].lower())[:40]
+        if k in V or x["h"].lower() in V: continue
+        V |= {k, x["h"].lower()}; ti.append({"t": x["t"], "h": x["h"][:28], "x": dit(x)[:150]})
+    for c, g in G.items():
+        A = [x for x in g["S"].values() if c or t - x["t"] < 6 * H]; n = len(A)
+        ag = any(AGC.search(x["h"]) or AGC.search(x["en"][:60]) for x in A)
+        if not (n >= 3 or n >= 2 and ag): continue
+        if c:
+            z = M.setdefault(c, {"t": g["t0"]}); z["v"] = t; t0 = z["t"] = min(z["t"], g["t0"])
+            if bouge:
+                if t - t0 > 12 * H:
+                    if t - z.get("r", 0) >= 24 * H: z["r"] = t
+                    t0 = z["r"]
+            elif t - t0 > 24 * H: continue
+        elif not bouge: continue
+        else: t0 = min(x["t"] for x in A)
+        if not best or (bool(c), n) > best[0]: best = ((bool(c), n), c, A, t0, 3 if bouge and (c or n >= 3 and ag) else 2)
+    if not best:
+        g = presse(F, "guerre", 6) if bouge else {"n": 0}
+        return dict(g if g["n"] and g.get("s", 0) >= 2 else {"n": 0, "c": "rien de nouveau" if L else ""}, ti=ti[:3])
+    (_, n), c, A, t0, niv = best; x = A[0]
+    r = {"n": niv, "ti": ti[:3], "a": al(f"g{c or 'x'}{t0 // (3 * J)}{'r' if bouge else ''}", t0, f"Attaque militaire contre {CNOM[c]}" if c else "Un conflit secoue les marchés", dit(x)[:240], [("Preuve", f"{n} médias"), ("Marchés", "ils réagissent" if bouge else "calmes")], x["u"])}
+    if not bouge: r["a"]["p"] = "Les marchés sont calmes pour l’instant. Un conflit qui s’étend peut les faire chuter d’un coup."
+    return r
 def monde(E, R, F):
     if not F or now() - iso(F["generated"]) > 3 * H: raise ValueError("nouvelles trop vieilles")
     R["interdit"] = presse(F, "interdit", 24); fed = presse(F, "fed", 12)
@@ -395,8 +446,8 @@ def monde(E, R, F):
             if t and now() - t < J and re.search(r"FOMC statement|unscheduled|emergency", ti, re.I) and dt.datetime.fromtimestamp(t / 1000, UTC).strftime("%Y-%m-%d") not in prev and (prev or E.get("fomc")) and dt.datetime.fromtimestamp(t / 1000, UTC).strftime("%Y-%m-%d") not in (E.get("fomc") or []): fed = {"n": 3, "a": al("fed" + str(t), t, "La Fed agit en urgence", "Un communiqué officiel vient de paraître hors du calendrier prévu.", [("Preuve", "site officiel de la Fed")], (re.search(r"<link>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</link>", it) or [None, None])[1])}
         E["fomc"] = sorted(set(E.get("fomc") or []) | prev)[-24:]
     except Exception as e: print("fed", type(e).__name__)
-    R["fed"] = fed; g = presse(F, "guerre", 6); M = E.get("mv") or {}; bouge = any(M.get(k) and (M[k][j] <= s if s < 0 else M[k][j] >= s) for k, j, s in (("sp", 0, -1), ("sp", 1, -1.8), ("petrole", 0, 3), ("or", 0, 1.2)))
-    R["guerre"] = g if g["n"] and g.get("s", 0) >= 2 and bouge else {"n": 0}
+    R["fed"] = fed; M = E.get("mv") or {}; bouge = any(M.get(k) and (M[k][j] <= s if s < 0 else M[k][j] >= s) for k, j, s in (("sp", 0, -1), ("sp", 1, -1.8), ("petrole", 0, 3), ("or", 0, 1.2)))
+    R["guerre"] = guerre(E, F, bouge)
     L = [dict(t=date_(x.get("t")), h=str(x.get("src") or "presse"), u=x.get("url")) for x in F.get("kidnap_fr") or [] if ENL.search(str(x.get("title"))) and not SUITE.search(str(x.get("title")))]; L = sorted((x for x in L if x["t"] and now() - x["t"] < 48 * H), key=lambda x: -x["t"]); S = {x["h"].lower() for x in L}
     R["enlev"] = {"n": 3 if len(S) > 1 else 2, "a": al(f"e{min(x['t'] for x in L) // J}", min(x["t"] for x in L), "Nouvel enlèvement en France", "La presse signale une personne enlevée ou séquestrée à cause de ses cryptos.", [("Preuve", f"{len(S)} médias" if len(S) > 1 else L[0]["h"][:28]), ("Bon réflexe", "ne montrer aucun montant en ligne"), ("En cas de danger", "appeler le 17")], L[0]["u"])} if L else {"n": 0}
 
@@ -481,7 +532,7 @@ def main():
             err[nom] = f"{type(e).__name__} {str(e)[:80]}"; print("en panne :", nom, err[nom])
             if "403" in err[nom]: E["att"][nom] = now() + 6 * 60 * MIN   # un site qui refuse nos passages n'est pas relancé tous les quarts d'heure
     t = now(); by = {i: x for i, x in V.items() if t - x.get("at", 0) < 7 * J}   # une source muette garde sa dernière date : la page la dira « pas vérifiée »
-    for i, r in R.items(): by[i] = {"at": r.get("at", t), "n": r.get("n", 0), **{k: r[k] for k in ("c", "vu", "a") if r.get(k)}}
+    for i, r in R.items(): by[i] = {"at": r.get("at", t), "n": r.get("n", 0), **{k: r[k] for k in ("c", "vu", "a", "ti") if r.get(k)}}
     try: notifie(R, E)
     except Exception as e: print("notifications en panne :", type(e).__name__)
     for f, d in (("crise.json", {"v": 1, "at": t, "by": by, "err": err}), ("etat.json", E)):
