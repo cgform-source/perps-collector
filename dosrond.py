@@ -1,4 +1,4 @@
-"""Suivi EN DIRECT des « dos ronds » confirmés (demande de Luc, 3 déc.) — aucune projection, aucun ordre.
+"""Suivi EN DIRECT des « dos ronds » confirmés (3 déc.) — aucune projection, aucun ordre.
 À chaque passage du collecteur : bougies 5 min publiques Hyperliquid des marchés suivis ; détection identique au tableau de bord
 (grandDos dans v2.js) ; chaque dos rond qui passe à « confirmé » est noté une fois (marché, heure, prix, creux du rebond).
 Ensuite on regarde ce que le prix a réellement fait : a-t-il touché le creux (creux + 0,3 ATR 5 min) dans l'heure, dans les 4 h,

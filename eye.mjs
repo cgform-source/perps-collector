@@ -23,7 +23,7 @@ export function paris(t){const k=Math.floor(t/MS);let v=PM.get(k);if(!v){const o
 /* ---------- la figure : même recherche que le dashboard, bougies fermées de 15 min ---------- */
 const jsonF=F=>({key:F.key,fam:F.fam,s:F.s,st:F.st,u:{t:F.u.t,v:F.u.v,m:F.u.m},d:{t:F.d.t,v:F.d.v,m:F.d.m},ta:F.ta,tx:isFinite(F.tx)?F.tx:LOIN,ms:F.ms,h0:F.h0,C:(F.C||[]).slice(-12).map(c=>[c[0],sig(c[1])]),w:F.w||0});
 function figures(b,P0){const L=[],vu=new Set();for(const w of [b.length,240,120]){if(w>b.length)continue;const x=w===b.length?b:b.slice(b.length-w),P=w===b.length?P0:sdFind(x);for(const p of P){if(!APC.FAM[p.fam]||p.stage!=='form'||vu.has(p.key))continue;const F=APC.figure(p,x,MS,0);if(F){vu.add(p.key);F.w=w;L.push(F)}}if(L.length)break}return L}
-/* 28 déc. (Luc : « pourquoi le projet EYE ne voit pas le triangle ») : rien sur trois jours, on cherche plus loin en arrière, jusqu'à dix jours */
+/* 28 déc. (grands triangles jamais vus) : rien sur trois jours, on cherche plus loin en arrière, jusqu'à dix jours */
 function figuresL(A,bon){for(const w of LARGE){if(A.length<w)break;const x=A.slice(-w);let v=0;for(const z of x)if(z.h===z.l)v++;if(v>w*.3)continue;for(const p of sdFind(x)){if(!APC.FAM[p.fam]||p.stage!=='form')continue;const F=APC.figure(p,x,MS,0);if(F&&bon(F)){F.w=w;return F}}}return null}
 function canal(A){const D=IDC.prep(A.slice(-500),14),e=D.n-1,q=MCC.canal(D,D.n,VIC.prepare(D,D.n));if(!q)return null;const t=D.t[e];return {key:'canal',fam:'canal',s:Math.abs(q.m)<.02*D.atr[e]?0:q.m>0?1:-1,st:'form',u:{t,v:q.hi.y(e),m:q.m/MS},d:{t,v:q.lo.y(e),m:q.m/MS},ta:D.t[q.i0],tx:LOIN,ms:MS,h0:q.w,C:[],w:D.n}}
 
@@ -92,6 +92,8 @@ function minute(G,ev,m,entree){const s=ev.s,F=ev.F,t=m.t,L=s>0?m.l:-m.h,H=s>0?m.
 /* suivi de la version en place, pour l'écran : heure de la moitié prise, heure et prix de sortie */
 function suivi(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G)return;const i=ix(c.s,c.x),w=G.w[i],a=ev.a;if(a.v!==c.id){a.v=c.id;a.w='';}if(w===a.w)return;if(w==='m'||w==='M'){a.tm=a.tm||m.t;if(w==='M')a.t2=a.t2||m.t}else if(!ouverte(w)){if(SORT[c.x].a&&!a.tm&&w!=='s'&&w!=='t')a.tm=m.t;a.tf=m.t}a.w=w}
 
+/* 28 déc. (un long sur un drapeau baissier n'a pas de sens) : un drapeau ne se joue que dans le sens qu'il annonce. Les autres figures se jouent des deux côtés */
+export const joue=(F,s)=>F.fam!=='drp'||F.s===s;
 /* trois stops : juste derrière la ligne ; derrière la dernière mèche ; derrière toute la figure (prix × sens). A : bougies fermées */
 export function stops(A,F,s,p,t,at){const e=A.length-1,lo=j=>s>0?A[j].l:-A[j].h,P=s*p,st=[P-Math.max(.35*at,.1*APC.H(F,t))];let k=null;for(let j=e-3;j>e-140&&j>3;j--){let ok=true;for(let g=1;g<=3&&ok;g++)if(lo(j-g)<lo(j)||lo(j+g)<lo(j))ok=false;if(ok&&A[j].t>=F.ta-2*MS){k=j;break}}
   st[1]=k!=null?Math.min(lo(k)-.15*at,P-.35*at):P-.6*at;let mn=Infinity;for(let j=e;j>=0&&A[j].t>=F.ta;j--)mn=Math.min(mn,lo(j));st[2]=Math.min(isFinite(mn)?mn-.15*at:P-at,st[1]);return st}
@@ -113,9 +115,9 @@ function avanceR(E,q,X,m){if(!X.rj||!X.rj.length)return;X.rj=X.rj.filter(o=>{if(
 function avance(E,q,X,ev,m){const s=ev.s,H=s>0?m.h:-m.l,L=s>0?m.l:-m.h,cb=s*(s>0?haut(ev.F,m.t):bas(ev.F,m.t)),P=s*ev.p,av=ev.L[0].w[REF];ev.lw=Math.min(ev.lw,L);if(H>=cb){if(ev.z==null)ev.z=1;if(!ev.tc)ev.tc=m.t}if(ev.lt==null&&H>=(P+cb)/2)ev.lt=1;
   minute(ev.L[0],ev,m,false);if(ev.L[1])minute(ev.L[1],ev,m,false);suivi(E,ev,m);const ap=ev.L[0].w[REF];
   if(ouverte(av)&&!ouverte(ap)&&X.main===ev.id){X.main=null;X.pas=Math.max(m.t+MIN,ev.t+MS);
-    /* ping-pong : arrivé en face, on repart dans l'autre sens, à la même minute */if(ap==='c'&&ev.n<PMAX&&m.t>=E.depart)entre(E,q,X,ev.F,-s,s*cb,m,ev.n+1)}}
+    /* ping-pong : arrivé en face, on repart dans l'autre sens, à la même minute */if(ap==='c'&&ev.n<PMAX&&m.t>=E.depart&&joue(ev.F,-s))entre(E,q,X,ev.F,-s,s*cb,m,ev.n+1)}}
 const fini=(ev,t)=>!ev.L[0].w.some(ouverte)&&(t>=ev.fin||ev.e1>1&&(!ev.L[1]||!ev.L[1].w.some(ouverte))&&ev.z!=null&&ev.lt!=null);
-function ligne(ev,t){const G=ev.L[1],o={q:ev.q,t:ev.t,s:ev.s,k:ev.F.key,fs:ev.F.s,w:ev.F.w,n:ev.n,h:ev.h,r:ev.st.map(x=>r3((ev.s*ev.p-x)/ev.at)),am:ev.am,ac:ev.ac,j1:ev.j1,hr:ev.hr,lv:ev.lv,av:ev.av,da:ev.da,rs:ev.rs,...ev.d,z:ev.z,lt:ev.lt,R:ev.L[0].r.map(r3),W:ev.L[0].w.join(''),V:ev.V,f:t};if(G){o.t1=G.t;o.R1=G.r.map(r3);o.W1=G.w.join('')}return o}
+function ligne(ev,t){const G=ev.L[1],o={q:ev.q,t:ev.t,s:ev.s,k:ev.F.key,fs:ev.F.s,w:ev.F.w,n:ev.n,h:ev.h,r:ev.st.map(x=>r3((ev.s*ev.p-x)/ev.at)),rp:ev.st.map(x=>sig((ev.s*ev.p-x)/ev.p*100,4)),am:ev.am,ac:ev.ac,j1:ev.j1,hr:ev.hr,lv:ev.lv,av:ev.av,da:ev.da,rs:ev.rs,...ev.d,z:ev.z,lt:ev.lt,R:ev.L[0].r.map(r3),W:ev.L[0].w.join(''),V:ev.V,f:t};if(G){o.t1=G.t;o.R1=G.r.map(r3);o.W1=G.w.join('')}return o}
 
 /* ---------- fin d'une bougie de 15 min ---------- */
 function cloture(E,q,X){const k=X.cur;X.cur=null;const A=X.b;if(A.length){/* trou (ne devrait pas arriver : les minutes se suivent) : bougies plates */let l=A[A.length-1];while(k.t-l.t>MS){l={t:l.t+MS,o:l.c,h:l.c,l:l.c,c:l.c,v:0};A.push(l)}}A.push(k);if(A.length>NB+80)A.splice(0,A.length-NB);X.lb=k.t;const fin=k.t+MS;if(X.F&&fin>=E.depart&&A.length>30){const d=APC.cassee(X.F,k,APC.atr(A.slice(-21)));if(d)suisR(X,1,d,k.c,APC.H(X.F,k.t),fin-MIN)}
@@ -137,7 +139,7 @@ function detecte(E,q,X){const A=X.b,k=A[A.length-1],fin=k.t+MS;X.F=null;X.nc=0;c
 export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=Math.floor(m.t/MS)*MS;if(X.cur&&X.cur.t!==b)cloture(E,q,X);avanceR(E,q,X,m);
     /* 1. les trades ouverts */for(const ev of X.ev.slice())if(ev.t<m.t)avance(E,q,X,ev,m);
     /* 2. le prix touche-t-il une ligne ? (en venant de l'intérieur de la figure) */
-    if(!X.main&&X.F&&!X.nc&&!X.dort&&m.t>=X.pas&&m.t>=E.depart){const U=haut(X.F,m.t),B=bas(X.F,m.t);if(!(U>B)||m.o>=U||m.o<=B)X.nc=1;else{const x=m.l<=B,y=m.h>=U;if(x&&y)X.nc=1;else if((x||y)&&!entre(E,q,X,X.F,x?1:-1,x?B:U,m,1))X.nc=1}}
+    if(!X.main&&X.F&&!X.nc&&!X.dort&&m.t>=X.pas&&m.t>=E.depart){const U=haut(X.F,m.t),B=bas(X.F,m.t);if(!(U>B)||m.o>=U||m.o<=B)X.nc=1;else{const x=m.l<=B,y=m.h>=U;if(x&&y)X.nc=1;else if((x||y)&&joue(X.F,x?1:-1)&&!entre(E,q,X,X.F,x?1:-1,x?B:U,m,1))X.nc=1}}
     X.ev=X.ev.filter(ev=>{if(!fini(ev,m.t))return true;E.sortie.push(ligne(ev,m.t));montre(E,ev);return false});
     /* 3. la bougie en cours */const c=X.cur;if(c){c.h=Math.max(c.h,m.h);c.l=Math.min(c.l,m.l);c.c=m.c;c.b+=m.b;c.v=c.b*m.c}else X.cur={t:b,o:m.o,h:m.h,l:m.l,c:m.c,b:m.b,v:m.v};X.lm=m.t;if(m.t+MIN===b+MS)cloture(E,q,X)}}
 const neuf=()=>({lm:0,lb:0,cur:null,b:[],F:null,nc:0,main:null,pas:0,dj:'',ev:[],fg:[],vu:{},pl:0,dort:0});
@@ -174,7 +176,7 @@ export function neufE(T){return {v:VER,depart:T,T:0,ambT:0,amb:{},A:{},rec:[],nb
 /* ---------- un passage ---------- */
 export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=console.log,nuit=null,trace=null}){const t0=now(),fE=path.join(dos,'etat.json.gz'),fB=path.join(dos,'bougies.bin');fs.mkdirSync(path.join(dos,'journal'),{recursive:true});
   /* un état illisible arrête tout : le compteur ne repart jamais de zéro par accident */
-  const E=fs.existsSync(fE)?JSON.parse(dgz(fE)):neufE(T);if(E.v!==VER)throw new Error('version d’état inconnue');E.sortie=[];E.pl=plans(T);E.rj=(E.rj||[]).filter(o=>T-o[0]*MIN<30*36e5).slice(-1500);if(trace)E.trace=trace;const B=lisB(fB),U=await univers(hl);if(U.length<mini)throw new Error('liste des actifs trop courte');
+  const E=fs.existsSync(fE)?JSON.parse(dgz(fE)):neufE(T);if(E.v!==VER)throw new Error('version d’état inconnue');E.sortie=[];E.pl=plans(T);E.rj=(E.rj||[]).filter(o=>T-o[0]*MIN<30*36e5).slice(-1500);if(trace)E.trace=trace;if(!E.drp0){E.drp0=E.T?T:E.depart;for(const q in E.A){const F=E.A[q].F;if(F&&F.fam==='drp')E.A[q].F=null}}const B=lisB(fB),U=await univers(hl);if(U.length<mini)throw new Error('liste des actifs trop courte');
   const vol=new Map(U.map(z=>[z.q,z.v]));let relus=0,rates=0,annules=0,suite=0;const neufs=[];
   for(const q of vol.keys())if(!E.A[q]&&vol.get(q)>=VMIN)E.A[q]=neuf();
   for(const q in E.A){const X=E.A[q],v=vol.get(q);X.dort=v==null||v<VMIN*(X.dort?1.2:.7)?1:0;/* retiré de la cote, ou endormi sans rien d'ouvert */if(v==null||X.dort&&!X.ev.length){annules+=X.ev.length;delete E.A[q];continue}
@@ -190,10 +192,10 @@ export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=c
   for(const {q,X,M} of L){traite(E,q,X,M)}
   E.T=T;const J=E.sortie;E.sortie=[];E.nb+=J.filter(o=>!o.g).length;E.nf+=J.filter(o=>o.g).length;
   /* journal : un fichier par jour, seulement des lignes ajoutées */const par={};for(const o of J){const d=new Date(o.f).toISOString().slice(0,10);(par[d]=par[d]||[]).push(JSON.stringify(o))}for(const d in par){const f=path.join(dos,'journal',d+'.jsonl.gz'),a=fs.existsSync(f)?dgz(f):'';fs.writeFileSync(f,gz(a+par[d].join('\n')+'\n'))}
-  E.rec=E.rec.sort((a,b)=>a.tf-b.tf).slice(-160);
-  let N=null;if(nuit)N=nuit(E,T,dos,dit);
-  const ecran=ecrit(E,T,N);fs.writeFileSync(path.join(dos,'eye.json'),JSON.stringify(ecran));try{fs.writeFileSync(path.join(dos,'mini.json'),JSON.stringify(jour24(E,T)))}catch(e){dit('petits graphiques : '+e.message)}gardeB(fB,E.A);
-  const S={...E,trace:undefined,pl:undefined,A:Object.fromEntries(Object.entries(E.A).map(([q,X])=>{const {b,...r}=X;return [q,r]}))};fs.writeFileSync(fE+'.tmp',gz(S));fs.renameSync(fE+'.tmp',fE);
+  E.rec.sort((a,b)=>a.tf-b.tf);
+  E.frais=J.filter(o=>!o.g);let N=null;if(nuit)N=nuit(E,T,dos,dit);
+  E.rec=E.rec.slice(-160);const ecran=ecrit(E,T,N);fs.writeFileSync(path.join(dos,'eye.json'),JSON.stringify(ecran));try{fs.writeFileSync(path.join(dos,'mini.json'),JSON.stringify(jour24(E,T)))}catch(e){dit('petits graphiques : '+e.message)}gardeB(fB,E.A);
+  const S={...E,trace:undefined,pl:undefined,frais:undefined,A:Object.fromEntries(Object.entries(E.A).map(([q,X])=>{const {b,...r}=X;return [q,r]}))};fs.writeFileSync(fE+'.tmp',gz(S));fs.renameSync(fE+'.tmp',fE);
   const ouverts=Object.values(E.A).reduce((a,X)=>a+X.ev.length,0),fig=Object.values(E.A).filter(X=>X.F).length;
   dit(`actifs ${Object.keys(E.A).length} · figures suivies ${fig} · trades en cours ${ouverts} · finis dans ce passage ${J.filter(o=>!o.g).length}, en tout ${E.nb} · figures jugées ${E.nf} · bougies relues ${relus}, complétées ${pleins}, ratés ${rates}, remis au prochain ${suite}, annulés ${annules} · demandes ${hl.st?hl.st.n:0}, ralentis ${hl.st?hl.st.ralenti:0} · lecture ${Math.round((tl-t0)/1000)} s, calcul ${Math.round((now()-tl)/1000)} s`);
   return {E,J,ecran}}
@@ -208,4 +210,4 @@ export function ecrit(E,T,N){const M=[],O=[];for(const q in E.A){const X=E.A[q],
     if(F){let i=b.findIndex(k=>k.t>=F.ta);if(i<0)i=b.length-40;const n=b.length-i,j=Math.max(0,i-Math.max(4,Math.round(n*.12))),g=Math.max(1,Math.ceil((b.length-j)/64)),K=groupe(b.slice(j),g);x.g=g;x.t=b[b.length-1].t+MS;x.b=serre(K,1);x.F=[F.key,F.s,[F.u.t,sig(F.u.v,9),F.u.m],[F.d.t,sig(F.d.v,9),F.d.m],F.ta,F.tx>=LOIN?0:Math.round(F.tx),F.C.filter(c=>c[0]>=K[0].t)]}else x.b=serre(b.slice(-24),0);
     if(X.pl>90)x.d=1;M.push(x);for(const e of X.ev){const p=petit(E,e);if(p.w)O.push(p)}}
   const h=Object.entries(E.amb).map(([t,a])=>[+t,a[0],a[1]]).sort((a,b)=>a[0]-b[0]).slice(-96);
-  return {v:1,maj:T,depart:E.depart,nb:E.nb,nf:E.nf,na:M.length,amb:h,champ:E.champ,M,O:O.sort((a,b)=>b.t-a.t),R:E.rec.slice().reverse(),rj:E.rj||[],N:N||E.N||null}}
+  return {v:1,maj:T,depart:E.depart,nb:E.nb,nf:E.nf,na:M.length,amb:h,champ:E.champ,M,O:O.sort((a,b)=>b.t-a.t),R:E.rec.slice().reverse(),rj:E.rj||[],tot:E.tot||null,N:N||E.N||null}}

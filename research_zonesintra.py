@@ -1,4 +1,4 @@
-"""Zones intra-journée touchées plusieurs fois (5 min) — règles écrites AVANT de lancer (4 déc., demande de Luc).
+"""Zones intra-journée touchées plusieurs fois (5 min) — règles écrites AVANT de lancer (4 déc.).
 À la clôture de la bougie j-1, avec seulement les 144 bougies passées (12 h) :
  - creux = bougie dont le plus bas est le plus bas des 3 bougies avant et des 3 après (donc connu 3 bougies plus tard)
  - SUPPORT = au moins 3 creux dont les plus bas tiennent dans 0,6 ATR ; zone = [plus bas, plus haut] de ces creux

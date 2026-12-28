@@ -1,4 +1,4 @@
-"""GRAND dos rond (5 min), forme tracée par Luc le 3 déc. — règles écrites AVANT de lancer.
+"""GRAND dos rond (5 min), forme tracée le 3 déc. — règles écrites AVANT de lancer.
  - support S = plus bas des 100 dernières bougies (≈ 8 h), atteint il y a 20 à 100 bougies (indice p)
  - rebond : le plus haut depuis p dépasse S + 3 ATR
  - arrondi : parabole ajustée sur les clôtures de p à j, courbure < 0, R² ≥ 0,6, sommet de la parabole entre 40 % et 90 % de la durée,

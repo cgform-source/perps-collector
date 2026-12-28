@@ -1,4 +1,4 @@
-"""Collecte du carnet d'ordres pendant la séance US (piste 4 de Luc, 4 déc.) — données publiques Hyperliquid, aucun ordre.
+"""Collecte du carnet d'ordres pendant la séance US (piste 4, 4 déc.) — données publiques Hyperliquid, aucun ordre.
 Toutes les 60 s, pour ~30 marchés : les 20 meilleurs niveaux de chaque côté (fin) et 20 niveaux regroupés (large, ±1 % environ).
 Écrit research/carnet_AAAA-MM-JJ.json.gz (publié sur la branche research-data). Sert à tester plus tard si les « murs »
 d'ordres et leur position expliquent qu'un bord de range tienne ou casse."""

@@ -1,7 +1,7 @@
-"""Lecture de X arrêtée (22 déc. 2026) : X a suspendu le compte secondaire (« code 64 »), et Luc a fait appel en s'engageant à
+"""Lecture de X arrêtée (22 déc. 2026) : X a suspendu le compte secondaire (« code 64 »), et un appel a été fait en s'engageant à
 arrêter cette lecture automatique. config.json → "x_lecture": false coupe TOUT accès à X (comptes, recherche, profils, abonnements).
 Ce programme n'interroge pas X : il garde les derniers messages déjà reçus (actualités 18 h, influenceurs 30 jours).
-Ne remettre "x_lecture": true qu'avec l'accord de Luc."""
+Ne remettre "x_lecture": true qu'avec l'accord du propriétaire."""
 import datetime as dt
 import json
 import os

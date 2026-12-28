@@ -1,4 +1,4 @@
-"""Trader le couloir entre les niveaux auto 5 min (question de Luc, 3 déc.) — règles écrites AVANT de lancer.
+"""Trader le couloir entre les niveaux auto 5 min (3 déc.) — règles écrites AVANT de lancer.
 Niveaux auto = même calcul que le tableau de bord (autoLevels) sur les 150 dernières bougies 5 min closes :
 pivots (plus haut / plus bas de 3 bougies avant et 3 après), regroupés si écart ≤ 0,6 ATR 14, gardés s'ils ont au moins 2 points ;
 S = le plus proche sous le prix, R = le plus proche au-dessus.

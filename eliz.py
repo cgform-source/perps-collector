@@ -1,4 +1,4 @@
-"""Stratégie EliZ en test fictif en direct (demande de Luc, 3 déc. 2026). Aucun ordre réel : seulement des positions fictives notées.
+"""Stratégie EliZ en test fictif en direct (3 déc. 2026). Aucun ordre réel : seulement des positions fictives notées.
 Règle (version 4B de la recherche) : un niveau parmi range du lundi, plus haut/bas de la semaine précédente, ouverture du mois,
 plus haut/bas du mois précédent, ouverture de l'année, chiffre rond ; une bougie 1 h passe au-delà pour la première fois depuis 24 h
 (balayage), puis une bougie 1 h clôture de nouveau de l'autre côté dans les 6 h (reprise) : entrée fictive à cette clôture.

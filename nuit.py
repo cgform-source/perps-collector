@@ -1,4 +1,4 @@
-"""Suivi EN DIRECT, fictif, de la règle « suivre la nuit à l'ouverture » (piste 3 de Luc, 4 déc.) — aucun ordre, aucun montant.
+"""Suivi EN DIRECT, fictif, de la règle « suivre la nuit à l'ouverture » (piste 3, 4 déc.) — aucun ordre, aucun montant.
 Règle (identique au test research_pistes.py) : pour chaque action xyz cotée à New York (60 plus gros volumes, hors matières
 premières / indices / non cotées), mouvement de nuit M = prix à 9 h 30 NY (clôture de la bougie 15 min de 9 h 15) / prix à la
 clôture de la veille (bougie de 15 h 45) − 1. Si |M| ≥ 0,5 % : position fictive dans le sens de M à 9 h 30, sortie à 11 h 30 NY

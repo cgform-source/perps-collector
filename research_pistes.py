@@ -1,4 +1,4 @@
-"""Pistes 3, 5 et 6 choisies par Luc (4 déc.) — règles écrites AVANT de lancer. Données publiques Hyperliquid uniquement.
+"""Pistes 3, 5 et 6 choisies le 4 déc. — règles écrites AVANT de lancer. Données publiques Hyperliquid uniquement.
 
 PISTE 3 · Le perp pendant la fermeture US, puis l'ouverture (bougies 15 min, ~52 jours, actions xyz cotées à New York)
  - mouvement de nuit M = prix à l'ouverture (9 h 30 New York, clôture de la bougie 9 h 15) / prix à la clôture de la veille (16 h, clôture de la bougie 15 h 45) − 1

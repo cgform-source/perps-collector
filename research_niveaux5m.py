@@ -1,4 +1,4 @@
-"""Milieu du range et prix le plus traité (5 min) — règles écrites AVANT de lancer (3 déc., demande de Luc).
+"""Milieu du range et prix le plus traité (5 min) — règles écrites AVANT de lancer (3 déc.).
 Niveaux, calculés seulement avec les 288 bougies passées (24 h) avant la bougie j :
  - MID = (plus haut + plus bas) / 2 des 24 h ; on exige une amplitude ≥ 6 ATR (un vrai range)
  - POC = prix le plus traité : volume des 24 h réparti par prix typique (h+l+c)/3 dans 40 cases entre le plus bas et le plus haut ; centre de la case la plus chargée,

@@ -1,4 +1,4 @@
-"""Niveaux adaptés à l'horizon (demande de Luc, 3 déc.) — règles écrites AVANT de lancer.
+"""Niveaux adaptés à l'horizon (3 déc.) — règles écrites AVANT de lancer.
 Question : les supports / résistances tirés d'unités de temps adaptées à l'horizon de la projection tiennent-ils mieux que ceux
 du tableau de bord actuel (creux et sommets 4 h + journaliers, trader.levels) ? Et déplacer le support vers un creux récent aide-t-il ?
 

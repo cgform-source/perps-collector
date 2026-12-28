@@ -7,7 +7,7 @@ except Exception:
 #  - un événement = un tweet (hors retweet) qui cite l'actif ; même actif cité dans les 30 min précédentes -> ignoré
 #  - entrée = ouverture de la première bougie 5 min qui commence au moins 2 min après le tweet
 #  - mouvements mesurés 15 min, 1 h, 4 h, 24 h après l'entrée, comparés à toutes les autres bougies du même actif
-#  - trade de Luc : objectif +1 %, stop -0,7 %, sortie forcée après 1 h, frais aller-retour 0,13 %
+#  - trade type : objectif +1 %, stop -0,7 %, sortie forcée après 1 h, frais aller-retour 0,13 %
 #    (si objectif et stop touchés dans la même bougie, on compte le stop)
 #  - sens : « long » toujours ; « ton » selon le vocabulaire du tweet (neutre -> pas de trade) ;
 #    « rebond » à l'opposé du mouvement de l'heure précédente
