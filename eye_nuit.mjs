@@ -1,7 +1,7 @@
 // EYE, ce qu'il apprend : ses notes à chaque passage, et chaque nuit une relecture de ses pertes, des versions qui s'affrontent et le guide du matin.
 // Règle d'or : une idée n'est jugée que sur des trades commencés APRÈS sa naissance. Rien du passé ne sert de preuve.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-import {CAL,SORT,ix,MIN,MS,paris,petit,ligne,ouverte,valeur} from './eye.mjs'; import {SDN} from './eye_calc.mjs';
+import {CAL,SORT,ix,MIN,MS,paris,petit,ligne,ouverte,valeur} from './eye.mjs'; import {SDN,APC} from './eye_calc.mjs';
 
 const JO=864e5,H6=6*36e5,DEMI=14*JO,FEN=28*JO,NTR=60,NJ=3,NBL=10,PREUVE=3.6,RETOUR=2.6,MAXI=20;
 export const nomF=k=>k==='canal'?'Canal':k==='ret'?'Retour sur la ligne':SDN[k]||k;
@@ -129,8 +129,15 @@ export function histo(E,T,dos,L){const f=path.join(dos,'histo.json'),m=u=>Math.r
   for(const q in E.A)for(const ev of E.A[q].ev||[]){if(ev.es||ev.hi&&!neuf)continue;const z=petit(E,ev);if(!z.w||ouverte(z.w)||!z.tf)continue;ev.hi=1;pose(ligne(ev,z.tf),z,z.t)}
   if(!neuf&&H.L.some(a=>a.length<19)){const Jn=new Map((L||[]).map(o=>[`${o.q}|${o.t/MIN}|${o.s}|${o.n}`,[o,0]]));for(const q in E.A)for(const ev of E.A[q].ev||[])if(!ev.es)Jn.set(ev.id,[ligne(ev,T),ev.F.ta]);for(const a of H.L)if(a.length<19){const x=Jn.get(cle(a));if(x)decorH(a,x[0],x[1])}}
   H.L=H.L.concat(N).sort((a,b)=>a[2]-b[2]).filter(x=>T/MIN-x[2]<HJ/MIN).slice(-HMAX);H.T=T;
+  /* 28 déc., nuit : les premiers trades avaient été écrits sans prix d'entrée ni stop, et « Comme moi » les écartait. Retrouvés une seule fois ; le latent d'avant est refait avec eux */
+  if(!H.st1){H.st1=1;try{const n=stops1(E,H,L);if(n){const l=Array.isArray(H.lat)?H.lat:[],i=l.findIndex(x=>x[0]%30),v=i<0?[]:l.slice(i);H.lat=refait(E,T,H).filter(x=>!v.length||x[0]<v[0][0]).concat(v)}}catch(e){H.st1=0}}
   if(!Array.isArray(H.lat))try{H.lat=refait(E,T,H)}catch(e){H.lat=[]}{let a=0,n=0;for(const q in E.A){const X=E.A[q],px=dernier(X);for(const ev of X.ev||[]){if(ev.es)continue;const v=valeur(E,ev,px);if(v!=null&&!ev.np){a+=100*v;n++}}}H.lat=H.lat.filter(x=>x[0]<m(T)&&m(T)-x[0]<HJ/MIN);H.lat.push([m(T),Math.round(a),n])}
   const S=Object.values(H.J).reduce((a,c)=>a.map((v,i)=>v+c[i]),[0,0,0,0]);E.tot={c:1,n:S[0],w:S[1],g:S[2],p:S[3],J:Object.entries(H.J).sort((a,b)=>a[0]<b[0]?-1:1).slice(-30)};fs.writeFileSync(f+'.tmp',JSON.stringify(H));fs.renameSync(f+'.tmp',f);return H}
+/* le stop est dans le journal, en bougies moyennes ; les bougies de ce moment-là sont encore gardées (dix jours). Le prix d'entrée exact n'est écrit nulle part : la dernière clôture, ramenée dans la bougie de l'entrée (un écart d'un pour cent ne change presque rien à une distance en %) */
+export function stops1(E,H,L){const Jn=new Map((L||[]).map(o=>[`${o.q}|${o.t/MIN}|${o.s}|${o.n}`,o])),R=new Map();let n=0;const met=(a,p,d)=>{a[8]=+p.toPrecision(7);a[9]=+(p-a[3]*d).toPrecision(7);n++};const reste=[];
+  for(const a of H.L){if(a[8]&&a[9]){const d=Math.abs(a[8]-a[9])/a[8],o=Jn.get(`${a[0]}|${a[1]}|${a[3]}|${a[5]}`);if(o&&o.r&&o.r[E.champ.s]>0)(R.get(a[0])||R.set(a[0],[]).get(a[0])).push(d/o.r[E.champ.s]);continue}
+    const o=Jn.get(`${a[0]}|${a[1]}|${a[3]}|${a[5]}`),r=o&&o.r&&o.r[E.champ.s];if(!(r>0))continue;const b=(E.A[a[0]]||{}).b||[],t=a[1]*MIN,i=b.findIndex(k=>k.t+MS>t),A=i<0?b:b.slice(0,i);if(A.length<21||i<0){reste.push([a,r,b]);continue}const k=b[i],p=Math.max(k.l,Math.min(k.h,A[A.length-1].c)),at=APC.atr(A.slice(-21));if(!(at>0)||!(p>0)){reste.push([a,r,b]);continue}met(a,p,r*at);(R.get(a[0])||R.set(a[0],[]).get(a[0])).push(at/p)}
+  /* token retiré depuis : sa bougie moyenne habituelle, sinon celle de tous */const md=x=>x.slice().sort((a,b)=>a-b)[x.length>>1],G=md([...R.values()].map(md));if(G>0)for(const [a,r] of reste){const x=R.get(a[0]);met(a,1,r*(x?md(x):G))}return n}
 /* une seule fois : ce que valaient les trades ouverts depuis le lancement, refait avec les bougies de 15 min gardées (une mesure toutes les demi-heures) */
 export function refait(E,T,H){const P=30,m=u=>Math.round(u/MIN),S=SORT[E.champ.x],O=[],px=(q,t)=>{const b=(E.A[q]||{}).b||[];let a=0,z=b.length-1,r=0;while(a<=z){const k=(a+z)>>1;if(b[k].t/MIN+15<=t){r=b[k].c;a=k+1}else z=k-1}return r};
   for(const a of H.L){if(!a[12]||!a[9]||!a[8])continue;const p=a[3]*a[8],ri=p-a[3]*a[9];if(!(ri>0))continue;let pris=0;if(a[10]){const x=px(a[0],a[2]);pris=a[6]==='e'||a[6]==='p'?a[7]:a[6]==='c'?a[7]*S.a*S.p/(S.a*S.p+1-S.p):x?a[7]-100*(1-S.p)*Math.max(0,(a[3]*x-p)/ri):a[7]/3}O.push({q:a[0],s:a[3],d:a[1],f:a[2],tm:a[10],p,ri,pris})}
