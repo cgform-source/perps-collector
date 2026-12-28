@@ -1,7 +1,7 @@
 // EYE, ce qu'il apprend : ses notes à chaque passage, et chaque nuit une relecture de ses pertes, des versions qui s'affrontent et le guide du matin.
 // Règle d'or : une idée n'est jugée que sur des trades commencés APRÈS sa naissance. Rien du passé ne sert de preuve.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-import {CAL,SORT,ix,MIN,MS,paris} from './eye.mjs'; import {SDN} from './eye_calc.mjs';
+import {CAL,SORT,ix,MIN,MS,paris,petit,ligne,ouverte,valeur} from './eye.mjs'; import {SDN} from './eye_calc.mjs';
 
 const JO=864e5,H6=6*36e5,DEMI=14*JO,FEN=28*JO,NTR=60,NJ=3,NBL=10,PREUVE=3.6,RETOUR=2.6,MAXI=20;
 export const nomF=k=>k==='canal'?'Canal':SDN[k]||k;
@@ -111,13 +111,25 @@ function guide(E,T,L,appris){const ch={...E.champ,f:[]},O=[],pa=paris(T),pt=F=>{
 /* ---------- appelé à chaque passage ---------- */
 export function lisJournal(dos){const D=path.join(dos,'journal'),O=[];if(!fs.existsSync(D))return O;for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.gz')).sort().slice(-120))for(const l of zlib.gunzipSync(fs.readFileSync(path.join(D,f))).toString().split('\n'))if(l)O.push(JSON.parse(l));return O}
 /* ---------- l'historique des trades finis ----------
-   histo.json : une ligne par trade fini de la version en place, du plus ancien au plus récent (sept jours au plus), et un compte par jour gardé pour toujours.
-   [actif, entrée, sortie (minutes), sens, figure, passage, fin, résultat pour 100 $ risqués, prix d'entrée, stop, 1er TP partiel (minute), sens de la figure, 1 si la version l'aurait pris]. J : jour → [trades, gagnants, gains, pertes] */
-const HMAX=3500,HJ=7*JO;
-export function histo(E,T,dos,L){const f=path.join(dos,'histo.json');let H=null;try{H=JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){}const neuf=!H||H.v!==1||!Array.isArray(H.L);if(neuf)H={v:1,T:0,depart:E.depart,J:{},L:[]};
-  const R=new Map((E.rec||[]).map(x=>[x.id,x])),N=[];for(const o of neuf?L:E.frais||[]){const x=res(E.champ,o);if(x==null)continue;const g=E.champ.e&&o.t1?o.t1:o.t,z=R.get(`${o.q}|${o.t/MIN}|${o.s}|${o.n}`),W=E.champ.e?o.W1:o.W,m=u=>Math.round(u/MIN),pr=prend(E.champ,o)?1:0,r=z?z.r:Math.round(100*x),tf=z&&z.tf||o.f;N.push([o.q,m(z?z.t:g),m(tf),o.s,o.k,o.n,z?z.w:(W||'')[ix(E.champ.s,E.champ.x)]||'',r,z?z.p:0,z&&z.sl||0,z&&z.tm?m(z.tm):0,o.fs,pr]);
-    if(pr){const j=paris(tf).j,c=H.J[j]||(H.J[j]=[0,0,0,0]);c[0]++;if(r>0){c[1]++;c[2]+=r}else c[3]+=r}}
-  H.L=H.L.concat(N).sort((a,b)=>a[2]-b[2]).filter(x=>T/MIN-x[2]<HJ/MIN).slice(-HMAX);H.T=T;const S=Object.values(H.J).reduce((a,c)=>a.map((v,i)=>v+c[i]),[0,0,0,0]);E.tot={n:S[0],w:S[1],g:S[2],p:S[3],J:Object.entries(H.J).sort((a,b)=>a[0]<b[0]?-1:1).slice(-30)};fs.writeFileSync(f+'.tmp',JSON.stringify(H));fs.renameSync(f+'.tmp',f);return H}
+   histo.json : une ligne par trade fini de la version en place, du plus ancien au plus récent (quatorze jours au plus), et un compte par jour gardé pour toujours.
+   [actif, entrée, sortie (minutes), sens, figure, passage, fin, résultat pour 100 $ risqués, prix d'entrée, stop, 1er TP partiel (minute), sens de la figure, 1 si la version l'aurait pris, plus haut atteint, sa minute]. J : jour → [trades, gagnants, gains, pertes]
+   28 déc., soir : un trade est écrit dès que la version en place en est sortie. Avant, il attendait la fin de tous les essais (stops plus larges…) : il manquait au total pendant des heures.
+   lat : ce que valaient les trades ouverts, à chaque passage : [minute, valeur pour 100 $ risqués par trade, nombre] */
+const HMAX=6500,HJ=14*JO,dernier=X=>X.cur?X.cur.c:X.b&&X.b.length?X.b[X.b.length-1].c:0;
+export function histo(E,T,dos,L){const f=path.join(dos,'histo.json'),m=u=>Math.round(u/MIN);let H=null;try{H=JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){}const neuf=!H||H.v!==1||!Array.isArray(H.L);if(neuf)H={v:1,T:0,depart:E.depart,J:{},L:[]};
+  const cle=a=>a[0]+'|'+a[1]+'|'+a[3]+'|'+a[5],deja_=new Set(H.L.map(cle)),R=new Map((E.rec||[]).map(x=>[x.id,x])),N=[];
+  const pose=(o,z,g)=>{const x=res(E.champ,o);if(x==null)return;const pr=prend(E.champ,o)?1:0,r=z?z.r:Math.round(100*x),tf=z&&z.tf||o.f,a=[o.q,m(z?z.t:g),m(tf),o.s,o.k,o.n,z?z.w:((E.champ.e?o.W1:o.W)||'')[ix(E.champ.s,E.champ.x)]||'',r,z?z.p:0,z&&z.sl||0,z&&z.tm?m(z.tm):0,o.fs,pr];if(deja_.has(cle(a)))return;deja_.add(cle(a));if(o.mx!=null)a.push(Math.max(r,Math.round(100*o.mx)),m(o.mt||tf));N.push(a);
+    if(pr){const j=paris(tf).j,c=H.J[j]||(H.J[j]=[0,0,0,0]);c[0]++;if(r>0){c[1]++;c[2]+=r}else c[3]+=r}};
+  for(const o of neuf?L:E.frais||[])if(neuf||!o.hi)pose(o,R.get(`${o.q}|${o.t/MIN}|${o.s}|${o.n}`),E.champ.e&&o.t1?o.t1:o.t);
+  for(const q in E.A)for(const ev of E.A[q].ev||[]){if(ev.hi&&!neuf)continue;const z=petit(E,ev);if(!z.w||ouverte(z.w)||!z.tf)continue;ev.hi=1;pose(ligne(ev,z.tf),z,z.t)}
+  H.L=H.L.concat(N).sort((a,b)=>a[2]-b[2]).filter(x=>T/MIN-x[2]<HJ/MIN).slice(-HMAX);H.T=T;
+  if(!Array.isArray(H.lat))try{H.lat=refait(E,T,H)}catch(e){H.lat=[]}{let a=0,n=0;for(const q in E.A){const X=E.A[q],px=dernier(X);for(const ev of X.ev||[]){const v=valeur(E,ev,px);if(v!=null&&prend(E.champ,ligne(ev,T))){a+=100*v;n++}}}H.lat=H.lat.filter(x=>x[0]<m(T)&&m(T)-x[0]<HJ/MIN);H.lat.push([m(T),Math.round(a),n])}
+  const S=Object.values(H.J).reduce((a,c)=>a.map((v,i)=>v+c[i]),[0,0,0,0]);E.tot={c:1,n:S[0],w:S[1],g:S[2],p:S[3],J:Object.entries(H.J).sort((a,b)=>a[0]<b[0]?-1:1).slice(-30)};fs.writeFileSync(f+'.tmp',JSON.stringify(H));fs.renameSync(f+'.tmp',f);return H}
+/* une seule fois : ce que valaient les trades ouverts depuis le lancement, refait avec les bougies de 15 min gardées (une mesure toutes les demi-heures) */
+export function refait(E,T,H){const P=30,m=u=>Math.round(u/MIN),S=SORT[E.champ.x],O=[],px=(q,t)=>{const b=(E.A[q]||{}).b||[];let a=0,z=b.length-1,r=0;while(a<=z){const k=(a+z)>>1;if(b[k].t/MIN+15<=t){r=b[k].c;a=k+1}else z=k-1}return r};
+  for(const a of H.L){if(!a[12]||!a[9]||!a[8])continue;const p=a[3]*a[8],ri=p-a[3]*a[9];if(!(ri>0))continue;let pris=0;if(a[10]){const x=px(a[0],a[2]);pris=a[6]==='e'||a[6]==='p'?a[7]:a[6]==='c'?a[7]*S.a*S.p/(S.a*S.p+1-S.p):x?a[7]-100*(1-S.p)*Math.max(0,(a[3]*x-p)/ri):a[7]/3}O.push({q:a[0],s:a[3],d:a[1],f:a[2],tm:a[10],p,ri,pris})}
+  for(const q in E.A)for(const ev of E.A[q].ev||[]){const z=petit(E,ev);if(!z.w||!ouverte(z.w)||!z.sl||!prend(E.champ,ligne(ev,T)))continue;const p=z.s*z.p,ri=p-z.s*z.sl;if(ri>0)O.push({q,s:z.s,d:m(z.t),f:1e12,tm:z.tm?m(z.tm):0,p,ri,pris:z.r})}
+  const L=[];for(let t=Math.ceil(E.depart/MIN/P)*P;t<m(T);t+=P){let v=0,n=0;for(const o of O){if(!(o.d<=t&&t<o.f))continue;const x=px(o.q,t);if(!x)continue;const u=(o.s*x-o.p)/o.ri;v+=o.tm&&t>=o.tm?o.pris+100*(1-S.p)*Math.max(S.be?0:-1,u):100*Math.max(-1,u);n++}L.push([t,Math.round(v),n])}return L}
 /* 28 déc. : les drapeaux d'avant la correction étaient mal dessinés, et joués dans les deux sens. Ils restent dans l'historique, mais ne servent plus à apprendre */
 const juste=(E,o)=>!(String(o.k).startsWith('drp')&&o.t<(E.drp0||0));
 export function nuit(E,T,dos,dit){const J=lisJournal(dos),tousL=J.filter(o=>!o.g),L=tousL.filter(o=>juste(E,o)),G=J.filter(o=>o.g&&juste(E,o));try{histo(E,T,dos,tousL)}catch(e){if(dit)dit('historique : '+e.message)}if(!E.app)E.app={nuits:0,idees:depart(E.depart),carnet:[],passe:[],vu:{},pertes:null,guide:null};const P=E.app,pa=paris(T);for(const v of [6,7]){if(!P['a'+v]&&!P.idees.some(i=>i.c==='x'&&i.v===v)&&!P.vu['x'+v]&&E.champ.x!==v)P.idees.push(idee(T,{c:'x',v}));P['a'+v]=1}/* sorties ajoutées après le lancement : jugées à partir de leur mise en service */
