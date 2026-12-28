@@ -12,9 +12,9 @@ export const UNITE=+(/[?&]u=(\d+)/.exec(import.meta.url)||[0,15])[1];
 export const VER=1,MIN=6e4,Q15=9e5,MS=UNITE*MIN,H4=144e5,NB=1000,FEN=288,LARGE=[480,672,864,960],PMAX=8,VMIN=5e4;
 /* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, a2 et p2 = le deuxième TP partiel, be = le stop remonte à l'entrée après le premier, cs = tout sortir si une bougie de 15 min ferme au-delà de la ligne.
    28 déc., nuit : EYE trade comme un trader humain : f = TP posés à l'entrée, à prix fixe, comme de vrais ordres ; sv = après le premier TP partiel, le stop suit le prix, à tant de bougies moyennes du plus haut ; nt = pas de TP final, on laisse courir ; d = la même sortie avec la ligne qui bouge, pour les trades d'avant */
-export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1},{a:.5,p:.5,be:1,f:1,d:2},{f:1,d:0},{a:.5,p:.5,f:1,d:1},{a:.5,p:.5,be:1,f:1,sv:1.5,d:2},{a:.5,p:.5,be:1,f:1,sv:1.5,nt:1,d:2}],NS=3,NX=SORT.length;
+export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1},{a:.5,p:.5,be:1,f:1,d:2},{f:1,d:0},{a:.5,p:.5,f:1,d:1},{a:.5,p:.5,be:1,f:1,sv:1.5,d:2},{a:.5,p:.5,be:1,f:1,sv:1.5,nt:1,d:2},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1,f:1,d:7}],NS=3,NX=SORT.length;
 /* les choix offerts dans le dashboard, suivis minute par minute avec leur heure de sortie : d'autres stops (a : en bougies moyennes, p : en % du prix) avec les TP posés, puis d'autres sorties (x) avec le stop d'EYE. Ils ne changent rien à ce que fait EYE */
-export const CHX=[['a',.5],['a',1],['a',1.5],['a',2.5],['p',.3],['p',.5],['p',1],['p',1.5],['p',2],['x',9],['x',7],['x',11],['x',12]],XP=8;
+export const CHX=[['a',.5],['a',1],['a',1.5],['a',2.5],['p',.3],['p',.5],['p',1],['p',1.5],['p',2],['x',9],['x',13],['x',11],['x',12]],XP=8;
 /* place d'un résultat (stop s, sortie x) : une sortie ajoutée plus tard se met à la suite, les anciens résultats restent lisibles */
 export const ix=(s,x)=>x<6?s*6+x:18+(x-6)*3+s,NV=ix(NS-1,NX-1)+1,REF=ix(1,0);
 /* la sortie en place pour ce trade : la même qu'EYE, ou sa version d'avant si le trade a commencé avant elle. [place, sortie] */
