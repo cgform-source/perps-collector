@@ -7,7 +7,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
 import {sdFind,SDN,IDC,VIC,APC,MCC,RGSC,rgFind} from './eye_calc.mjs';
 
-export const VER=1,MIN=6e4,MS=9e5,H4=16*MS,NB=620,FEN=288,PMAX=8,VMIN=5e4;
+export const VER=1,MIN=6e4,MS=9e5,H4=16*MS,NB=1000,FEN=288,LARGE=[480,672,864,960],PMAX=8,VMIN=5e4;
 /* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, a2 et p2 = le deuxième TP partiel, be = le stop remonte à l'entrée après le premier, cs = tout sortir si une bougie de 15 min ferme au-delà de la ligne */
 export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1}],NS=3,NX=SORT.length;
 /* place d'un résultat (stop s, sortie x) : une sortie ajoutée plus tard se met à la suite, les anciens résultats restent lisibles */
@@ -23,6 +23,8 @@ export function paris(t){const k=Math.floor(t/MS);let v=PM.get(k);if(!v){const o
 /* ---------- la figure : même recherche que le dashboard, bougies fermées de 15 min ---------- */
 const jsonF=F=>({key:F.key,fam:F.fam,s:F.s,st:F.st,u:{t:F.u.t,v:F.u.v,m:F.u.m},d:{t:F.d.t,v:F.d.v,m:F.d.m},ta:F.ta,tx:isFinite(F.tx)?F.tx:LOIN,ms:F.ms,h0:F.h0,C:(F.C||[]).slice(-12).map(c=>[c[0],sig(c[1])]),w:F.w||0});
 function figures(b,P0){const L=[],vu=new Set();for(const w of [b.length,240,120]){if(w>b.length)continue;const x=w===b.length?b:b.slice(b.length-w),P=w===b.length?P0:sdFind(x);for(const p of P){if(!APC.FAM[p.fam]||p.stage!=='form'||vu.has(p.key))continue;const F=APC.figure(p,x,MS,0);if(F){vu.add(p.key);F.w=w;L.push(F)}}if(L.length)break}return L}
+/* 28 déc. (Luc : « pourquoi le projet EYE ne voit pas le triangle ») : rien sur trois jours, on cherche plus loin en arrière, jusqu'à dix jours */
+function figuresL(A,bon){for(const w of LARGE){if(A.length<w)break;const x=A.slice(-w);let v=0;for(const z of x)if(z.h===z.l)v++;if(v>w*.3)continue;for(const p of sdFind(x)){if(!APC.FAM[p.fam]||p.stage!=='form')continue;const F=APC.figure(p,x,MS,0);if(F&&bon(F)){F.w=w;return F}}}return null}
 function canal(A){const D=IDC.prep(A.slice(-500),14),e=D.n-1,q=MCC.canal(D,D.n,VIC.prepare(D,D.n));if(!q)return null;const t=D.t[e];return {key:'canal',fam:'canal',s:Math.abs(q.m)<.02*D.atr[e]?0:q.m>0?1:-1,st:'form',u:{t,v:q.hi.y(e),m:q.m/MS},d:{t,v:q.lo.y(e),m:q.m/MS},ta:D.t[q.i0],tx:LOIN,ms:MS,h0:q.w,C:[],w:D.n}}
 
 /* bougies de l'unité au-dessus : f bougies en font une, seulement les entières */
@@ -129,7 +131,7 @@ function detecte(E,q,X){const A=X.b,k=A[A.length-1],fin=k.t+MS;X.F=null;X.nc=0;c
   const at=APC.atr(A.slice(-21)),P=sdFind(b);
   for(const p of P){if(p.stage!=='form'&&p.stage!=='conf')continue;const s=p.s>0?1:p.s<0?-1:0,av=X.vu[p.key];X.vu[p.key]=k.t;if(!s||av!=null&&k.t-av<=8*MS||fin<E.depart)continue;let F=p.stage==='form'?APC.figure(p,b,MS,0):null,x=null;if(F&&APC.cassee(F,k,at))F=null;if(F){x=(k.c-bas(F,k.t))/APC.H(F,k.t);if(s<0)x=1-x;x=Math.round(x*100)/100;F=jsonF(F)}X.fg.push({t:k.t,k:p.key,st:p.stage,s,c:k.c,at,sy:null,br:null,x,F,i:0})}
   for(const c in X.vu)if(k.t-X.vu[c]>96*MS)delete X.vu[c];
-  const bon=z=>APC.H(z,fin)/k.c*100>=.6&&!APC.cassee(z,k,at);let F=figures(b,P).find(bon);if(!F){const c=canal(A);if(c&&bon(c))F=c}if(F)X.F=jsonF(F)}
+  const bon=z=>APC.H(z,fin)/k.c*100>=.6&&!APC.cassee(z,k,at);let F=figures(b,P).find(bon)||figuresL(A,bon);if(!F){const c=canal(A);if(c&&bon(c))F=c}if(F)X.F=jsonF(F)}
 
 /* ---------- un actif : ses nouvelles minutes, une par une ---------- */
 export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=Math.floor(m.t/MS)*MS;if(X.cur&&X.cur.t!==b)cloture(E,q,X);avanceR(E,q,X,m);
@@ -177,10 +179,12 @@ export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=c
   for(const q of vol.keys())if(!E.A[q]&&vol.get(q)>=VMIN)E.A[q]=neuf();
   for(const q in E.A){const X=E.A[q],v=vol.get(q);X.dort=v==null||v<VMIN*(X.dort?1.2:.7)?1:0;/* retiré de la cote, ou endormi sans rien d'ouvert */if(v==null||X.dort&&!X.ev.length){annules+=X.ev.length;delete E.A[q];continue}
     /* bougies gardées : seulement si elles s'arrêtent exactement où l'état s'arrête */const b=(B[q]||[]).filter(k=>k.t<=X.lb);X.b=b.length>=120&&b[b.length-1].t===X.lb?b:[]}
+  /* bougies gardées trop courtes pour les grandes figures : complétées une fois, soixante actifs par passage, les plus échangés d'abord */
+  let pleins=0;for(const q of Object.keys(E.A).filter(q=>{const X=E.A[q];return !X.p10&&X.b.length>=120&&X.b.length<NB-40}).sort((a,b)=>(vol.get(b)||0)-(vol.get(a)||0)).slice(0,60)){const X=E.A[q],a=X.b[0].t;try{const b=await lit(hl,q,'15m',a-(NB+10-X.b.length)*MS,a);X.b=b.concat(X.b);X.p10=1;pleins++}catch(e){rates++;if(e.message==='429')break}}
   const L=[],ordre=Object.keys(E.A).sort((a,b)=>E.A[a].lm-E.A[b].lm||(a<b?-1:1));
   for(const q of ordre){const X=E.A[q];if(now()-t0>limite){suite++;continue}
     try{if(X.lm&&T-X.lm>4900*MIN){/* trop en retard : les minutes n'existent plus */annules+=X.ev.length;Object.assign(X,neuf())}
-      if(!X.b.length){const a=X.lb?X.lb+MS:Math.floor(T/MS)*MS,b=await lit(hl,q,'15m',a-(NB+20)*MS,a);relus++;if(b.length<30&&!X.ev.length){delete E.A[q];continue}X.b=b;if(!X.lb){X.lb=b[b.length-1].t;X.lm=X.lb+MS-MIN;neufs.push(q)}}
+      if(!X.b.length){const a=X.lb?X.lb+MS:Math.floor(T/MS)*MS,b=await lit(hl,q,'15m',a-(NB+20)*MS,a);relus++;if(b.length<30&&!X.ev.length){delete E.A[q];continue}X.b=b;X.p10=1;if(!X.lb){X.lb=b[b.length-1].t;X.lm=X.lb+MS-MIN;neufs.push(q)}}
       const M=X.lm+MIN<T?await lit(hl,q,'1m',X.lm+MIN,T):[];L.push({q,X,M})}catch(e){rates++;suite=e.message==='429'?suite+1:suite;if(rates>25&&rates>L.length)throw new Error('Hyperliquid ne répond pas : '+e.message)}}
   const tl=now();ambiance(E,L,T);/* actif lu pour la première fois : la figure du moment, sans aucun trade */for(const q of neufs)if(E.A[q])detecte(E,q,E.A[q]);
   for(const {q,X,M} of L){traite(E,q,X,M)}
@@ -191,7 +195,7 @@ export async function passage({hl,T,dos,limite=15*6e4,mini=50,now=Date.now,dit=c
   const ecran=ecrit(E,T,N);fs.writeFileSync(path.join(dos,'eye.json'),JSON.stringify(ecran));try{fs.writeFileSync(path.join(dos,'mini.json'),JSON.stringify(jour24(E,T)))}catch(e){dit('petits graphiques : '+e.message)}gardeB(fB,E.A);
   const S={...E,trace:undefined,pl:undefined,A:Object.fromEntries(Object.entries(E.A).map(([q,X])=>{const {b,...r}=X;return [q,r]}))};fs.writeFileSync(fE+'.tmp',gz(S));fs.renameSync(fE+'.tmp',fE);
   const ouverts=Object.values(E.A).reduce((a,X)=>a+X.ev.length,0),fig=Object.values(E.A).filter(X=>X.F).length;
-  dit(`actifs ${Object.keys(E.A).length} · figures suivies ${fig} · trades en cours ${ouverts} · finis dans ce passage ${J.filter(o=>!o.g).length}, en tout ${E.nb} · figures jugées ${E.nf} · bougies relues ${relus}, ratés ${rates}, remis au prochain ${suite}, annulés ${annules} · demandes ${hl.st?hl.st.n:0}, ralentis ${hl.st?hl.st.ralenti:0} · lecture ${Math.round((tl-t0)/1000)} s, calcul ${Math.round((now()-tl)/1000)} s`);
+  dit(`actifs ${Object.keys(E.A).length} · figures suivies ${fig} · trades en cours ${ouverts} · finis dans ce passage ${J.filter(o=>!o.g).length}, en tout ${E.nb} · figures jugées ${E.nf} · bougies relues ${relus}, complétées ${pleins}, ratés ${rates}, remis au prochain ${suite}, annulés ${annules} · demandes ${hl.st?hl.st.n:0}, ralentis ${hl.st?hl.st.ralenti:0} · lecture ${Math.round((tl-t0)/1000)} s, calcul ${Math.round((now()-tl)/1000)} s`);
   return {E,J,ecran}}
 
 /* ---------- ce que lit la page ---------- */
