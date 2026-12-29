@@ -1,7 +1,7 @@
 // EYE, ce qu'il apprend : ses notes à chaque passage, et chaque nuit une relecture de ses pertes, des versions qui s'affrontent et le guide du matin.
 // Règle d'or : une idée n'est jugée que sur des trades commencés APRÈS sa naissance. Rien du passé ne sert de preuve.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-import {CAL,SORT,CHX,ix,ixv,MIN,MS,paris,petit,ligne,ouverte,valeur} from './eye.mjs'; import {apprendNote,TRN} from './eye_note.mjs'; import {SDN,APC} from './eye_calc.mjs';
+import {CAL,SORT,CHX,ix,ixv,MIN,MS,paris,petit,ligne,ouverte,valeur,figures,decor} from './eye.mjs'; import {merite,apprendChance,parole,faussaire} from './eye_mesures.mjs'; import {apprendNote,TRN} from './eye_note.mjs'; import {SDN,APC,sdFind} from './eye_calc.mjs';
 
 const JO=864e5,H6=6*36e5,DEMI=14*JO,FEN=28*JO,NTR=60,NJ=3,NBL=10,PREUVE=3.6,RETOUR=2.6,MAXI=20;
 export const nomF=k=>k==='canal'?'Canal automatique':k==='ret'?'Retour sur la ligne':k==='ran'?'Range':k==='sym'?'Triangle symétrique':SDN[k]||k;
@@ -13,7 +13,8 @@ function ouvUS(t){const k=Math.floor(t/MS);let v=nm.get(k);if(v===undefined){con
 export const marche=am=>am==null?0:am>=58?1:am<=42?-1:0;
 const cal=(o,c)=>{const x=o.V[CAL.indexOf(c)];return x==='+'?o.s:x==='-'?-o.s:0};/* 1 d'accord avec le trade, -1 contre, 0 ne dit rien */
 /* mesures utilisables dans une règle ; null = inconnu, la règle laisse passer */
-const Q={n:o=>o.n,sm:o=>marche(o.am)*o.s,j1:o=>o.j1?marche(o.am)*o.s:0,fs:o=>o.fs?o.fs*o.s:0,us:o=>ouvUS(o.t),nu:o=>o.hr<7?1:0,k:o=>o.k,av:o=>o.av,nt:o=>o.nt,h:o=>o.h,m1:o=>o.m1,m4:o=>o.m4,rr:o=>o.r[1],lv:o=>o.lv,rx:o=>o.rs==null?null:o.s>0?50-o.rs:o.rs-50,ag:o=>o.ag,vr:o=>o.vr,pe:o=>o.pe,da:o=>o.da==null?null:o.da*o.s,yx:o=>o.yx==null?null:o.yx?1:0};
+const Q={n:o=>o.n,sm:o=>marche(o.am)*o.s,j1:o=>o.j1?marche(o.am)*o.s:0,fs:o=>o.fs?o.fs*o.s:0,us:o=>ouvUS(o.t),nu:o=>o.hr<7?1:0,k:o=>o.k,av:o=>o.av,nt:o=>o.nt,h:o=>o.h,m1:o=>o.m1,m4:o=>o.m4,rr:o=>o.r[1],lv:o=>o.lv,rx:o=>o.rs==null?null:o.s>0?50-o.rs:o.rs-50,ag:o=>o.ag,vr:o=>o.vr,pe:o=>o.pe,da:o=>o.da==null?null:o.da*o.s,yx:o=>o.yx==null?null:o.yx?1:0,
+  /* 29 déc. : par où sortent les autres figures (1 : du côté du trade), la news derrière la dernière grande bougie, et la part du hasard dans la figure */vo:o=>o.vo==null?null:(o.vo>=60?1:o.vo<=40?-1:0)*o.s,gn:o=>o.gn??null,fx:o=>o.fx??null};
 export function passe(R,o){const [q,op,v]=R,x=q.startsWith('c:')?cal(o,q.slice(2)):Q[q]?Q[q](o):null;if(x==null)return true;return op==='<='?x<=v:op==='>='?x>=v:op==='='?x===v:x!==v}
 
 /* ---------- les idées possibles : nom affiché, où sont les pertes, ce qui est essayé ---------- */
@@ -43,7 +44,10 @@ const REG=[
   [['vr','<=',2.5],'Pas après une bougie de gros volume','juste après une bougie de gros volume','de laisser passer ces moments-là'],
   [['pe','>=',0],'Dans le sens de la pente','quand je trade contre la pente de la figure','de suivre sa pente'],
   [['yx','=',1],'Seulement si deux unités la voient','quand une seule unité de temps voit la figure','de n’entrer que si deux unités la voient'],
-  [['da','>=',0],'Le marché tourne dans le bon sens','quand le marché est en train de se retourner contre moi','d’attendre qu’il tourne dans mon sens']];
+  [['da','>=',0],'Le marché tourne dans le bon sens','quand le marché est en train de se retourner contre moi','d’attendre qu’il tourne dans mon sens'],
+  [['vo','>=',0],'Jamais contre les figures qui viennent de casser','quand les autres figures sortent dans l’autre sens','de suivre les autres figures'],
+  [['gn','>=',0],'Écoute la news derrière une grande bougie','quand une grande bougie disait le contraire','de regarder s’il y a une news derrière'],
+  [['fx','<=',10],'Seulement les figures que le hasard fabrique rarement','sur les figures que le hasard fabrique souvent','de ne garder que les figures rares']];
 export const NC={ema:'Moyennes EMA',vwap:'VWAP',boll:'Bandes de Bollinger',fib:'Fibonacci',macd:'MACD',cis:'Les ciseaux',veille:'Haut et bas de la veille',zones:'Zones d’achat et de vente',nauto:'Supports et résistances',pieg:'Traders piégés',vfc:'Vraie ou fausse cassure',seuil:'Seuil de cassure',canal:'Canal automatique',ferme:'Le canal qui se referme',ltd:'Lignes de tendance',moyg:'Moyennes des grandes unités',bonne:'La bonne moyenne',even:'L’éventail des EMA',ecart:'L’écart maximal',sar:'Les points qui rattrapent',acc:'L’accélération',setup:'Détection setup',sonde:'Le coup de sonde',transf:'Figures qui se transforment',rond:'Le dos rond',pend:'Le pendule',brot:'La bougie rotative',deja:'Déjà vu',rsi:'RSI sous le graphique',rails:'Les rails du RSI',seuils:'Les vrais seuils du RSI',terr:'Le territoire du RSI',div:'Divergence en préparation',rang:'Ranges',poup:'La figure dans la figure',comb:'La combinaison',rsirot:'Le RSI rotatif',plan:'Plan du moteur'};
 const FIG=['tri_a','tri_d','bis_a','bis_d','drp_h','drp_b','can_a','can_d','ran','sym','canal'];
 const regle=r=>{const k=JSON.stringify(r),d=REG.find(z=>JSON.stringify(z[0])===k);if(d)return {nom:d[1],ou:d[2],et:d[3]};const [q,op,v]=r;if(q==='k')return op==='!='?{nom:`Évite la figure « ${nomF(v)} »`,ou:`sur la figure « ${nomF(v)} »`,et:'de la laisser passer'}:{nom:`Seulement la figure « ${nomF(v)} »`,ou:'sur les autres figures',et:`de ne garder que « ${nomF(v)} »`};
@@ -58,7 +62,7 @@ const deja=(ch,i)=>i.ot?!ch.f.some(r=>JSON.stringify(r)===JSON.stringify(i.r)):i
 
 /* ---------- compter ----------
    un trade commencé avant les TP posés à l'entrée n'a pas ce résultat-là : on prend la même sortie, avec la ligne qui bouge */
-export const res=(v,o)=>{const R=v.e?o.R1:o.R;return R?R[ixv(R,v)[0]]??null:null},prend=(v,o)=>v.f.every(r=>passe(r,o));
+export const res=(v,o)=>{const R=v.e?o.R1:o.R;return R?R[ixv(R,v)[0]]??null:null},prend=(v,o)=>!o.fe&&v.f.every(r=>passe(r,o));
 /* moyenne et marge d'erreur : les trades d'un même quart de journée se ressemblent, ils comptent ensemble */
 function moy(L){/* L : [bloc, poids, valeur] */let W=0,S=0,n=0;const B=new Map();for(const [b,w,x] of L){W+=w;S+=w*x;n++}if(!n||!(W>0))return {n:0,g:null,m:null};const g=S/W;for(const [b,w,x] of L)B.set(b,(B.get(b)||0)+w*(x-g));let v=0;for(const u of B.values())v+=u*u;const J=B.size;return {n,g,m:J>2?1.96*Math.sqrt(v*J/(J-1))/W:null,J}}
 const bloc=t=>Math.floor((t+36e5)/H6);
@@ -138,7 +142,7 @@ export function histo(E,T,dos,L){const f=path.join(dos,'histo.json'),m=u=>Math.r
   H.L=H.L.concat(N).sort((a,b)=>a[2]-b[2]).filter(x=>T/MIN-x[2]<HJ/MIN).slice(-HMAX);H.T=T;
   /* 28 déc., nuit : les premiers trades avaient été écrits sans prix d'entrée ni stop, et « Comme moi » les écartait. Retrouvés une seule fois ; le latent d'avant est refait avec eux */
   if(!H.st1){H.st1=1;try{const n=stops1(E,H,L);if(n){const l=Array.isArray(H.lat)?H.lat:[],i=l.findIndex(x=>x[0]%30),v=i<0?[]:l.slice(i);H.lat=refait(E,T,H).filter(x=>!v.length||x[0]<v[0][0]).concat(v)}}catch(e){H.st1=0}}
-  if(!Array.isArray(H.lat))try{H.lat=refait(E,T,H)}catch(e){H.lat=[]}{let a=0,n=0;for(const q in E.A){const X=E.A[q],px=dernier(X);for(const ev of X.ev||[]){if(ev.es)continue;const v=valeur(E,ev,px);if(v!=null&&!ev.np){a+=100*v;n++}}}H.lat=H.lat.filter(x=>x[0]<m(T)&&m(T)-x[0]<HJ/MIN);H.lat.push([m(T),Math.round(a),n])}
+  if(!Array.isArray(H.lat))try{H.lat=refait(E,T,H)}catch(e){H.lat=[]}{let a=0,n=0;for(const q in E.A){const X=E.A[q],px=dernier(X);for(const ev of X.ev||[]){if(ev.es)continue;const v=valeur(E,ev,px);if(v!=null&&!ev.np){a+=100*v;n++}}}H.lat=H.lat.filter(x=>x[0]<m(T)&&m(T)-x[0]<HJ/MIN);H.lat.push([m(T),Math.round(a),n])}if(E.me&&E.me.mk.length)H.mk=E.me.mk;/* le simple achat de tout le marché : la deuxième ligne de la courbe */
   const S=Object.values(H.J).reduce((a,c)=>a.map((v,i)=>v+c[i]),[0,0,0,0]);E.tot={c:1,n:S[0],w:S[1],g:S[2],p:S[3],J:Object.entries(H.J).sort((a,b)=>a[0]<b[0]?-1:1).slice(-30)};fs.writeFileSync(f+'.tmp',JSON.stringify(H));fs.renameSync(f+'.tmp',f);return H}
 /* le stop est dans le journal, en bougies moyennes ; les bougies de ce moment-là sont encore gardées (dix jours). Le prix d'entrée exact n'est écrit nulle part : la dernière clôture, ramenée dans la bougie de l'entrée (un écart d'un pour cent ne change presque rien à une distance en %) */
 export function stops1(E,H,L){const Jn=new Map((L||[]).map(o=>[`${o.q}|${o.t/MIN}|${o.s}|${o.n}`,o])),R=new Map();let n=0;const met=(a,p,d)=>{a[8]=+p.toPrecision(7);a[9]=+(p-a[3]*d).toPrecision(7);n++};const reste=[];
@@ -151,14 +155,17 @@ export function refait(E,T,H){const P=30,m=u=>Math.round(u/MIN),S=SORT[SORT[E.ch
   for(const q in E.A)for(const ev of E.A[q].ev||[]){const z=petit(E,ev);if(ev.es||!z.w||!ouverte(z.w)||!z.sl||!prend(E.champ,ligne(ev,T)))continue;const p=z.s*z.p,ri=p-z.s*z.sl;if(ri>0)O.push({q,s:z.s,d:m(z.t),f:1e12,tm:z.tm?m(z.tm):0,p,ri,pris:z.r})}
   const L=[];for(let t=Math.ceil(E.depart/MIN/P)*P;t<m(T);t+=P){let v=0,n=0;for(const o of O){if(!(o.d<=t&&t<o.f))continue;const x=px(o.q,t);if(!x)continue;const u=(o.s*x-o.p)/o.ri;v+=o.tm&&t>=o.tm?o.pris+100*(1-S.p)*Math.max(S.be?0:-1,u):100*Math.max(-1,u);n++}L.push([t,Math.round(v),n])}return L}
 /* 28 déc. : les drapeaux d'avant la correction étaient mal dessinés, et joués dans les deux sens. Ils restent dans l'historique, mais ne servent plus à apprendre */
-const juste=(E,o)=>!(String(o.k).startsWith('drp')&&o.t<(E.drp0||0));
+const juste=(E,o)=>!o.fe&&!(String(o.k).startsWith('drp')&&o.t<(E.drp0||0));
+/* une figure dans un graphique, vrai ou faux, et sa netteté : combien de fois ses deux lignes ont tenu */
+export function cherche(b){const [A,N]=figures(b,sdFind(b)),k=b[b.length-1],fin=k.t+MS;for(const F of A.concat(N)){if(!(APC.H(F,fin)/k.c*100>=.6))continue;const at=APC.atr(b.slice(-21));if(!(at>0)||APC.cassee(F,k,at))continue;const d=decor(b,F,1,k.c,fin,at);return {fam:F.fam,net:(d.nt||0)+(d.nu||0)}}return null}
 export function nuit(E,T,dos,dit){const J=lisJournal(dos),tousL=J.filter(o=>!o.g&&!o.es),L=tousL.filter(o=>juste(E,o)),G=J.filter(o=>o.g&&juste(E,o));try{histo(E,T,dos,tousL)}catch(e){if(dit)dit('historique : '+e.message)}if(!E.app)E.app={nuits:0,idees:depart(E.depart),carnet:[],passe:[],vu:{},pertes:null,guide:null};const P=E.app,pa=paris(T);for(const v of [6,7,...(E.tpf<=T&&E.tpf?[2,9,10,11,12,13]:[])]){if(!P['a'+v]&&!P.idees.some(i=>i.c==='x'&&i.v===v)&&!P.vu['x'+v]&&E.champ.x!==v)P.idees.push(idee(T,{c:'x',v}));P['a'+v]=1}/* sorties ajoutées après le lancement : jugées à partir de leur mise en service */
   if(!P.drp&&E.drp0>E.depart){P.drp=1;P.carnet.unshift({t:T,n:P.nuits,k:'ok',nom:'Corrigé : seulement de vrais drapeaux, joués dans leur sens.',x:'les anciens ne comptent plus dans ses notes'})}
   if(!P.tpf&&E.tpf>E.depart){P.tpf=1;P.carnet.unshift({t:E.tpf,n:P.nuits,k:'ok',nom:'Changé : le TP partiel et le TP final sont posés à l’entrée, comme de vrais ordres.',x:'l’ancienne sortie continue à côté, pour comparer'})}
   /* les vieux essais de sorties non posées laissent leur place ; l'ancienne (2) reste, pour comparer */if(E.tpf&&!P.tpo){P.tpo=1;P.idees=P.idees.filter(i=>!(i.c==='x'&&i.v!==2&&!SORT[i.v].f))}
   /* la note des prochains trades, refaite avec les trades finis entre-temps */try{apprendNote(E,T,L)}catch(e){if(dit)dit('note : '+e.message)}
+  /* 29 déc. : ses chances annoncées et ce qui est arrivé, le mérite de chaque calque, et ce que l'agenda lui a évité */if(E.me)try{const M=E.me,r=o=>res(E.champ,o);M.ch=apprendChance(L.filter(o=>o.n>0),r)||M.ch;M.pr=parole(L,r);M.sh=merite(L,r,CAL)||M.sh;const F=J.filter(o=>o.fe&&r(o)!=null);M.fe=F.length?[F.length,r1(100*som(F,r)),F.filter(o=>r(o)>0).length]:null}catch(e){if(dit)dit('idées : '+e.message)}
   /* une fois par jour, au premier passage après 6 h (Paris) */
-  if(pa.h>=6&&E.nuit!==pa.j&&T-E.depart>=2*36e5){E.nuit=pa.j;const a=apprend(E,T,L);P.guide=guide(E,T,L,a);if(dit)dit(`nuit ${P.nuits} : ${P.idees.length} idées à l’essai, ${a?'une règle change':'rien ne change'}`)}
+  if(pa.h>=6&&E.nuit!==pa.j&&T-E.depart>=2*36e5){E.nuit=pa.j;/* le faussaire passe avant la relecture */if(E.me)try{const S=faussaire(E,T,cherche);if(S&&dit)dit(`faussaire : ${S.n} graphiques`)}catch(e){if(dit)dit('faussaire : '+e.message)}const a=apprend(E,T,L);P.guide=guide(E,T,L,a);if(dit)dit(`nuit ${P.nuits} : ${P.idees.length} idées à l’essai, ${a?'une règle change':'rien ne change'}`)}
   /* à l'écran : chaque version face à EYE sur les mêmes heures, ramenée à la moyenne d'EYE (sinon, deux périodes différentes seraient comparées) */
   const rec=L.filter(o=>o.t>=T-FEN),F0=rec.filter(o=>prend(E.champ,o)).map(o=>res(E.champ,o)).filter(x=>x!=null),g0=F0.length?som(F0,x=>x)/F0.length:null;
   const V=[{nom:'EYE en ce moment',pl:1,n:F0.length,g:g0==null?null:r1(100*g0)}].concat(P.idees.filter(i=>!deja(E.champ,i)).map(i=>{const d=duel(avec(E.champ,i),E.champ,rec.filter(o=>o.t>=i.ne));return {nom:nomI(i),n:d.n,g:d.d==null||g0==null?null:r1(100*(g0+d.d)),d:d.d==null?null:r1(100*d.d),z:r1(d.z||0),j:r1((T-i.ne)/JO),ne:i.ne,src:i.src||''}}));
