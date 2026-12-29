@@ -11,10 +11,11 @@ import {sdFind,SDN,IDC,VIC,APC,MCC,RGSC,rgFind} from './eye_calc.mjs'; import {a
 export const UNITE=+(/[?&]u=(\d+)/.exec(import.meta.url)||[0,15])[1];
 export const VER=1,MIN=6e4,Q15=9e5,MS=UNITE*MIN,H4=144e5,NB=1000,FEN=288,LARGE=[480,672,864,960],PMAX=8,VMIN=5e4;
 /* sorties : a = où (part du chemin vers la ligne d'en face), p = part vendue là, a2 et p2 = le deuxième TP partiel, be = le stop remonte à l'entrée après le premier, cs = tout sortir si une bougie de 15 min ferme au-delà de la ligne.
-   28 déc., nuit : EYE trade comme un trader humain : f = TP posés à l'entrée, à prix fixe, comme de vrais ordres ; sv = après le premier TP partiel, le stop suit le prix, à tant de bougies moyennes du plus haut ; nt = pas de TP final, on laisse courir ; d = la même sortie avec la ligne qui bouge, pour les trades d'avant */
-export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1},{a:.5,p:.5,be:1,f:1,d:2},{f:1,d:0},{a:.5,p:.5,f:1,d:1},{a:.5,p:.5,be:1,f:1,sv:1.5,d:2},{a:.5,p:.5,be:1,f:1,sv:1.5,nt:1,d:2},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1,f:1,d:7}],NS=3,NX=SORT.length;
+   28 déc., nuit : EYE trade comme un trader humain : f = TP posés à l'entrée, à prix fixe, comme de vrais ordres ; sv = après le premier TP partiel, le stop suit le prix, à tant de bougies moyennes du plus haut ; nt = pas de TP final, on laisse courir ; d = la même sortie avec la ligne qui bouge, pour les trades d'avant.
+   29 déc. : avant le premier TP partiel aussi. bg = le stop passe à l'entrée dès que le gain vaut tant de fois le risque ; se = le stop suit le plus haut dès l'entrée, à tant de fois le risque ; hz = tout sortir au bout de tant de minutes */
+export const SORT=[{},{a:.5,p:.5},{a:.5,p:.5,be:1},{a:.4,p:.5,be:1},{a:.6,p:.5,be:1},{a:.5,p:1},{a:.5,p:.5,be:1,cs:1},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1},{a:.5,p:.5,be:1,f:1,d:2},{f:1,d:0},{a:.5,p:.5,f:1,d:1},{a:.5,p:.5,be:1,f:1,sv:1.5,d:2},{a:.5,p:.5,be:1,f:1,sv:1.5,nt:1,d:2},{a:1/3,p:1/3,a2:2/3,p2:1/3,be:1,f:1,d:7},{a:.5,p:.5,be:1,f:1,bg:.5,d:8},{a:.5,p:.5,be:1,f:1,bg:1,d:8},{a:.5,p:.5,be:1,f:1,se:1,d:8},{a:.5,p:.5,be:1,f:1,hz:240,d:8}],NS=3,NX=SORT.length;
 /* les choix offerts dans le dashboard, suivis minute par minute avec leur heure de sortie : d'autres stops (a : en bougies moyennes, p : en % du prix) avec les TP posés, puis d'autres sorties (x) avec le stop d'EYE. Ils ne changent rien à ce que fait EYE */
-export const CHX=[['a',.5],['a',1],['a',1.5],['a',2.5],['p',.3],['p',.5],['p',1],['p',1.5],['p',2],['x',9],['x',13],['x',11],['x',12]],XP=8;
+export const CHX=[['a',.5],['a',1],['a',1.5],['a',2.5],['p',.3],['p',.5],['p',1],['p',1.5],['p',2],['x',9],['x',13],['x',11],['x',12],['x',14],['x',15],['x',16],['x',17]],XP=8;
 /* place d'un résultat (stop s, sortie x) : une sortie ajoutée plus tard se met à la suite, les anciens résultats restent lisibles */
 export const ix=(s,x)=>x<6?s*6+x:18+(x-6)*3+s,NV=ix(NS-1,NX-1)+1,REF=ix(1,0);
 /* la sortie en place pour ce trade : la même qu'EYE, ou sa version d'avant si le trade a commencé avant elle. [place, sortie] */
@@ -92,29 +93,29 @@ export function decor(A,F,s,p,t,at){const e=A.length-1,h=APC.H(F,t),n=[0,0],der=
   const v=A.slice(Math.max(0,e-40),e).map(k=>k.v).filter(x=>x>0).sort((a,b)=>a-b),m=v.length?v[v.length>>1]:0,r2=x=>isFinite(x)?Math.round(x*100)/100:null;return {tr:der[1]>=0?e-der[1]:0,m1:r2(s*(p-A[Math.max(0,e-3)].c)/at),m4:r2(s*(p-A[Math.max(0,e-15)].c)/at),nt:n[0],nu:n[1],ag:e-i0+1,pe:r2(s*(F.u.m+F.d.m)/2*(t-F.ta)/h),vr:m>0?r2(A[e].v/m):null}}
 
 /* ---------- un trade : une entrée, trois stops, huit sorties ---------- */
-const jambe=(P,st,t)=>({P,st,t,r:Array(NV).fill(0),w:Array(NV).fill('.')});export const ouverte=w=>w==='.'||w==='m'||w==='M';
-/* une minute. s stop · p moitié puis stop · e moitié puis sortie à l'entrée · v moitié puis stop suiveur, au-dessus de l'entrée · c ligne d'en face ou TP final · d tout à mi-course · t temps écoulé · k ligne cassée par une clôture · m premier TP partiel pris, le reste court · M les deux sont pris */
+const jambe=(P,st,t)=>({P,st,t,bh:P,r:Array(NV).fill(0),w:Array(NV).fill('.')});export const ouverte=w=>w==='.'||w==='m'||w==='M';
+/* une minute. s stop · p moitié puis stop · e moitié puis sortie à l'entrée · v moitié puis stop suiveur, au-dessus de l'entrée · c ligne d'en face ou TP final · d tout à mi-course · t temps écoulé · b break-even avant tout TP partiel · u stop suiveur avant tout TP partiel · k ligne cassée par une clôture · m premier TP partiel pris, le reste court · M les deux sont pris */
 /* une combinaison (un stop, une sortie) avance d'une minute ; vrai si elle court encore. r, w : résultats et états ; z : ce que la minute a de commun à toutes */
-function pas1(r,w,i,S,st,z){const {P,L,H,O,C,t,entree}=z,w0=w[i],ri=P-st,cb=S.f?z.cf:z.cb,D=cb-P,pr=w0==='.'?1:w0==='m'?1-S.p:1-S.p-S.p2,sl=w0!=='.'&&S.be?S.sv?Math.max(P,z.bh-S.sv*z.at):P:st;
+function pas1(r,w,i,S,st,z){const {P,L,H,O,C,t,entree}=z,w0=w[i],ri=P-st,cb=S.f?z.cf:z.cb,D=cb-P,pr=w0==='.'?1:w0==='m'?1-S.p:1-S.p-S.p2;let sl=w0!=='.'&&S.be?S.sv?Math.max(P,z.bh-S.sv*z.at):P:st,bo=0;if(S.bg&&w0==='.'&&z.b2-P>=S.bg*ri*(1-1e-9)&&P>sl){sl=P;bo=1}if(S.se&&z.b2-S.se*ri>sl+1e-9*P){sl=z.b2-S.se*ri;bo=2}
   /* le stop d'abord, le cas le moins favorable ; si la minute ouvre déjà au-delà, il part à ce prix-là */
-  if(L<=sl){r[i]+=pr*((entree?sl:Math.min(sl,O))-P)/ri;w[i]=w0==='.'?'s':S.sv&&sl>P?'v':S.be?'e':'p';return false}
+  if(L<=sl){r[i]+=pr*((entree?sl:Math.min(sl,O))-P)/ri;w[i]=w0==='.'?bo===1?'b':bo===2?'u':'s':(S.sv||bo===2)&&sl>P?'v':S.be?'e':'p';return false}
   if(entree)return true;let q=pr;
   if(w0==='.'&&S.a){const y=P+S.a*D;if(D>0&&H>=y){r[i]+=S.p*(y-P)/ri;if(S.p===1){w[i]='d';return false}w[i]='m';q=1-S.p}}
   if(S.a2&&w[i]==='m'){const y=P+S.a2*D;if(D>0&&H>=y){r[i]+=S.p2*(y-P)/ri;w[i]='M';q=1-S.p-S.p2}}
   if(!S.nt&&H>=cb){r[i]+=q*(cb-P)/ri;w[i]='c';return false}
-  if(t>=z.fin){r[i]+=q*(C-P)/ri;w[i]='t';return false}return true}
-function minute(G,ev,m,entree){const s=ev.s,F=ev.F,t=m.t,z={P:G.P,L:s>0?m.l:-m.h,H:s>0?m.h:-m.l,O:s*m.o,C:s*m.c,t,entree,cb:s*(s>0?haut(F,t):bas(F,t)),cf:ev.c0,bh:ev.bh,at:ev.at,fin:ev.fin};let reste=0;
+  if(t>=z.fin||S.hz&&t-z.t0>=S.hz*MIN){r[i]+=q*(C-P)/ri;w[i]='t';return false}return true}
+function minute(G,ev,m,entree){const s=ev.s,F=ev.F,t=m.t,z={P:G.P,L:s>0?m.l:-m.h,H:s>0?m.h:-m.l,O:s*m.o,C:s*m.c,t,entree,cb:s*(s>0?haut(F,t):bas(F,t)),cf:ev.c0,bh:ev.bh,b2:G.bh??G.P,at:ev.at,fin:ev.fin,t0:G.t};let reste=0;
   for(let k=0;k<NS;k++)for(let x=0;x<NX;x++){const i=ix(k,x);if(ouverte(G.w[i])&&pas1(G.r,G.w,i,SORT[x],G.st[k],z))reste++}
   /* les choix du dashboard, avec l'heure du TP partiel et celle de la sortie */
   const Z=ev.Z;if(Z&&G===ev.L[0])for(let i=0;i<CHX.length;i++){const w0=Z.w[i];if(!ouverte(w0))continue;pas1(Z.r,Z.w,i,SORT[CHX[i][0]==='x'?CHX[i][1]:XP],Z.st[i],z);const w=Z.w[i];if(w===w0)continue;if(!Z.tm[i]&&(w==='m'||w==='M'||w==='d'||w==='c'&&w0==='.'&&SORT[CHX[i][0]==='x'?CHX[i][1]:XP].a))Z.tm[i]=t;if(!ouverte(w))Z.tf[i]=t}
-  return reste}
+  /* le plus haut depuis cette entrée-ci : il ne sert qu'à partir de la minute d'après */if(!entree&&!(z.H<=G.bh))G.bh=z.H;return reste}
 /* suivi de la version en place, pour l'écran : heure de la moitié prise, heure et prix de sortie */
-function suivi(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G)return;const [i,x_]=ixv(G.w,c),w=G.w[i],a=ev.a;if(a.i===undefined&&a.v==='v0')a.i=ix(1,2);/* la version change, mais pas la sortie de ce trade : ses heures restent */if(a.v!==c.id){a.v=c.id;if(a.i!==i){a.i=i;a.w=''}}if(w===a.w)return;if(w==='m'||w==='M'){a.tm=a.tm||m.t;if(w==='M')a.t2=a.t2||m.t}else if(!ouverte(w)){if(SORT[x_].a&&!a.tm&&w!=='s'&&w!=='t')a.tm=m.t;a.tf=m.t}a.w=w}
+function suivi(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G)return;const [i,x_]=ixv(G.w,c),w=G.w[i],a=ev.a;if(a.i===undefined&&a.v==='v0')a.i=ix(1,2);/* la version change, mais pas la sortie de ce trade : ses heures restent */if(a.v!==c.id){a.v=c.id;if(a.i!==i){a.i=i;a.w=''}}if(w===a.w)return;if(w==='m'||w==='M'){a.tm=a.tm||m.t;if(w==='M')a.t2=a.t2||m.t}else if(!ouverte(w)){if(SORT[x_].a&&!a.tm&&!'stbu'.includes(w))a.tm=m.t;a.tf=m.t}a.w=w}
 
 /* 28 déc., soir : le plus haut qu'a valu le trade de la version en place, minute après minute, jusqu'à sa sortie (pour comparer avec ce qu'il a donné à la fin) */
 function sommet(E,ev,m){const c=E.champ,G=ev.L[c.e];if(!G||ev.mf)return;const [i,x_]=ixv(G.w,c),w=G.w[i],S=SORT[x_],s=ev.s,ri=G.P-G.st[c.s];if(!(ri>0))return;const v=ouverte(w)?G.r[i]+(w==='m'?1-S.p:w==='M'?1-S.p-S.p2:1)*(s>0?m.h-G.P:-m.l-G.P)/ri:G.r[i];if(!(v<=ev.mx)){ev.mx=v;ev.mt=m.t}if(!ouverte(w))ev.mf=1}
 /* ce que vaut ce trade au prix donné, en R : ce qui est déjà pris, plus le reste ; rien s'il est fermé */
-export function valeur(E,ev,px){const c=E.champ,G=ev.L[c.e];if(!G)return null;const [i,x_]=ixv(G.w,c),w=G.w[i],S=SORT[x_],ri=G.P-G.st[c.s];if(!ouverte(w)||!(ri>0)||!(px>0))return null;return G.r[i]+(w==='m'?1-S.p:w==='M'?1-S.p-S.p2:1)*Math.max(w!=='.'&&S.be?0:-1,(ev.s*px-G.P)/ri)}
+export function valeur(E,ev,px){const c=E.champ,G=ev.L[c.e];if(!G)return null;const [i,x_]=ixv(G.w,c),w=G.w[i],S=SORT[x_],ri=G.P-G.st[c.s];if(!ouverte(w)||!(ri>0)||!(px>0))return null;return G.r[i]+(w==='m'?1-S.p:w==='M'?1-S.p-S.p2:1)*Math.max(w!=='.'&&S.be||S.bg&&G.bh-G.P>=S.bg*ri*(1-1e-9)?0:S.se?Math.max(-1,(G.bh-G.P)/ri-S.se):-1,(ev.s*px-G.P)/ri)}
 
 /* 28 déc. (un long sur un drapeau baissier n'a pas de sens) : un drapeau ne se joue que dans le sens qu'il annonce. Les autres figures se jouent des deux côtés */
 export const joue=(F,s)=>F.fam!=='drp'&&F.fam!=='ret'||F.s===s;
@@ -187,7 +188,7 @@ export const neuf=()=>({lm:0,lb:0,cur:null,b:[],F:null,nc:0,main:null,pas:0,dj:'
 /* la note qu'aurait un trade si le prix touchait la ligne maintenant : [short sur celle du haut, long sur celle du bas] */
 export function notesAvance(E,T){const O={};if(!E.note)return O;for(const q in E.A){const X=E.A[q],F=X.F;if(!F||X.main||X.nc||X.dort||!X.b.length)continue;const c=X.cur?X.cur.c:X.b[X.b.length-1].c,m={t:T-MIN,o:c,h:c,l:c,c},r=[-1,1].map(s=>{if(!joue(F,s))return null;const p=s>0?bas(F,m.t):haut(F,m.t),ev=p>0?prepare(E,q,X,F,s,p,m,1):null;return ev&&ev.no!=null?ev.no:null});if(r[0]!=null||r[1]!=null)O[q]=r}return O}
 /* ---------- l'écran : un trade en quelques champs ---------- */
-export function petit(E,ev){const c=E.champ,G=ev.L[c.e],[i,x_]=ixv(G&&G.w,c),S=SORT[x_],tp=S.f&&G&&ev.c0!=null?[S.a?sig(ev.s*(G.P+S.a*(ev.c0-G.P))):0,sig(ev.s*ev.c0)]:null;return {id:ev.id,q:ev.q,t:G?G.t:ev.t,s:ev.s,p:sig(G?ev.s*G.P:ev.p),k:ev.F.key,fs:ev.F.s,n:ev.n,nt:ev.d?ev.d.nt:0,j1:ev.j1,am:ev.am,sl:G?sig(ev.s*G.st[c.s]):null,w:G?G.w[i]:'',r:G?Math.round(100*G.r[i]):0,tm:ev.a.tm||0,...(ev.a.t2?{t2:ev.a.t2}:{}),tf:ev.a.tf||0,...(ev.mx!=null?{mx:Math.round(100*ev.mx),mt:ev.mt}:{}),...(ev.np?{np:1}:{}),...(ev.yx!=null?{yx:ev.yx}:{}),...(ev.tb?{tb:ev.tb}:{}),...(tp?{tp}:{}),...(tp&&ev.cv?{cv:1}:{}),...(ev.no!=null?{no:ev.no}:{}),...(ev.ch!=null?{ch:ev.ch}:{}),...(ev.fe?{fe:ev.fe}:{}),V:ev.V,F:{u:[ev.F.u.t,sig(ev.F.u.v,9),ev.F.u.m],d:[ev.F.d.t,sig(ev.F.d.v,9),ev.F.d.m],ta:ev.F.ta,tx:ev.F.tx}}}
+export function petit(E,ev){const c=E.champ,G=ev.L[c.e],[i,x_]=ixv(G&&G.w,c),S=SORT[x_],tp=S.f&&G&&ev.c0!=null?[S.a?sig(ev.s*(G.P+S.a*(ev.c0-G.P))):0,sig(ev.s*ev.c0)]:null;return {id:ev.id,q:ev.q,t:G?G.t:ev.t,s:ev.s,p:sig(G?ev.s*G.P:ev.p),k:ev.F.key,fs:ev.F.s,n:ev.n,nt:ev.d?ev.d.nt:0,j1:ev.j1,am:ev.am,sl:G?sig(ev.s*G.st[c.s]):null,w:G?G.w[i]:'',r:G?Math.round(100*G.r[i]):0,tm:ev.a.tm||0,...(ev.a.t2?{t2:ev.a.t2}:{}),tf:ev.a.tf||0,...(ev.mx!=null?{mx:Math.round(100*ev.mx),mt:ev.mt}:{}),...(G&&G.bh>G.P&&ouverte(G.w[i])?{bh:sig(ev.s*G.bh)}:{}),...(ev.np?{np:1}:{}),...(ev.yx!=null?{yx:ev.yx}:{}),...(ev.tb?{tb:ev.tb}:{}),...(tp?{tp}:{}),...(tp&&ev.cv?{cv:1}:{}),...(ev.no!=null?{no:ev.no}:{}),...(ev.ch!=null?{ch:ev.ch}:{}),...(ev.fe?{fe:ev.fe}:{}),V:ev.V,F:{u:[ev.F.u.t,sig(ev.F.u.v,9),ev.F.u.m],d:[ev.F.d.t,sig(ev.F.d.v,9),ev.F.d.m],ta:ev.F.ta,tx:ev.F.tx}}}
 function montre(E,ev){const o=petit(E,ev);if(o.w)(ev.es?(E.recE=E.recE||[]):ev.fe?(E.recF=E.recF||[]):E.rec).push(o)}
 
 /* ---------- ambiance : combien d'actifs montent ou baissent depuis 4 h, à chaque quart d'heure ---------- */
