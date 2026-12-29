@@ -58,7 +58,7 @@ const jsonF=F=>({key:F.key,fam:F.fam,s:F.s,st:F.st,u:{t:F.u.t,v:F.u.v,m:F.u.m},d
 const F3={can:1,ran:1,sym:1},cleF=p=>p.fam==='ran'||p.fam==='sym'?p.fam:p.key,simple=F=>{if(F&&(F.fam==='ran'||F.fam==='sym')){F.key=F.fam;F.s=0}return F};
 /* 29 déc. : une seule lecture pour tout le monde. La détection rotative du graphique est la référence : tout le graphique d'abord (dix jours), les figures formées seulement. Rien que des figures « possibles » : pas de figure, on attend.
    L'ancienne recherche (trois jours d'abord, puis un canal plus souple quand il n'y avait rien) voyait autre chose que l'écran 6 fois sur 10 ; elle a disparu */
-export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=4;
+export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=5;
 export function figures(A){const r=rotForme(A.slice(-VUE)),L=[];for(const p of r.form){if(!APC.FAM[p.fam])continue;const F=APC.figure(p,r.b,MS,0);if(F){F.w=r.b.length;L.push(simple(F))}}return {L,P:r.P,b:r.b}}
 
 /* bougies de l'unité au-dessus : f bougies en font une, seulement les entières */
