@@ -2,7 +2,7 @@
 // Une idée est un pari sur le marché. EYE compte ce qui se passe vraiment, et à côté ce que donne le hasard. Tant que l'écart n'est pas net, l'idée ne sert à rien d'autre qu'à être mesurée.
 // Rien ici ne change un trade, sauf l'agenda : EYE n'entre pas juste avant la Fed, l'inflation US ou les résultats d'une entreprise.
 import fs from 'node:fs';
-const MIN=6e4,Q15=9e5,H1=36e5,JO=864e5,H6=6*H1,r1=x=>Math.round(x*10)/10,xyz=q=>q.includes(':')?1:0,mn=t=>Math.round(t/MIN);
+const VUE=960,MIN=6e4,Q15=9e5,H1=36e5,JO=864e5,H6=6*H1,r1=x=>Math.round(x*10)/10,xyz=q=>q.includes(':')?1:0,mn=t=>Math.round(t/MIN);
 
 /* ---------- l'agenda ---------- fichiers du collecteur, déjà publics. Minutes sans aucune entrée, [avant, après] l'heure annoncée */
 export const PAUSE={fed:[30,45],cpi:[30,15],min:[15,15],parle:[15,45],av:[150,30],ap:[45,60]};
@@ -68,8 +68,8 @@ const NET=14;
 export function melange(b,al){/* chaque bougie garde sa taille, sa place et son volume ; seul son sens est tiré à pile ou face. Les moments calmes et agités restent les mêmes, il ne reste aucune intention dans le dessin */const O=[{...b[0]}];let p=b[0].c;for(let i=1;i<b.length;i++){const q=b[i-1].c,k=b[i],f=al(2)?x=>x/q:x=>q/x,o=p*f(k.o),c=p*f(k.c),x=p*f(k.h),y=p*f(k.l);O.push({t:k.t,o,h:Math.max(x,y),l:Math.min(x,y),c,v:k.v});p=c}return O}
 export function faussaire(E,T,cherche,combien=200,limite=45e3){const Q=Object.keys(E.A).filter(q=>{const X=E.A[q];return X.b.length>=400&&!X.dort&&!(X.pl>30)});if(Q.length<20)return null;let g=(mn(T)*48271)%2147483647||7;const al=m=>{g=(g*48271)%2147483647;return g%m},t0=Date.now(),D={};let n=0,r=0,f=0;
   const lis=(b,i)=>{const F=cherche(b);if(!F)return 0;const z=D[F.fam]=D[F.fam]||[Array(NET+1).fill(0),Array(NET+1).fill(0)];z[i][Math.min(NET,F.net)]++;return 1};
-  for(let k=0;k<combien&&Date.now()-t0<limite;k++){const b=E.A[Q[al(Q.length)]].b,i=al(b.length-288),w=b.slice(i,i+288);r+=lis(w,0);f+=lis(melange(w,al),1);n++}
-  /* les nuits s'ajoutent, les anciennes comptent de moins en moins */const A=E.me.fa,K=.8,S={t:T,k:(A?A.k:0)+1,n:n+(A?K*A.n:0),r:r+(A?K*A.r:0),f:f+(A?K*A.f:0),D:{}};for(const x of new Set([...Object.keys(D),...Object.keys(A&&A.D||{})]))S.D[x]=[0,1].map(i=>Array.from({length:NET+1},(_,j)=>r1((D[x]?D[x][i][j]:0)+(A&&A.D[x]?K*A.D[x][i][j]:0))));S.n=r1(S.n);S.r=r1(S.r);S.f=r1(S.f);return E.me.fa=S}
+  for(let k=0;k<combien&&Date.now()-t0<limite;k++){const b=E.A[Q[al(Q.length)]].b,W=Math.min(VUE,Math.floor(b.length*.95)),i=al(b.length-W+1),w=b.slice(i,i+W);r+=lis(w,0);f+=lis(melange(w,al),1);n++}
+  /* les nuits s'ajoutent, les anciennes comptent de moins en moins */const A=E.me.fa&&E.me.fa.v===2?E.me.fa:null,K=.8,S={v:2,t:T,k:(A?A.k:0)+1,n:n+(A?K*A.n:0),r:r+(A?K*A.r:0),f:f+(A?K*A.f:0),D:{}};for(const x of new Set([...Object.keys(D),...Object.keys(A&&A.D||{})]))S.D[x]=[0,1].map(i=>Array.from({length:NET+1},(_,j)=>r1((D[x]?D[x][i][j]:0)+(A&&A.D[x]?K*A.D[x][i][j]:0))));S.n=r1(S.n);S.r=r1(S.r);S.f=r1(S.f);return E.me.fa=S}
 /* sur cent graphiques au hasard, combien montrent une figure de cette sorte au moins aussi nette ? */
 export function partF(A,fam,net){const z=A&&A.D[fam];if(!z||!(A.n>=100))return null;let s=0;for(let j=Math.min(NET,net);j<=NET;j++)s+=z[1][j];return r1(100*s/A.n)}
 
