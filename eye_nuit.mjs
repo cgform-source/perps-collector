@@ -69,8 +69,8 @@ const deja=(ch,i)=>i.ot?!ch.f.some(r=>JSON.stringify(r)===JSON.stringify(i.r)):i
    un trade commencé avant les TP posés à l'entrée n'a pas ce résultat-là : on prend la même sortie, avec la ligne qui bouge */
 export const res=(v,o)=>{const R=v.e?o.R1:o.R;return R?R[ixv(R,v)[0]]??null:null},prend=(v,o)=>!o.fe&&!o.pz&&!(v.o&&dansO(v.o,o.t))&&!(v.p&&tard(v.p,o))&&!(v.g&&garde(o))&&v.f.every(r=>passe(r,o));
 /* compté à l'écran ? Les trades d'avant une règle restent (dj) */
-/* pourquoi un trade est refusé, pour l'écran seulement : m contre son marché, t son marché tourne, p bout de triangle, z figure en pause, a une annonce, n une news contre lui, v le prix fonce sur la ligne, f contre le sens de la figure, r une règle apprise */
-export const raison=(E,o)=>o.fe?'a':E.champ.g&&garde(o)==='n'?'n':o.mq===-2?'t':o.mq===-1?'m':E.champ.g&&garde(o)||(E.champ.p&&tard(E.champ.p,o)?'p':o.pz?'z':'r');
+/* pourquoi un trade est refusé, pour l'écran seulement : m contre son marché, t son marché tourne, p bout de triangle, z figure en pause, a une annonce, i une news contre lui, v le prix fonce sur la ligne, s contre le sens de la figure, r une règle apprise */
+export const raison=(E,o)=>o.fe?'a':E.champ.g&&garde(o)==='i'?'i':o.mq===-2?'t':o.mq===-1?'m':E.champ.g&&garde(o)||(E.champ.p&&tard(E.champ.p,o)?'p':o.pz?'z':'r');
 export const pris=(E,o)=>o.dj&&!o.fe?1:prend(E.champ,o)?1:0;
 /* moyenne et marge d'erreur : les trades d'un même quart de journée se ressemblent, ils comptent ensemble */
 function moy(L){/* L : [bloc, poids, valeur] */let W=0,S=0,n=0;const B=new Map();for(const [b,w,x] of L){W+=w;S+=w*x;n++}if(!n||!(W>0))return {n:0,g:null,m:null};const g=S/W;for(const [b,w,x] of L)B.set(b,(B.get(b)||0)+w*(x-g));let v=0;for(const u of B.values())v+=u*u;const J=B.size;return {n,g,m:J>2?1.96*Math.sqrt(v*J/(J-1))/W:null,J}}
