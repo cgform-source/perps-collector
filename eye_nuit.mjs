@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:z
 import {CAL,SORT,CHX,ix,ixv,MIN,MS,paris,petit,ligne,ouverte,valeur} from './eye.mjs'; import {apprendNote,TRN} from './eye_note.mjs'; import {SDN,APC} from './eye_calc.mjs';
 
 const JO=864e5,H6=6*36e5,DEMI=14*JO,FEN=28*JO,NTR=60,NJ=3,NBL=10,PREUVE=3.6,RETOUR=2.6,MAXI=20;
-export const nomF=k=>k==='canal'?'Canal':k==='ret'?'Retour sur la ligne':SDN[k]||k;
+export const nomF=k=>k==='canal'?'Canal automatique':k==='ret'?'Retour sur la ligne':k==='ran'?'Range':k==='sym'?'Triangle symétrique':SDN[k]||k;
 const r1=x=>Math.round(x*10)/10,som=(L,f)=>L.reduce((a,x)=>a+f(x),0);
 
 /* ---------- le décor d'un trade, en questions simples ---------- */
@@ -45,7 +45,7 @@ const REG=[
   [['yx','=',1],'Seulement si deux unités la voient','quand une seule unité de temps voit la figure','de n’entrer que si deux unités la voient'],
   [['da','>=',0],'Le marché tourne dans le bon sens','quand le marché est en train de se retourner contre moi','d’attendre qu’il tourne dans mon sens']];
 export const NC={ema:'Moyennes EMA',vwap:'VWAP',boll:'Bandes de Bollinger',fib:'Fibonacci',macd:'MACD',cis:'Les ciseaux',veille:'Haut et bas de la veille',zones:'Zones d’achat et de vente',nauto:'Supports et résistances',pieg:'Traders piégés',vfc:'Vraie ou fausse cassure',seuil:'Seuil de cassure',canal:'Canal automatique',ferme:'Le canal qui se referme',ltd:'Lignes de tendance',moyg:'Moyennes des grandes unités',bonne:'La bonne moyenne',even:'L’éventail des EMA',ecart:'L’écart maximal',sar:'Les points qui rattrapent',acc:'L’accélération',setup:'Détection setup',sonde:'Le coup de sonde',transf:'Figures qui se transforment',rond:'Le dos rond',pend:'Le pendule',brot:'La bougie rotative',deja:'Déjà vu',rsi:'RSI sous le graphique',rails:'Les rails du RSI',seuils:'Les vrais seuils du RSI',terr:'Le territoire du RSI',div:'Divergence en préparation',rang:'Ranges',poup:'La figure dans la figure',comb:'La combinaison',rsirot:'Le RSI rotatif',plan:'Plan du moteur'};
-const FIG=['tri_a','tri_d','bis_a','bis_d','drp_h','drp_b','canal'];
+const FIG=['tri_a','tri_d','bis_a','bis_d','drp_h','drp_b','can_a','can_d','ran','sym','canal'];
 const regle=r=>{const k=JSON.stringify(r),d=REG.find(z=>JSON.stringify(z[0])===k);if(d)return {nom:d[1],ou:d[2],et:d[3]};const [q,op,v]=r;if(q==='k')return op==='!='?{nom:`Évite la figure « ${nomF(v)} »`,ou:`sur la figure « ${nomF(v)} »`,et:'de la laisser passer'}:{nom:`Seulement la figure « ${nomF(v)} »`,ou:'sur les autres figures',et:`de ne garder que « ${nomF(v)} »`};
   if(q.startsWith('c:')){const c=NC[q.slice(2)]||q.slice(2);return v===1?{nom:`Quand « ${c} » est d’accord`,ou:`quand « ${c} » n’est pas d’accord`,et:'d’attendre son accord'}:{nom:`Jamais contre « ${c} »`,ou:`quand « ${c} » dit le contraire`,et:'de l’écouter'}}return {nom:`${q} ${op} ${nb(v)}`,ou:'',et:''}};
 /* façons d'entrer, de se protéger et de sortir */
@@ -86,7 +86,7 @@ function notes(E,T,L,G){const ch={...E.champ,f:[]},w=o=>Math.pow(2,-(T-o.t)/DEMI
 /* ---------- la nuit ---------- */
 const idee=(T,o)=>({ne:T,...o}),depart=T=>[{c:'x',v:0},{c:'x',v:1},{c:'x',v:3},{c:'x',v:4},{c:'x',v:5},{c:'x',v:6},{c:'x',v:7},{c:'s',v:0},{c:'s',v:2},{c:'e',v:1},{r:['n','<=',1]},{r:['n','<=',2]},{r:['sm','>=',0]},{r:['j1','>=',0]},{r:['fs','>=',0]},{r:['us','=',0]}].map(o=>idee(T,o));
 const TOUTES=()=>FAC.map(([c,v])=>({c,v})).concat(REG.map(z=>({r:z[0]})),FIG.map(k=>({r:['k','!=',k]})),CAL.flatMap(c=>[{r:['c:'+c,'=',1]},{r:['c:'+c,'>=',0]}]));
-/* 28 déc., nuit (Luc : « il faut que EYE trade comme un tradeur humain ») : depuis que les TP sont posés à l'entrée, EYE peut en changer la forme, mais plus revenir de lui-même à une sortie qui n'est pas posée. L'ancienne reste mesurée à côté, pour comparer */
+/* 28 déc., nuit (EYE doit trader comme un trader humain) : depuis que les TP sont posés à l'entrée, EYE peut en changer la forme, mais plus revenir de lui-même à une sortie qui n'est pas posée. L'ancienne reste mesurée à côté, pour comparer */
 const posable=(E,i)=>!(E.tpf&&i.c==='x'&&!SORT[i.v].f);
 const txt$=x=>(x>0?'+':x<0?'−':'')+nb(Math.abs(r1(100*x)))+' $';
 

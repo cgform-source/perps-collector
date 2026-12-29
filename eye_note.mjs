@@ -2,7 +2,7 @@
 // La question posée : dans ce décor-là, les trades déjà finis gagnaient-ils ? 50 = un trade ordinaire, 90 = mieux que neuf trades sur dix.
 // Elle est refaite à chaque passage avec les trades finis entre-temps ; un trade n'est donc jamais noté avec sa propre fin. Sa preuve : les résultats par tranche de note, dans les notes d'EYE.
 import {CAL} from './eye.mjs'; import {res,NC,nomF} from './eye_nuit.mjs';
-const FIG=['tri_a','tri_d','bis_a','bis_d','drp_h','drp_b','canal'],DEMI=14*864e5,MINI=120,MAXN=6000,b=(x,a,z)=>Math.max(a,Math.min(z,x)),k=x=>x==null||!isFinite(x)?null:x;
+const FIG=['tri_a','tri_d','bis_a','bis_d','drp_h','drp_b','canal','can_a','can_d','ran','sym'],DEMI=14*864e5,MINI=120,MAXN=6000,b=(x,a,z)=>Math.max(a,Math.min(z,x)),k=x=>x==null||!isFinite(x)?null:x;
 /* chaque mesure : [ce qu'elle lit, son frein, ce qui est écrit si elle fait monter la note, et si elle la fait baisser] */
 const F=[...FIG.map(f=>[o=>o.k===f?1:0,1500,()=>nomF(f),()=>'Pas un '+nomF(f).toLowerCase()]),...FIG.map(f=>[o=>o.k===f?o.s:0,1500,()=>nomF(f)+', en long',()=>nomF(f)+', en short']),
   /* le marché : combien de tokens montent, dans le sens du trade, et est-ce en train de tourner ? */

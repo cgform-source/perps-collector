@@ -29,9 +29,11 @@ export function paris(t){const k=Math.floor(t/Q15);let v=PM.get(k);if(!v){const 
 
 /* ---------- la figure : même recherche que le dashboard, bougies fermées de 15 min ---------- */
 const jsonF=F=>({key:F.key,fam:F.fam,s:F.s,st:F.st,u:{t:F.u.t,v:F.u.v,m:F.u.m},d:{t:F.d.t,v:F.d.v,m:F.d.m},ta:F.ta,tx:isFinite(F.tx)?F.tx:LOIN,ms:F.ms,h0:F.h0,C:(F.C||[]).slice(-12).map(c=>[c[0],sig(c[1])]),w:F.w||0});
-function figures(b,P0){const L=[],vu=new Set();for(const w of [b.length,240,120]){if(w>b.length)continue;const x=w===b.length?b:b.slice(b.length-w),P=w===b.length?P0:sdFind(x);for(const p of P){if(!APC.FAM[p.fam]||p.stage!=='form'||vu.has(p.key))continue;const F=APC.figure(p,x,MS,0);if(F){vu.add(p.key);F.w=w;L.push(F)}}if(L.length)break}return L}
+/* 28 déc., nuit : canal, range et triangle symétrique (détection rotative). Ils passent après les triangles, biseaux et drapeaux, et avant le canal automatique. Range et triangle symétrique n'ont pas de sens à eux : les deux lignes se jouent */
+const F3={can:1,ran:1,sym:1},cleF=p=>p.fam==='ran'||p.fam==='sym'?p.fam:p.key,simple=F=>{if(F&&(F.fam==='ran'||F.fam==='sym')){F.key=F.fam;F.s=0}return F};
+function figures(b,P0){const L=[],N=[],vu=new Set();for(const w of [b.length,240,120]){if(w>b.length)continue;const x=w===b.length?b:b.slice(b.length-w),P=w===b.length?P0:sdFind(x);for(const p of P){if(!APC.FAM[p.fam]||p.stage!=='form'||vu.has(p.key))continue;const F=APC.figure(p,x,MS,0);if(F){vu.add(p.key);F.w=w;if(F3[p.fam])N.push(simple(F));else L.push(F)}}if(L.length)break}return [L,N]}
 /* 28 déc. (grands triangles jamais vus) : rien sur trois jours, on cherche plus loin en arrière, jusqu'à dix jours */
-function figuresL(A,bon){for(const w of LARGE){if(A.length<w)break;const x=A.slice(-w);let v=0;for(const z of x)if(z.h===z.l)v++;if(v>w*.3)continue;for(const p of sdFind(x)){if(!APC.FAM[p.fam]||p.stage!=='form')continue;const F=APC.figure(p,x,MS,0);if(F&&bon(F)){F.w=w;return F}}}return null}
+function figuresL(A,bon){for(const w of LARGE){if(A.length<w)break;const x=A.slice(-w);let v=0;for(const z of x)if(z.h===z.l)v++;if(v>w*.3)continue;for(const p of sdFind(x)){if(!APC.FAM[p.fam]||F3[p.fam]||p.stage!=='form')continue;const F=APC.figure(p,x,MS,0);if(F&&bon(F)){F.w=w;return F}}}return null}
 function canal(A){const D=IDC.prep(A.slice(-500),14),e=D.n-1,q=MCC.canal(D,D.n,VIC.prepare(D,D.n));if(!q)return null;const t=D.t[e];return {key:'canal',fam:'canal',s:Math.abs(q.m)<.02*D.atr[e]?0:q.m>0?1:-1,st:'form',u:{t,v:q.hi.y(e),m:q.m/MS},d:{t,v:q.lo.y(e),m:q.m/MS},ta:D.t[q.i0],tx:LOIN,ms:MS,h0:q.w,C:[],w:D.n}}
 
 /* bougies de l'unité au-dessus : f bougies en font une, seulement les entières */
@@ -165,9 +167,9 @@ function cloture(E,q,X){const k=X.cur;X.cur=null;const A=X.b;if(A.length){/* tro
 /* quelle figure en ce moment ? (dernière bougie fermée) */
 export function detecte(E,q,X){const A=X.b,k=A[A.length-1],fin=k.t+MS;X.F=null;X.nc=0;const b=A.slice(-FEN);let vz=0;for(const z of b)if(z.h===z.l)vz++;X.pl=vz;if(b.length<120||vz>90)return;
   const at=APC.atr(A.slice(-21)),P=sdFind(b);
-  for(const p of P){if(p.stage!=='form'&&p.stage!=='conf')continue;const s=p.s>0?1:p.s<0?-1:0,av=X.vu[p.key];X.vu[p.key]=k.t;if(!s||av!=null&&k.t-av<=8*MS||fin<E.depart)continue;let F=p.stage==='form'?APC.figure(p,b,MS,0):null,x=null;if(F&&APC.cassee(F,k,at))F=null;if(F){x=(k.c-bas(F,k.t))/APC.H(F,k.t);if(s<0)x=1-x;x=Math.round(x*100)/100;F=jsonF(F)}X.fg.push({t:k.t,k:p.key,st:p.stage,s,c:k.c,at,sy:null,br:null,x,F,i:0})}
+  for(const p of P){if(p.stage!=='form'&&p.stage!=='conf')continue;const s=p.s>0?1:p.s<0?-1:0,kp=cleF(p),av=X.vu[kp];X.vu[kp]=k.t;if(!s||av!=null&&k.t-av<=8*MS||fin<E.depart)continue;let F=p.stage==='form'?APC.figure(p,b,MS,0):null,x=null;if(F&&APC.cassee(F,k,at))F=null;if(F){x=(k.c-bas(F,k.t))/APC.H(F,k.t);if(s<0)x=1-x;x=Math.round(x*100)/100;F=jsonF(F)}X.fg.push({t:k.t,k:kp,st:p.stage,s,c:k.c,at,sy:null,br:null,x,F,i:0})}
   for(const c in X.vu)if(k.t-X.vu[c]>96*MS)delete X.vu[c];
-  const bon=z=>APC.H(z,fin)/k.c*100>=.6&&!APC.cassee(z,k,at);let F=figures(b,P).find(bon)||figuresL(A,bon);if(!F){const c=canal(A);if(c&&bon(c))F=c}if(F)X.F=jsonF(F)}
+  const bon=z=>APC.H(z,fin)/k.c*100>=.6&&!APC.cassee(z,k,at);const [FA,FN]=figures(b,P);let F=FA.find(bon)||figuresL(A,bon)||FN.find(bon);if(!F){const c=canal(A);if(c&&bon(c))F=c}if(F)X.F=jsonF(F)}
 
 /* ---------- un actif : ses nouvelles minutes, une par une ---------- */
 export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=Math.floor(m.t/MS)*MS;if(X.cur&&X.cur.t!==b)cloture(E,q,X);avanceR(E,q,X,m);
