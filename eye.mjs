@@ -23,7 +23,10 @@ export const ixv=(w,c)=>{let x=c.x,i=ix(c.s,x);if(w&&w[i]===undefined&&SORT[x].d
 /* 29 déc., midi : en place tout de suite, plus à l'essai. Jamais contre le marché, et rien pendant qu'il tourne ; le stop passe à l'entrée dès que le gain vaut le risque ; si le marché tourne contre un trade en gain, la moitié du gain est gardée.
    Un trade déjà ouvert quand une règle arrive finit avec sa sortie à lui (xo) et reste compté (dj). Une figure en pause (eye_nuit.mjs) : le trade est suivi, pas compté (pz) */
 export const BASE=[['mq','>=',0]],BASEX=18,TOUR=.1;
-/* 29 déc., aucun nouveau trade autour de l'ouverture US. Le numéro du créneau (la liste est dans eye_nuit.mjs) */export const OUV=[null,[-15,30],[0,30],[0,60],[-15,15],[-15,60],[-30,30],[0,15]],CRENEAU=1;
+/* 29 déc. : autour de l'ouverture US, EYE n'ouvre rien, même pour apprendre. En minutes depuis 9 h 30 à New York : 1 = de 15 h 15 à 16 h à Paris */
+export const OUV=[null,[-15,30]],CRENEAU=1;const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'}),MO=new Map();
+export function minO(t){const k=Math.floor(t/Q15);let v=MO.get(k);if(v===undefined){const o={};NYF.formatToParts(new Date(k*Q15)).forEach(p=>o[p.type]=p.value);v=['Sat','Sun'].includes(o.weekday)?null:+o.hour*60+ +o.minute-570;if(MO.size>9000)MO.clear();MO.set(k,v)}return v==null?null:v+Math.floor((t-k*Q15)/MIN)}
+export const dansO=(i,t)=>{const z=OUV[i||0];if(!z)return false;const m=minO(t);return m!=null&&m>=z[0]&&m<z[1]};
 /* aucun nouveau trade en bout de triangle : la limite, en % du chemin vers la pointe */export const PTE=[0,66,50,75,66],LIMITE=1;
 /* le marché au quart d'heure t : s son sens (1 monte, -1 baisse, 0 partagé), to s'il est en train de tourner.
    Le sens : la part des tokens qui montent sur 4 h (58 ou plus, 42 ou moins). Partagé : le mouvement moyen des deux dernières heures. Il tourne quand ces deux heures vont dans l'autre sens que les quatre : le signal arrive une à deux heures avant que la part sur 4 h bascule */
@@ -45,7 +48,7 @@ const jsonF=F=>({key:F.key,fam:F.fam,s:F.s,st:F.st,u:{t:F.u.t,v:F.u.v,m:F.u.m},d
 const F3={can:1,ran:1,sym:1},cleF=p=>p.fam==='ran'||p.fam==='sym'?p.fam:p.key,simple=F=>{if(F&&(F.fam==='ran'||F.fam==='sym')){F.key=F.fam;F.s=0}return F};
 /* 29 déc. : une seule lecture pour tout le monde. La détection rotative du graphique est la référence : tout le graphique d'abord (dix jours), les figures formées seulement. Rien que des figures « possibles » : pas de figure, on attend.
    L'ancienne recherche (trois jours d'abord, puis un canal plus souple quand il n'y avait rien) voyait autre chose que l'écran 6 fois sur 10 ; elle a disparu */
-export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=2;
+export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=3;
 export function figures(A){const r=rotForme(A.slice(-VUE)),L=[];for(const p of r.form){if(!APC.FAM[p.fam])continue;const F=APC.figure(p,r.b,MS,0);if(F){F.w=r.b.length;L.push(simple(F))}}return {L,P:r.P,b:r.b}}
 
 /* bougies de l'unité au-dessus : f bougies en font une, seulement les entières */
@@ -147,7 +150,7 @@ function prepare(E,q,X,F,s,p,m,n){const A=X.b,e=A.length-1,t=m.t;if(e<120||APC.a
   /* sa note, de 0 à 100, fixée ici et jamais changée ensuite (eye_note.mjs) */if(E.note&&UNITE===15&&F.fam!=='ret'){ev.no=E.note(ligne(ev,t));/* et la chance de gagner qu'il annonce, avec cette note-là */if(E.chance)ev.ch=E.chance(ev.no)}
   /* combien de fois le hasard fabrique-t-il une figure aussi nette ? */if(E.me&&E.me.fa)ev.fx=partF(E.me.fa,F.fam,(ev.d.nt||0)+(ev.d.nu||0));
   return ev}
-function entre(E,q,X,F,s,p,m,n,es){const g=E.ag?gene(E.ag,q,m.t):null;if(g&&es)return null;const ev=prepare(E,q,X,F,s,p,m,n);if(!ev)return null;const t=m.t,h=APC.H(F,t),pa=paris(t);
+function entre(E,q,X,F,s,p,m,n,es){if(E.champ&&dansO(E.champ.o,m.t))return null;const g=E.ag?gene(E.ag,q,m.t):null;if(g&&es)return null;const ev=prepare(E,q,X,F,s,p,m,n);if(!ev)return null;const t=m.t,h=APC.H(F,t),pa=paris(t);
   /* 29 déc. : la Fed, l'inflation US ou les résultats de l'entreprise tombent bientôt. Un trader attend : EYE aussi. Le trade évité est suivi à part, pour savoir ce que l'attente lui a épargné ; il ne compte nulle part et ne prend la place d'aucun autre */if(g){ev.fe=g[0];X.ev.push(ev);minute(ev.L[0],ev,m,true);suivi(E,ev,m);X.pas=Math.max(X.pas,g[1]);return ev}
   /* un essai (retour sur la ligne) : suivi à part, il ne prend la place d'aucun trade */if(es){ev.es=1;X.ev.push(ev);minute(ev.L[0],ev,m,true);suivi(E,ev,m);X.main2=ouverte(ev.L[0].w[REF])?ev.id:null;return ev}
   X.dj=pa.j;/* cette figure est en pause : suivi, pas compté */if(E.pz&&E.pz[casP(F.key,s)])ev.pz=1;X.ev.push(ev);suisR(X,0,s,p,h,t);if(E.trace)E.trace.push(structuredClone(ev));/* essais seulement */minute(ev.L[0],ev,m,true);suivi(E,ev,m);X.main=ouverte(ev.L[0].w[REF])?ev.id:null;if(!X.main)X.pas=Math.max(t+MIN,ev.t+MS);return ev}
