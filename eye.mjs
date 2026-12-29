@@ -41,8 +41,8 @@ export const avisM=(E,t,s,q)=>{const m=marcheA(E,t,famille(q));return m?m.to?-2:
 export const clairM=(E,t,s,q)=>{const m=marcheA(E,t,famille(q));return !m||m.to||!(m.u+m.d>9)?0:s*(m.p>=58?1:m.p<=42?-1:0)};
 /* le sens qu'annonce une figure. Les ranges, les canaux et le triangle symétrique n'en ont pas : ils se jouent des deux côtés */
 export const SENSF={tri_d:-1,tri_a:1,bis_a:-1,bis_d:1,drp_h:1,drp_b:-1};
-/* 29 déc., soir : trois garde-fous à l'entrée. n : une news de moins d'une heure va contre le trade ; v : le prix fonce sur la ligne (trois bougies moyennes ou plus contre le trade en quatre heures) ; f : contre le sens de la figure sans que le marché soit clairement avec le trade. Vide : rien ne s'y oppose */
-export const GARDE=1,FONCE=-3,garde=o=>o.nw&&o.nw<0?'n':o.m4!=null&&o.m4<=FONCE?'v':SENSF[o.k]&&SENSF[o.k]*o.s<0&&o.mc!==1?'f':'';
+/* 29 déc., soir : trois garde-fous à l'entrée. n : une news de moins d'une heure va contre le trade ; v : le prix fonce sur la ligne (trois bougies moyennes ou plus contre le trade, en trois quarts d'heure ou en quatre heures) ; f : contre le sens de la figure sans que le marché soit clairement avec le trade. Vide : rien ne s'y oppose */
+export const GARDE=1,FONCE=-3,garde=o=>o.nw&&o.nw<0?'n':o.m4!=null&&o.m4<=FONCE||o.m1!=null&&o.m1<=FONCE?'v':SENSF[o.k]&&SENSF[o.k]*o.s<0&&o.mc!==1?'f':'';
 export const champE=(E,o)=>o&&o.xo!=null&&o.xo!==E.champ.x?{...E.champ,x:o.xo}:E.champ,casP=(k,s)=>k+'|'+s,vieille=x=>{while(SORT[x].f&&SORT[x].d!=null)x=SORT[x].d;return x};
 /* calques notés au moment de l'entrée, dans cet ordre */
 export const CAL=['ema','vwap','boll','fib','macd','cis','veille','zones','nauto','pieg','vfc','seuil','canal','ferme','ltd','moyg','bonne','even','ecart','sar','acc','setup','sonde','transf','rond','pend','brot','deja','rsi','rails','seuils','terr','div','rang','poup','comb','rsirot','plan'];
