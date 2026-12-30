@@ -6,9 +6,19 @@
 "perp": "xyz:NATGAS",
 "entree": "2026-12-21",
 "t_ms": 1797889440442.9263,
-"seances": 5,
+"seances": 6,
 "action_entree": 3.4769999980926514,
 "perp_entree": 3.1339
+},
+{
+"regle": "F4",
+"sous_jacent": "XBI",
+"perp": "xyz:XBI",
+"entree": "2026-12-30",
+"t_ms": 1798667130352.1143,
+"seances": 0,
+"action_entree": 152.6300048828125,
+"perp_entree": 152.78
 }
 ],
 "fermees": [
@@ -512,17 +522,17 @@
 [
 "2026-12-30",
 "HYPE",
-0.0105
+0.024
 ],
 [
 "2026-12-30",
 "BTC",
-0.0294
+0.03
 ],
 [
 "2026-12-30",
 "ETH",
-0.0257
+0.0242
 ]
 ],
 "journal": [
@@ -767,12 +777,19 @@
 "portage HYPE : 22 jours, funding encaissé cumulé +0.576 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 22 jours, funding encaissé cumulé +0.485 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage ETH : 22 jours, funding encaissé cumulé +0.414 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"2026-12-30 : 114 sous-jacents lus, 5 avec une séance aujourd'hui",
 "calendrier des résultats indisponible : The read operation timed out",
 "bilan F3 : 1 trades fermés, net moyen +4.423 %, gagnants 100 %",
 "bilan F4 : 10 trades fermés, net moyen +0.344 %, gagnants 50 %",
 "portage HYPE : 23 jours, funding encaissé cumulé +0.587 % (coûts d'entrée/sortie 0,29 % non déduits)",
 "portage BTC : 23 jours, funding encaissé cumulé +0.514 % (coûts d'entrée/sortie 0,29 % non déduits)",
-"portage ETH : 23 jours, funding encaissé cumulé +0.440 % (coûts d'entrée/sortie 0,29 % non déduits)"
+"portage ETH : 23 jours, funding encaissé cumulé +0.440 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"2026-12-30 : 115 sous-jacents lus, 114 avec une séance aujourd'hui",
+"ouverte F4 xyz:XBI",
+"calendrier des résultats indisponible : The read operation timed out",
+"bilan F3 : 1 trades fermés, net moyen +4.423 %, gagnants 100 %",
+"bilan F4 : 10 trades fermés, net moyen +0.344 %, gagnants 50 %",
+"portage HYPE : 23 jours, funding encaissé cumulé +0.600 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage BTC : 23 jours, funding encaissé cumulé +0.515 % (coûts d'entrée/sortie 0,29 % non déduits)",
+"portage ETH : 23 jours, funding encaissé cumulé +0.438 % (coûts d'entrée/sortie 0,29 % non déduits)"
 ]
 }
