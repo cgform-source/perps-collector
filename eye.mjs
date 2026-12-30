@@ -59,7 +59,7 @@ const F3={can:1,ran:1,sym:1},cleF=p=>p.fam==='ran'||p.fam==='sym'?p.fam:p.key,si
 /* 29 déc. : une seule lecture pour tout le monde. La détection rotative du graphique est la référence : tout le graphique d'abord (dix jours), les figures formées seulement. Rien que des figures « possibles » : pas de figure, on attend.
    L'ancienne recherche (trois jours d'abord, puis un canal plus souple quand il n'y avait rien) voyait autre chose que l'écran 6 fois sur 10 ; elle a disparu */
 export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=6;
-export function figures(A){const r=rotForme(A.slice(-VUE)),L=[];for(const p of r.form){if(!APC.FAM[p.fam])continue;const F=APC.figure(p,r.b,MS,0);if(F){F.w=r.b.length;L.push(simple(F))}}return {L,P:r.P,b:r.b,V:r.V}}
+export function figures(A){const r=rotForme(A.slice(-VUE)),L=[];for(const p of r.form){if(!APC.FAM[p.fam]||p.cq)continue;/* cassée, à confirmer : on attend */const F=APC.figure(p,r.b,MS,0);if(F){F.w=r.b.length;L.push(simple(F))}}return {L,P:r.P,b:r.b,V:r.V}}
 
 /* bougies de l'unité au-dessus : f bougies en font une, seulement les entières */
 export function plus(B,f){const ms=B[1].t-B[0].t,G=ms*f,O=[];let c=null,k=0;for(const x of B){const t=Math.floor(x.t/G)*G;if(!c||c.t!==t){if(c&&k===f)O.push(c);c={t,o:x.o,h:x.h,l:x.l,c:x.c,v:x.v||0};k=1}else{c.h=Math.max(c.h,x.h);c.l=Math.min(c.l,x.l);c.c=x.c;c.v+=x.v||0;k++}}if(c&&k===f)O.push(c);return O}
