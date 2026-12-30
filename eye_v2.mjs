@@ -5,8 +5,8 @@ import fs from 'node:fs'; import path from 'node:path';
 import * as M from './eye.mjs'; import {APC} from './eye_calc.mjs'; import {gene,sensNews} from './eye_mesures.mjs'; import {suivis,choix} from './eye_suivi.mjs';
 const {MIN,Q15,SORT,ixv,champE,ouverte,prepare,minute,suivi,sommet,petit,ligne,marcheA,famille,dansO,decor,joue,valeur,paris}=M,MS=Q15,JO=864e5,HJ=14*JO,HMAX=6500,haut=APC.haut,bas=APC.bas,sig=(x,n=7)=>+(+x).toPrecision(n),m_=u=>Math.round(u/MIN);
 /* st, at : le stop, derrière la dernière mèche, jamais à moins de st % du prix ni de « at » bougie moyenne · n0, n1 : la ligne a déjà tenu de n0 à n1 fois · pt : fin du chemin vers la pointe, en % · vi : le prix a couru vers la ligne, en bougies moyennes sur 4 h
-   pl places, mi dollars par position (400 $ ×5), cs trades au plus du même côté · np, nm, g : les np derniers contacts d'une figure dans ce marché, jugés à partir de nm ; plus de g : mise entière, moins de −g : pause, entre les deux : demi-mise · ex : traversée, pas frôlée */
-export const R2={st:.5,at:1,n0:2,n1:5,pt:85,vi:-1.5,pl:5,mi:2000,cs:3,np:20,nm:10,g:.1,ex:1e-4};
+   pl places, mi dollars par position (400 $, cinq places), cs trades au plus du même côté · np, nm, g : les np derniers contacts d'une figure dans ce marché, jugés à partir de nm ; plus de g : mise entière, moins de −g : pause, entre les deux : demi-mise · ex : traversée, pas frôlée */
+export const R2={st:.5,at:1,n0:2,n1:5,pt:85,vi:-1.5,pl:5,mi:400,cs:3,np:20,nm:10,g:.1,ex:1e-4};
 /* o pause de l'ouverture US · a Fed, inflation ou résultats bientôt · i news contre le trade · p trop près de la pointe · n ligne touchée trop souvent · d pas assez · v le prix fonce sur la ligne · z figure en pause dans ce marché · cs déjà trois du même côté · pl plus de place · f ligne frôlée, ordre pas rempli */
 export const NEUF=T=>({v:1,de:T,A:{},L:[],G:{},N:[],R:[],lat:[],nb:0,p1:{O:{},L:[],lat:[],vu:{}}});
 export const genre=k=>/^(tri_|sym$)/.test(k)?'tri':/^bis/.test(k)?'bis':/^drp/.test(k)?'drp':/^can/.test(k)?'can':'ran',pointu=k=>/^(tri_|sym$|bis_)/.test(k);
@@ -33,10 +33,11 @@ export function v2({E,L,T,dos,dit=()=>{},fil={}}){const V=E.V2&&E.V2.v===1?E.V2:
   function contact(q,z,X,F,s,p,m,quatre){const A=fermees(X,m.t),o=regle(E,q,A,F,s,p,m.t);if(o.r){if(o.r!=='?')refus(q,s,F.key,m.t,o.r,o);return null}
     const ev=prepare(E,q,{b:A,cur:z.cur,dj:'',ev:[]},F,s,p,m,1);if(!ev)return null;const P=s*p,at=ev.at,st=Math.min(ev.st[1],P-R2.st/100*p,P-R2.at*at);ev.st=[Math.min(ev.st[0],P-R2.st/100*p),st,Math.min(ev.st[2],st)];ev.L=[{...ev.L[0],st:ev.st},null];ev.Z.st=ev.Z.st.map((x,i)=>M.CHX[i][0]==='x'?st:x);
     ev.n='v2';ev.id=`${q}|${m.t/MIN}|${s}|v2`;ev.xo=E.champ.x;ev.cs=cas(E,q,F.key,m.t);ev.pc=o.av;if(quatre)ev.nq=F.nq;if(T-m.t>MS)delete ev.yx;return ev}
+  const lisF=(q,z,fi,t)=>{while(fi.length&&fi[0][0]<=t){const [fe,F,F4,c]=fi.shift();if(fe<=z.lm&&z.lm)continue;z.F=F;z.F4=F4&&F4.nq>=5?F4:null;z.nc=0;z.n4=0;const Mk=z.ev.some(vit)?marcheA(E,fe,famille(q)):null;if(Mk&&(Mk.s||Mk.to))for(const ev of z.ev){const G=ev.L[0];if(ev.t>=fe||!(Mk.to||Mk.s*ev.s<0&&ev.mq!==-1)||G.pt||!(ev.s*c>G.P))continue;G.pt=G.P+SORT[M.BASEX].to*(ev.s*c-G.P);G.pa=fe}}};
   let i=0;while(i<temps.length){const t=temps[i][0];let j=i;while(j<temps.length&&temps[j][0]===t)j++;const C=[];
     for(let k=i;k<j;k++){const [,q,m,trou]=temps[k],{z,X,fi}=Z[q];
       /* 1. une bougie de 15 min vient de fermer : la figure est relue, et le stop d'un trade en gain remonte si le marché tourne */
-      while(fi.length&&fi[0][0]<=t){const [fe,F,F4,c]=fi.shift();if(fe<=z.lm&&z.lm)continue;z.F=F;z.F4=F4&&F4.nq>=5?F4:null;z.nc=0;z.n4=0;const Mk=z.ev.some(vit)?marcheA(E,fe,famille(q)):null;if(Mk&&(Mk.s||Mk.to))for(const ev of z.ev){const G=ev.L[0];if(ev.t>=fe||!(Mk.to||Mk.s*ev.s<0&&ev.mq!==-1)||G.pt||!(ev.s*c>G.P))continue;G.pt=G.P+SORT[M.BASEX].to*(ev.s*c-G.P);G.pa=fe}}
+      lisF(q,z,fi,t);
       const bk=Math.floor(t/MS)*MS;if(z.cur&&z.cur.t!==bk)z.cur=null;
       /* 2. les trades ouverts */
       for(const ev of z.ev){if(ev.t>=t)continue;/* l'ouverture US : ce que valait le trade juste avant la pause, pour l'option « clôturer avant » */if(!ev.hi&&ev.vp==null&&dansO(1,t)&&!dansO(1,t-MIN)){const v=valeur(Ev,ev,m.o);if(v!=null)ev.vp=[m_(t),Math.round(100*v)]}const G=ev.L[0],s=ev.s,H=s>0?m.h:-m.l,av=ev.hi;minute(G,ev,m,false);suivi(Ev,ev,m);sommet(Ev,ev,m);if(!(H<=ev.bh))ev.bh=H;if(!av){fin(q,ev);if(ev.hi&&pris(ev))z.pas=petit(Ev,ev).w==='c'?0:Math.max(t+MIN,ev.t+MS)}}
@@ -48,6 +49,8 @@ export function v2({E,L,T,dos,dit=()=>{},fil={}}){const V=E.V2&&E.V2.v===1?E.V2:
     if(C.length){const bon=e=>e.d.nt===3||e.d.nt===4;C.sort((a,b)=>bon(b.ev)-bon(a.ev)||(b.ev.no??50)-(a.ev.no??50)||(a.q<b.q?-1:1));for(const {q,z,ev,m} of C){const pl=places(V,t),g=mise(V,ev.cs);ev.mi=g.x;ev.rf=!g.x?'z':pl.n>=R2.pl||pl.n>=R2.pl-1&&!bon(ev)?'pl':(ev.s>0?pl.h:pl.b)>=R2.cs?'cs':'';ev.pr=ev.rf?0:1;if(ev.rf){refus(q,ev.s,ev.F.key,t,ev.rf,{nt:ev.d.nt,m4:ev.d.m4,av:ev.pc});/* suivi quand même, une fois à la fois : sa figure continue d'être jugée */if(z.ev.some(e=>!e.hi))continue}
         z.ev.push(ev);minute(ev.L[0],ev,m,true);suivi(Ev,ev,m);fin(q,ev);if(ev.hi&&pris(ev))z.pas=ev.t+MS}}
     i=j}
+  /* 31 déc. : un passage qui finit pile sur un quart d'heure laissait de côté la bougie qui vient de fermer. Figure pas relue, stop pas remonté : la V2 sortait alors d'un trade où la V1 restait. Elle est lue maintenant */
+  for(const q in Z)lisF(q,Z[q].z,Z[q].fi,T);
   /* rangement : un trade fini reste le temps que ses autres stops et sorties finissent aussi (pour les réglages du dashboard) */
   for(const q in V.A){const z=V.A[q];z.ev=z.ev.filter(ev=>{if(!ev.hi||ev.Z&&ev.Z.w.some(ouverte)&&T<ev.fin+MIN)return true;frais.push({...ligne(ev,ev.a.tf||T),n:'v2'});return false});if(!E.A[q]&&!z.ev.some(vit))delete V.A[q]}
   V.L=V.L.filter(a=>m_(T)-a[2]<HJ/MIN).slice(-HMAX);V.N=V.N.filter(a=>m_(T)-a[0]<3*JO/MIN).slice(-3000);
