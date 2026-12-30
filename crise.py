@@ -221,8 +221,12 @@ def etf(E, R):
             print("etf", k, type(e).__name__, str(e)[:80])
     if not ok: raise ValueError("aucun fonds lu")
     if pire and pire["n"]:
-        nom = {"IBIT": "Bitcoin", "ETHA": "Ethereum"}[pire["k"]]; t0 = int(dt.datetime.fromisoformat(pire["j"] + "T21:00:00+00:00").timestamp() * 1000)
-        R["etf"] = {"n": pire["n"], "vu": "chiffres du " + pire["j"][8:] + "/" + pire["j"][5:7], "a": al(pire["k"] + pire["j"], max(t0, now() - 20 * H), f"Grosse sortie du fonds {nom} de BlackRock", f"Le plus gros fonds {nom} a perdu {fr(-(pire['x'] if pire['x'] <= -.6 else pire['c5']), 1)} % de ses pièces en {'une journée' if pire['x'] <= -.6 else 'cinq jours de Bourse'}.", [("Preuve", "fichier officiel de BlackRock")] + ([("Taille", f"la plus grosse en {pire['nb']} jours de suivi")] if pire["rec"] and pire["nb"] >= 20 else []), "https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf" if pire["k"] == "IBIT" else "https://www.ishares.com/us/products/337614/ishares-ethereum-trust-etf")}
+        nom = {"IBIT": "Bitcoin", "ETHA": "Ethereum"}[pire["k"]]; from zoneinfo import ZoneInfo
+        # le fichier du jour arrive souvent le lendemain, ou après un week-end : l'alerte est datée de sa réception, et le dit
+        cle = pire["k"] + pire["j"]; V_ = S.setdefault("recu", {}); t0 = V_.setdefault(cle, max(int(dt.datetime.fromisoformat(pire["j"] + "T21:00:00+00:00").timestamp() * 1000), now() - 20 * H) if not V_ else now())
+        if len(V_) == 1: S.setdefault("sans", cle)  # la première, vue avant ce changement : son heure de réception n'est pas connue, elle n'est pas écrite
+        S["recu"] = {k_: v_ for k_, v_ in V_.items() if now() - v_ < 40 * 24 * H}; r_ = dt.datetime.fromtimestamp(t0 / 1000, ZoneInfo("Europe/Paris"))
+        R["etf"] = {"n": pire["n"], "vu": "chiffres du " + pire["j"][8:] + "/" + pire["j"][5:7], "a": al(cle, t0, f"Grosse sortie du fonds {nom} de BlackRock", f"Le plus gros fonds {nom} a perdu {fr(-(pire['x'] if pire['x'] <= -.6 else pire['c5']), 1)} % de ses pièces en {'une journée' if pire['x'] <= -.6 else 'cinq jours de Bourse'}.", [("Chiffres du", pire["j"][8:] + "/" + pire["j"][5:7])] + ([("Reçu", f"le {r_:%d/%m} à {r_.hour} h {r_.minute:02d}")] if S.get("sans") != cle else []) + [("Preuve", "fichier officiel de BlackRock")] + ([("Taille", f"la plus grosse en {pire['nb']} jours de suivi")] if pire["rec"] and pire["nb"] >= 20 else []), "https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf" if pire["k"] == "IBIT" else "https://www.ishares.com/us/products/337614/ishares-ethereum-trust-etf")}
     else: R["etf"] = {"n": 0, "vu": "fonds de BlackRock", "c": "sorties normales" if pire else "premier jour de suivi"}
 
 
