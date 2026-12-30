@@ -145,9 +145,10 @@ export function vaut(G,w,r,S,st,p){const ri=G.P-st;if(!(ri>0)||!p)return null;co
 
 /* 28 déc. (un long sur un drapeau baissier n'a pas de sens) : un drapeau ne se joue que dans le sens qu'il annonce. Les autres figures se jouent des deux côtés */
 export const joue=(F,s)=>F.fam!=='drp'&&F.fam!=='ret'||F.s===s;
-/* trois stops : juste derrière la ligne ; derrière la dernière mèche ; derrière toute la figure (prix × sens). A : bougies fermées */
-export function stops(A,F,s,p,t,at){const e=A.length-1,lo=j=>s>0?A[j].l:-A[j].h,P=s*p,st=[P-Math.max(.35*at,.1*APC.H(F,t))];let k=null;for(let j=e-3;j>e-140&&j>3;j--){let ok=true;for(let g=1;g<=3&&ok;g++)if(lo(j-g)<lo(j)||lo(j+g)<lo(j))ok=false;if(ok&&A[j].t>=F.ta-2*MS){k=j;break}}
-  st[1]=k!=null?Math.min(lo(k)-.15*at,P-.35*at):P-.6*at;let mn=Infinity;for(let j=e;j>=0&&A[j].t>=F.ta;j--)mn=Math.min(mn,lo(j));st[2]=Math.min(isFinite(mn)?mn-.15*at:P-at,st[1]);return st}
+/* trois stops : juste derrière la ligne ; derrière la dernière mèche ; derrière toute la figure (prix × sens). A : bougies fermées.
+   30 déc. : jamais à moins de 0,25 % du prix (mi). Collé à l'entrée, il partait dans la minute, et la taille devenait impossible en réel */
+export function stops(A,F,s,p,t,at){const e=A.length-1,lo=j=>s>0?A[j].l:-A[j].h,P=s*p,mi=.0025*p,st=[P-Math.max(.35*at,.1*APC.H(F,t),mi)];let k=null;for(let j=e-3;j>e-140&&j>3;j--){let ok=true;for(let g=1;g<=3&&ok;g++)if(lo(j-g)<lo(j)||lo(j+g)<lo(j))ok=false;if(ok&&A[j].t>=F.ta-2*MS){k=j;break}}
+  st[1]=Math.min(P-mi,k!=null?Math.min(lo(k)-.15*at,P-.35*at):P-.6*at);let mn=Infinity;for(let j=e;j>=0&&A[j].t>=F.ta;j--)mn=Math.min(mn,lo(j));st[2]=Math.min(isFinite(mn)?mn-.15*at:P-at,st[1]);return st}
 function prepare(E,q,X,F,s,p,m,n){const A=X.b,e=A.length-1,t=m.t;if(e<120||APC.avance(F,t)>.85)return null;const at=APC.atr(A.slice(-21)),h=APC.H(F,t);if(!(at>0)||!(h>0))return null;
   const b15=Math.floor(t/Q15)*Q15,bk=Math.floor(t/MS)*MS,c0=X.cur&&X.cur.t===bk?X.cur:null,part={t:bk,o:c0?c0.o:m.o,h:Math.max(c0?c0.h:-Infinity,m.o,p),l:Math.min(c0?c0.l:Infinity,m.o,p),c:p,v:c0?c0.v:0};
   const P=s*p,st=stops(A,F,s,p,t,at);
@@ -198,7 +199,7 @@ function cloture(E,q,X){const k=X.cur;X.cur=null;const A=X.b;if(A.length){/* tro
   {const M=X.ev.length&&fin%Q15===0?marcheA(E,fin,famille(q)):null;if(M&&(M.s||M.to))for(const ev of X.ev){if(ev.t>=fin||!(M.to||M.s*ev.s<0&&ev.mq!==-1/* pris contre le marché en le sachant : protégé seulement quand il tourne */))continue;for(const G of ev.L)if(G&&!G.pt&&G.t<fin&&ev.s*k.c>G.P){G.pt=G.P+SORT[BASEX].to*(ev.s*k.c-G.P);G.pa=fin}}}
   for(const ev of X.ev){if(k.t<Math.floor(ev.t/MS)*MS)continue;const s=ev.s,B=s>0?bas(ev.F,k.t):haut(ev.F,k.t),h=APC.H(ev.F,k.t),y=s*(k.c-B)/h,cas=s*(k.c-B)<-.15*ev.at;if(cas){if(ev.z==null)ev.z=0;if(ev.lt==null)ev.lt=0;for(const G of ev.L)if(G)for(let st_=0;st_<NS;st_++)for(let x=0;x<NX;x++){const i=ix(st_,x);if(!SORT[x].cs||!ouverte(G.w[i]))continue;G.r[i]+=(G.w[i]==='m'?1-SORT[x].p:1)*(s*k.c-G.P)/(G.P-G.st[st_]);G.w[i]='k'}suivi(E,ev,{t:fin-MIN})}
     /* deuxième façon d'entrer : attendre que la bougie rejette la ligne (celle du contact, sinon la suivante) */
-    if(ev.e1<2){if(fin>=ev.fin||cas||!(h>0)||y>.35)ev.e1=2;else if(y>.05&&s*(k.c-k.o)>0){const P=s*k.c,s0=Math.min(s*B,ev.lw)-.15*ev.at;ev.L[1]=jambe(P,[s0,Math.min(ev.st[1],s0),Math.min(ev.st[2],s0)],fin);ev.e1=2}else ev.e1++}}
+    if(ev.e1<2){if(fin>=ev.fin||cas||!(h>0)||y>.35)ev.e1=2;else if(y>.05&&s*(k.c-k.o)>0){const P=s*k.c,s0=Math.min(Math.min(s*B,ev.lw)-.15*ev.at,P-.0025*k.c);ev.L[1]=jambe(P,[s0,Math.min(ev.st[1],s0),Math.min(ev.st[2],s0)],fin);ev.e1=2}else ev.e1++}}
   /* figures déjà vues : ont-elles annoncé le bon sens, leurs lignes ont-elles tenu ? */
   X.fg=X.fg.filter(f=>{if(k.t<f.t+MS)return true;f.i++;if(f.sy==null){const b=f.s>0?k.h>=f.c+2*f.at:k.l<=f.c-2*f.at,m=f.s>0?k.l<=f.c-2*f.at:k.h>=f.c+2*f.at;if(b||m)f.sy=b&&m?-1:b?1:0}if(f.F&&f.br==null)f.br=k.t>=f.F.tx?0:(APC.cassee(f.F,k,f.at)*f.s||null);
     if(f.i>=96||f.sy!=null&&(!f.F||f.br!=null)){E.sortie.push({g:1,q,t:f.t+MS,k:f.k,st:f.st,s:f.s,sy:f.sy===-1?null:f.sy,br:f.br,x:f.x,f:fin});return false}return true});
