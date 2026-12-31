@@ -5,7 +5,7 @@ except Exception:
 # GitHub ne déclenche jamais les tâches planifiées (cron) de ce dépôt.
 # À chaque collecte, ce script regarde quand chaque tâche a tourné pour la dernière fois
 # et la relance si elle est due. Aucune donnée personnelle, aucun ordre.
-import json, os, subprocess
+import json, os, subprocess, time
 from datetime import datetime, timezone, timedelta
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "cgform-source/perps-collector")
@@ -58,7 +58,17 @@ for wf, regle in TACHES.items():
             print(wf, "illisible")
             continue
         if due(regle, last):
-            code, _ = gh("-X", "POST", f"repos/{REPO}/actions/workflows/{wf}/dispatches", "-f", "ref=main")
+            code = 1
+            for essai in range(3):  # GitHub répond parfois « HTTP 500 » : trois essais, jamais deux passages en double
+                if essai:
+                    time.sleep(3)
+                    vu = derniere(wf)
+                    if vu and vu > last:
+                        code = 0
+                        break
+                code, _ = gh("-X", "POST", f"repos/{REPO}/actions/workflows/{wf}/dispatches", "-f", "ref=main")
+                if code == 0:
+                    break
             print(wf, "relancée" if code == 0 else "échec", "(dernière :", last.isoformat()[:16], ")")
         else:
             print(wf, "pas encore due (dernière :", last.isoformat()[:16], ")")

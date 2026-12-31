@@ -1,0 +1,2 @@
+# Ajouter une ligne ici relance la collecte, si GitHub a cessé de l'enchaîner toute seule.
+2026-12-31 04:58 UTC : chaîne arrêtée à 04:12 (GitHub a répondu HTTP 500 au moment de lancer la suivante)

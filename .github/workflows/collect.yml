@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: "7,22,37,52 * * * *"   # toutes les 15 min (GitHub peut retarder de quelques minutes)
   workflow_dispatch: {}          # bouton « Run workflow » pour lancer à la main
+  push:                          # pour relancer la chaîne à la main si elle s'est arrêtée : ajouter une ligne dans relance.txt
+    branches: [main]
+    paths: ["relance.txt"]
 concurrency:
   group: collecte
   cancel-in-progress: false
@@ -198,7 +201,14 @@ jobs:
         run: |
           left=$(( 900 - ($(date +%s) - T0) ))
           if [ $left -gt 0 ]; then sleep $left; fi
-          gh api -X POST repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches -f ref=main || true
+          # 31 déc. : GitHub répond parfois « HTTP 500 ». Un seul essai arrêtait toute la chaîne (collecte, EYE, alertes) :
+          # on insiste donc pendant une vingtaine de minutes, sauf si une autre collecte est déjà partie.
+          for i in $(seq 1 30); do
+            if gh api -X POST repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches -f ref=main; then echo "collecte suivante lancée (essai $i)"; break; fi
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/collect.yml/runs?per_page=1" --jq '.workflow_runs[0].id' 2>/dev/null || echo "")
+            if [ -n "$n" ] && [ "$n" != "${{ github.run_id }}" ]; then echo "une autre collecte est déjà partie"; break; fi
+            if [ $i -lt 4 ]; then sleep 10; else sleep 45; fi
+          done
       - name: État final de la collecte
         if: always() && steps.collect.outcome == 'failure'
         run: |
