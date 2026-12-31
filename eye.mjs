@@ -59,7 +59,7 @@ const F3={can:1,ran:1,sym:1},cleF=p=>p.fam==='ran'||p.fam==='sym'?p.fam:p.key,si
 /* 29 déc. : une seule lecture pour tout le monde. La détection rotative du graphique est la référence : tout le graphique d'abord (dix jours), les figures formées seulement. Rien que des figures « possibles » : pas de figure, on attend.
    L'ancienne recherche (trois jours d'abord, puis un canal plus souple quand il n'y avait rien) voyait autre chose que l'écran 6 fois sur 10 ; elle a disparu */
 /* 30 déc., 15 h 15 : les lignes passent par de vraies mèches. Un trade pris avant finit normalement, mais ne repart pas dans l'autre sens sur son ancienne figure */export const TRACE=Date.UTC(2026,11,30,14,15);
-export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=11;
+export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=12;
 export function figures(A){const r=rotForme(A.slice(-VUE)),L=[];for(const p of r.form){if(!APC.FAM[p.fam]||p.cq)continue;/* cassée, à confirmer : on attend */const F=APC.figure(p,r.b,MS,0);if(F){F.w=r.b.length;L.push(simple(F))}}return {L,P:r.P,b:r.b,V:r.V}}
 
 /* bougies de l'unité au-dessus : f bougies en font une, seulement les entières */
@@ -210,9 +210,9 @@ export function detecte(E,q,X){const A=X.b,k=A[A.length-1],fin=k.t+MS;X.F=null;X
   const at=APC.atr(A.slice(-21)),{L:LF,P,b:bv,V:vues4}=figures(A);
   for(const p of P){if(p.stage!=='form'&&p.stage!=='conf')continue;const s=p.s>0?1:p.s<0?-1:0,kp=cleF(p),av=X.vu[kp];X.vu[kp]=k.t;if(!s||av!=null&&k.t-av<=8*MS||fin<E.depart)continue;let F=p.stage==='form'?APC.figure(p,bv,MS,0):null,x=null;if(F&&APC.cassee(F,k,at))F=null;if(F){x=(k.c-bas(F,k.t))/APC.H(F,k.t);if(s<0)x=1-x;x=Math.round(x*100)/100;F=jsonF(F)}X.fg.push({t:k.t,k:kp,st:p.stage,s,c:k.c,at,sy:null,br:null,x,F,i:0})}
   for(const c in X.vu)if(k.t-X.vu[c]>96*MS)delete X.vu[c];
-  const bon=z=>APC.H(z,fin)/k.c*100>=.6&&!APC.cassee(z,k,at);const F=LF.find(bon);if(F){X.F=jsonF(F);if(E.me)pointe(E,q,X,fin)}
+  const bon=z=>APC.H(z,fin)/k.c*100>=.6&&!APC.cassee(z,k,at);const [F,bout]=APC.choix(LF,fin,bon,z=>!APC.cassee(z,k,at));/* 31 déc. : la plus grande figure d'abord ; en bout de course, elle bloque les petites */if(F){X.F=jsonF(F);if(E.me)pointe(E,q,X,fin)}
   /* 30 déc. : aucune figure formée, mais un triangle déjà possible (trois contacts) : EYE peut jouer le quatrième, sans attendre la confirmation, qui arrive souvent près de la pointe */
-  else if(UNITE===PRINC&&E.quatre&&vues4)try{const r=rotTri(vues4),G=r&&APC.figure(r.p,r.b,MS,0);if(G&&bon(G)){G.w=r.b.length;X.F4=jsonF(simple(G));X.F4.nq=r.n+1}}catch(e){}}
+  else if(UNITE===PRINC&&E.quatre&&vues4&&!bout)try{const r=rotTri(vues4),G=r&&APC.figure(r.p,r.b,MS,0);if(G&&bon(G)){G.w=r.b.length;X.F4=jsonF(simple(G));X.F4.nq=r.n+1}}catch(e){}}
 
 /* ---------- un actif : ses nouvelles minutes, une par une ---------- */
 export function traite(E,q,X,M){for(const m of M){if(m.t<=X.lm)continue;const b=Math.floor(m.t/MS)*MS;if(X.cur&&X.cur.t!==b)cloture(E,q,X);avanceR(E,q,X,m);if(X.gb)avanceG(E,q,X,m);if(X.op&&E.OP)E.OP.avanceO(E,X,m);
