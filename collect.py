@@ -40,6 +40,7 @@ def section(name):
             except Exception as e:  # une source en panne ne bloque pas les autres
                 OUT["errors"][name] = f"{type(e).__name__}: {e}"[:300]
                 traceback.print_exc()
+        run.__name__ = fn.__name__   # le vrai nom de la source dans le journal
         return run
     return deco
 
@@ -371,6 +372,9 @@ def translate_rows(rows, key, maxi=25):
                 break
         if cache.get(u):
             t["o_fr"], t["fr"] = txt, cache[u]
+    if key == "stocktwits":   # on ne garde que les messages encore affichés
+        vus = {t.get("url") for t in rows}
+        cache = {k: v for k, v in cache.items() if "stocktwits" not in str(k) or k in vus}
     json.dump(cache, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 def translate_influ(rows):
@@ -403,7 +407,7 @@ def translate_influ(rows):
     keep = {t.get("url") for t in rows}
     X_ = OUT.get("x") or {}  # les traductions des messages encore affichés ne sont plus refaites à chaque passage
     keep |= {t.get("url") for L in [*(X_.get("accounts") or {}).values(), *(X_.get("tickers") or {}).values()] for t in L if isinstance(t, dict)}
-    cache = {k: v for k, v in cache.items() if k in keep or "truth" in str(k)}
+    cache = {k: v for k, v in cache.items() if k in keep or "truth" in str(k) or "stocktwits" in str(k)}   # celles de StockTwits étaient refaites à chaque passage
     json.dump(cache, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 @section("influ")
@@ -1156,13 +1160,55 @@ def _clean(m):  # aucune adresse, aucun paramètre d'URL, aucun jeton dans la tr
     m = _re.sub(r"\?[^\s'\"]*", "?…", m)
     return _re.sub(r"(token|ct0|key|auth)[=:]\S+", r"\1=***", m, flags=_re.I)[:200]
 ERRS = []
-for fn in (x_feed, top, eu, metals, influ, tokens, callpx, firsts, callstats, follow, stocktwits, trump, trends, analyst, risks, kidnap, fed):
+# ---- 31 déc. 2026 : la collecte durait 4 min 30, une source après l'autre. Celles qui ne dépendent de personne se lisent maintenant en même temps.
+# Un même site n'est jamais interrogé par deux groupes à la fois (Yahoo ; StockTwits ; GDELT, qui n'accepte qu'une demande toutes les 5 s).
+import threading
+from concurrent.futures import ThreadPoolExecutor
+_VTR = threading.RLock()   # la mémoire des traductions est un seul fichier : une source à la fois
+def _seul(f):
+    def g(*a, **k):
+        with _VTR:
+            return f(*a, **k)
+    return g
+translate_rows, translate_influ = _seul(translate_rows), _seul(translate_influ)
+
+def _joue(fn):
+    t0 = time.time()
     try:  # une source en panne ne doit jamais bloquer tout le fil
         fn()
     except Exception as e:
         _last = _tb.extract_tb(e.__traceback__)[-1]
         ERRS.append({"src": fn.__name__, "err": type(e).__name__, "msg": _clean(e), "line": _last.lineno})
         print("source en panne :", fn.__name__, type(e).__name__, _clean(e), "ligne", _last.lineno, file=sys.stderr)
+    print(f"[durée] {fn.__name__} : {time.time() - t0:.0f} s", flush=True)
+
+# La lecture de X est arrêtée : les messages des influenceurs ne changent plus. Leurs prix et leurs scores sont recalculés
+# toutes les deux heures, et repris du passage précédent entre-temps (ce calcul prenait à lui seul plus de deux minutes).
+GARDES = ("tokens", "callpx", "firsts", "influence", "callstats", "follow")
+def _age_calc():
+    try:
+        return (dt.datetime.utcnow() - dt.datetime.strptime(AVANT.get("influ_calc_at") or "", "%Y-%m-%dT%H:%M:%SZ")).total_seconds() / 60
+    except Exception:
+        return 1e9
+def suite_influ():
+    if not CFG.get("x_lecture", True) and 0 <= _age_calc() < 115 and all(AVANT.get(k) for k in GARDES):
+        for k in GARDES:
+            OUT[k] = AVANT[k]
+        OUT["influ_calc_at"] = AVANT["influ_calc_at"]
+        tk = {t.get("url"): t.get("tickers") for t in (AVANT.get("influ") or []) if isinstance(t, dict)}   # jetons reconnus par leur adresse
+        for t in OUT.get("influ") or []:
+            if tk.get(t.get("url")):
+                t["tickers"] = tk[t["url"]]
+        print("influenceurs : calcul repris du passage de", AVANT["influ_calc_at"])
+        return
+    for fn in (tokens, callpx, firsts, callstats, follow):
+        _joue(fn)
+    if not any(OUT.get(k) is None for k in GARDES):
+        OUT["influ_calc_at"] = dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+GROUPES = ((x_feed, top, influ, suite_influ), (eu, metals), (stocktwits, trends), (trump, analyst), (risks, kidnap, fed))
+with ThreadPoolExecutor(max_workers=len(GROUPES)) as _ex:
+    list(_ex.map(lambda G: [_joue(f) for f in G], GROUPES))
 OUT["errs"] = ERRS
 try:  # projections : gardées du passage précédent tant que proj.py ne les a pas remplacées (le dashboard vérifie leur fraîcheur)
     _pp = json.load(open("data/feed.json", encoding="utf-8")).get("proj")

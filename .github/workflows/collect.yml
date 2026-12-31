@@ -53,6 +53,11 @@ jobs:
           cache-dependency-path: requirements-extras.txt
       - run: |
           echo "outils Python X désactivés (lecture X par x_guest.mjs)"
+      # 31 déc. : les bibliothèques des dernières étapes s'installent pendant la collecte principale, qui n'en a pas besoin
+      - name: Bibliothèques des branchements (en arrière-plan)
+        run: |
+          rm -f /tmp/pip.fin
+          (timeout 300 pip install -q -r requirements-extras.txt pywebpush > /tmp/pip.log 2>&1; echo $? > /tmp/pip.fin) &
       # Une panne de collect.py n'arrête plus le reste : les autres étapes tournent, les fichiers sont enregistrés,
       # et la tâche est quand même marquée en échec tout à la fin pour que ça se voie.
       - name: Collecte principale (feed.json)
@@ -113,7 +118,10 @@ jobs:
         run: timeout 60 python demarre.py || echo "ça démarre indisponible"
       - name: Bibliothèques des branchements (recherche GitHub)
         continue-on-error: true
-        run: timeout 300 pip install -q -r requirements-extras.txt || echo "installation partielle"
+        run: |
+          for i in $(seq 1 150); do [ -f /tmp/pip.fin ] && break; sleep 2; done
+          tail -3 /tmp/pip.log || true
+          [ "$(cat /tmp/pip.fin 2>/dev/null)" = "0" ] || timeout 300 pip install -q -r requirements-extras.txt || echo "installation partielle"
       - name: Branchements (marchés de prédiction, presse, articles, anomalies, tendances)
         continue-on-error: true
         run: timeout 480 python extras.py || echo "branchements indisponibles"
