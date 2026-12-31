@@ -57,6 +57,7 @@ export function v2({E,L,T,dos,dit=()=>{},fil={}}){const V=E.V2&&E.V2.v===1?E.V2:
   for(const q in V.A){const z=V.A[q];z.ev=z.ev.filter(ev=>{if(!ev.hi||ev.Z&&ev.Z.w.some(ouverte)&&T<ev.fin+MIN)return true;frais.push({...ligne(ev,ev.a.tf||T),n:'v2'});return false});if(!E.A[q]&&!z.ev.some(vit))delete V.A[q]}
   V.L=coupe(V.L,V.J0||(V.J0={}),T);V.N=V.N.filter(a=>m_(T)-a[0]<3*JO/MIN).slice(-3000);
   V.R=V.R.filter(o=>T-o.tf<JO).slice(-60);const av=V.ctt||T-36e5,P1=premier(E,V,T,dos);let CT=null;/* une panne du contrôle ne touche à rien */try{CT=controle(E,V,T,Z,av);if(CT.k)dit(`EYE, contrôle V1 / V2 : ${CT.k} à regarder ${JSON.stringify(CT.L.slice(0,4))}`)}catch(e){dit('contrôle : '+e.message);CT={t:T,er:1}}V.ctt=T;
+  try{largeur(E,V,T)}catch(e){dit('hausses et baisses : '+e.message)}
   ecritV(E,V,Ev,T,dos,frais,Z,fermees,P1,CT);const O=places(V,T);dit(`EYE V2 : ${O.n} places prises, ${V.L.filter(a=>a[12]).length} trades finis (${V.L.length} contacts suivis), ${V.N.filter(a=>a[0]>m_(T)-1440).length} refus en 24 h`);return V}
 /* 31 déc. : le compte de chaque jour, gardé sans limite. Les listes de trades s'arrêtent à quatorze jours : sans lui, les totaux depuis le départ auraient fini par oublier les plus vieux. Par jour où le trade finit, heure de Paris : [trades, gagnants, gains, pertes], en dollars */
 const compteJ=(J,a)=>{const j=paris(a[2]*MIN).j,c=J[j]||(J[j]=[0,0,0,0]),d=dol(a);c[0]++;if(a[7]>0)c[1]++;if(d>0)c[2]+=d;else c[3]+=d},
@@ -64,6 +65,11 @@ const compteJ=(J,a)=>{const j=paris(a[2]*MIN).j,c=J[j]||(J[j]=[0,0,0,0]),d=dol(a
   jours=(J,L,tous)=>{const R={};for(const j in J||{})R[j]=J[j].slice();for(const a of L)if(tous||a[12])compteJ(R,a);return R},somme=R=>Object.values(R).reduce((a,c)=>a.map((x,i)=>x+c[i]),[0,0,0,0]),
   range=R=>Object.fromEntries(Object.entries(R).sort((a,b)=>a[0]<b[0]?-1:1).map(([j,c])=>[j,c.map((x,i)=>i<2?x:Math.round(x*100)/100)])),
   /* la courbe : tous les relevés de quatorze jours, puis un toutes les six heures */mince=(L,T)=>{const n=m_(T);let d=null;return L.filter(x=>{if(!(x[0]<n))return false;if(n-x[0]<HJ/MIN)return true;const k=Math.floor(x[0]/360);if(k===d)return false;d=k;return true}).slice(-4000)};
+/* 31 déc. : depuis le départ des deux moteurs, combien de tokens suivis sont au-dessus de leur prix de ce moment-là, et combien au-dessous. Un token arrivé après le départ n'est pas compté. br : [minute, en hausse, en baisse] ; les passages d'avant cette mesure sont refaits avec les bougies gardées */
+const prixA=(b,t)=>{let a=0,y=b.length-1,r=-1;while(a<=y){const k=(a+y)>>1;if(b[k].t+MS<=t){r=k;a=k+1}else y=k-1}return r<0?0:b[r].c};
+export function largeur(E,V,T){const P=V.P0||(V.P0={}),L=[];for(const q in E.A){const X=E.A[q];if(!X||!X.b||X.b.length<2||X.dort)continue;if(!(P[q]>0)){const p=prixA(X.b,V.de);if(!(p>0))continue;P[q]=sig(p)}L.push([X.b,P[q],X.cur?X.cur.c:X.b[X.b.length-1].c])}
+  const un=f=>{let h=0,d=0;for(const x of L){const c=f(x);if(!(c>0))continue;if(c>x[1])h++;else if(c<x[1])d++}return [h,d]};if(!V.br){V.br=[];for(const x of V.lat)if(x[0]>m_(V.de)&&x[0]<m_(T))V.br.push([x[0],...un(z=>prixA(z[0],x[0]*MIN))])}
+  V.br=mince(V.br,T);V.br.push([m_(T),...un(z=>z[2])]);return V.br}
 /* ---------- le contrôle ---------- 31 déc. : à chaque passage, les deux moteurs ont-ils vu la même chose ? Ce qui ne colle pas est écrit dans v2.json (ct), et le dashboard le montre. Il ne change rien aux trades.
    b : des minutes ou une bougie que le deuxième n'a pas lues · f : pas la même figure au même moment · s : un trade pris par les deux, dont le stop n'est pas remonté à la même bougie · p : plus de trades que de places. À part (X) : les trades du premier que le deuxième n'a ni pris, ni refusé */
 export function controle(E,V,T,Z,av){const L=[],note=(c,q,d)=>L.push([c,q,...(d||[])]),cle=F=>F?F.key+'|'+F.ta:'',ouvert=(ev,t)=>!ev.a.tf||ev.a.tf>t;let na=0,np=0;
@@ -92,5 +98,5 @@ function ecritV(E,V,Ev,T,dos,frais,Z,fermees,{J:J1,...P1},CT){const w=(f,o)=>{co
   let l=0,n=0;for(const q in V.A)for(const ev of V.A[q].ev)if(pris(ev)&&!ev.hi){const v=valeur(Ev,ev,px[q]);if(v!=null){l+=v*(ev.s*ev.p-ev.st[1])/ev.p*R2.mi*ev.mi;n++}}const Jv=jours(V.J0,V.L),S=somme(Jv),g=S[2]+S[3];V.lat=mince(V.lat,T);V.lat.push([m_(T),Math.round(g*100)/100,Math.round(l*100)/100,n]);
   const G={};for(const c in V.G){const x=mise(V,c);G[c]=[x.x,x.g,x.n]}
   w('v2.json',{v:1,maj:T,de:V.de,rg:R2,ct:CT,O:O.sort((a,b)=>b.t-a.t),R:V.R.slice().reverse(),p1:P1,A,J:V.J,G,N:V.N.filter(a=>m_(T)-a[0]<1440),tot:{n:S[0],w:S[1],g:Math.round(g*100)/100,l:Math.round(l*100)/100,o:n},ma:[0,1].map(f=>(marcheA(E,T,f)||{}).s||0)});
-  w('v2_histo.json',{v:1,T,depart:V.de,J:range(Jv),J1,L:V.L,lat:V.lat,L1:V.p1.L,lat1:V.p1.lat});
+  w('v2_histo.json',{v:1,T,depart:V.de,J:range(Jv),J1,br:V.br||[],L:V.L,lat:V.lat,L1:V.p1.L,lat1:V.p1.lat});
   const e={depart:V.de,A:Object.fromEntries(Object.entries(V.A).filter(([q])=>E.A[q]).map(([q,z])=>[q,{ev:z.ev,b:E.A[q].b,cur:E.A[q].cur}])),frais,tpf:V.de};suivis(e,T,dos,'v2_');choix(e,T,dos,'v2_')}
