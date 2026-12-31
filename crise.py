@@ -156,12 +156,27 @@ def sorties(ad, eth):
             q = nb(x.get("value")) / 1e18
             if x.get("success") is not False and x.get("status") != "error" and q > 0: O.append({"t": iso(x["timestamp"]), "v": q * eth, "s": "ETH", "to": x.get("to"), "h": x.get(k)})
     time.sleep(.6); return [x for x in O if x["v"] >= 1000 and x["h"]]
+# des dollars numériques vers une plateforme : de quoi acheter ; tout autre jeton : de quoi vendre ; ailleurs, on ne sait pas. Une ligne par envoi. La même règle que dans la page
+DOLN = re.compile(r"^(?:USD1|USDC|USDT|USDT0|DAI|USDS|PYUSD|FDUSD|TUSD|BUSD|GUSD|RLUSD|USDP|USDG)$", re.I)
+def raconte(i, g, Q):
+    som = lambda L: sum(x["v"] for x in L); dol = lambda x: bool(DOLN.match(x["s"])); n = len(Q)
+    def uni(L): U = list(dict.fromkeys(L)); return ", ".join(U[:-1]) + " et " + U[-1] if len(U) > 1 else U[0] if U else ""
+    P = [x for x in Q if nom_to(x["to"])]; A = [x for x in P if dol(x)]; B = [x for x in P if not dol(x)]; se = "" if not P else "achat" if som(A) > som(B) else "vente"
+    K = (A if se == "achat" else B) if se else Q; wl = any("World" in x["nm"] for x in Q); tr = any("Trump" in x["nm"] for x in Q)
+    qui = "de la Fondation Ethereum" if i == "ethf" else "de Trump et World Liberty" if wl and tr else "de World Liberty" if wl else "d’un portefeuille attribué à Trump"; ti = (f"{se} possible : " if se else "") + (f"{n}\u00a0envois" if n > 1 else "gros envoi" if i == "ethf" else "envoi") + " " + qui
+    quoi = mt(som(K)) + (f" en dollars numériques ({uni([x['s'] for x in K])})" if all(map(dol, K)) else f" en {uni([x['s'] for x in K][:6])}")
+    a = al(g["h"], g["t"], ti[0].upper() + ti[1:], f"{quoi} vers " + (uni([nom_to(x["to"]) for x in K]) + ", une plateforme" if se else "une autre adresse" if len(K) == 1 else "d’autres adresses") + ".",
+           [] if n > 1 else [("Destination", nom_to(g["to"]) or "pas une plateforme connue"), ("Taille", mt(g["v"]))], "https://etherscan.io/tx/" + g["h"])
+    if se == "achat": a.update(h="Le sens probable", p="Des dollars sur une plateforme servent souvent à acheter : plutôt bon signe.", x="Ce qui sera fait de ces dollars. Un achat n’est pas certain.")
+    elif not se: a.update(h="Le sens probable", p="Rien de sûr : l’argent n’est pas allé sur une plateforme connue.")
+    if n > 1: a["l"] = [{"t": x["t"], "v": mt(x["v"]), "s": x["s"], "d": nom_to(x["to"]), "h": x["h"]} for x in sorted(Q, key=lambda x: -x["t"])[:40]]
+    return {"n": 3 if g["v"] >= 5e7 and se != "achat" else 2, "a": a}
 def portefeuilles(i, R, eth):
     G = WAL[i]; nous = {a.lower() for a, _ in G}; L = []
     for a, nm in G: L += [dict(x, nm=nm) for x in sorties(a, eth) if str((x["to"] or {}).get("hash") or "").lower() not in nous]
     L.sort(key=lambda x: -x["t"]); r = [x for x in L if now() - x["t"] < J]; V = sorted(x["v"] for x in L); med = V[len(V) // 2] if V else 0; g = max(r if i == "trump" else [x for x in r if x["v"] >= max(1e6, 5 * med)], key=lambda x: x["v"], default=None); vu = f"{len(G)} portefeuilles"
     if not g: R[i] = {"n": 0, "vu": vu}; return
-    pl = nom_to(g["to"]); R[i] = {"n": 3 if g["v"] >= 5e7 else 2, "vu": vu, "a": al(g["h"], g["t"], f"Transfert depuis un portefeuille {g['nm']}" if i == "trump" else "Gros envoi de la Fondation Ethereum", ("De l’ETH vient" if g["s"] == "ETH" else f"Des jetons {g['s']} viennent") + " de partir " + (f"vers une plateforme, {pl}." if pl else "vers une autre adresse.") + (f" {len(r)} envois en 24 h." if len(r) > 1 else ""), [("Destination", pl or "pas une plateforme connue"), ("Taille", mt(g["v"]))], "https://etherscan.io/tx/" + g["h"])}
+    R[i] = dict(vu=vu, **raconte(i, g, r if i == "trump" else [x for x in r if x["v"] >= max(1e6, 5 * med)]))
 
 
 # ---------- 5 : Strategy ----------
