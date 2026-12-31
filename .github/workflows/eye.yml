@@ -65,7 +65,7 @@ jobs:
           export GIT_DIR="$PWD/.git" GIT_INDEX_FILE="$RUNNER_TEMP/index-eye"
           cd eye
           git --work-tree=. add -f eye.json etat.json.gz journal
-          for f in mini.json histo.json v2.json v2_histo.json v2_suivis.json v2_choix.json opt.json suivis.json choix.json essai.json essai_h.json oeil_15.json oeil_60.json oeil_240.json yeux.json.gz journal_yeux; do if [ -s $f ]; then git --work-tree=. add -f $f; fi; done
+          for f in mini.json histo.json v2.json v2_histo.json v2_suivis.json v2_choix.json v3.json v3_histo.json v3_suivis.json v3_choix.json opt.json suivis.json choix.json essai.json essai_h.json oeil_15.json oeil_60.json oeil_240.json yeux.json.gz journal_yeux; do if [ -s $f ]; then git --work-tree=. add -f $f; fi; done
           c=$(git commit-tree "$(git write-tree)" -m "eye $(date -u +%F_%H%M)")
           for k in 1 2 3 4; do git push -qf origin "$c:refs/heads/eye-data" && exit 0; sleep $((k*8)); done
           exit 1
