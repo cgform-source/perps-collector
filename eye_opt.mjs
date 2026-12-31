@@ -3,7 +3,7 @@
 // Il note aussi, à chaque fois, quelle ligne le prix touchera en premier, celle du haut ou celle du bas, et il compte combien de fois il a eu raison.
 // Aucun trade, aucun ordre : OPT éclaire le graphique, et il sait dire « pas de sens clair ».
 import fs from 'node:fs'; import path from 'node:path';
-import {IDC,MCC,RGSC,rgFind} from './eye_calc.mjs'; import {avis,CAL,MIN} from './eye.mjs';
+import {IDC,MCC,RGSC,rgFind} from './eye_calc.mjs'; import {avis,CAL,MIN,en15} from './eye.mjs';
 const Q15=9e5,H1=36e5,JO=864e5,NB=CAL.length;
 
 /*<OPTC>*/
@@ -36,7 +36,7 @@ const b64=a=>Buffer.from(new Float32Array(a).buffer).toString('base64'),f64=s=>{
 /* la situation d'un marché, comme « Les calques tout seuls » : range, sens, cassure ou calme */
 export function situation(A){if(A.length<120)return {k:'calme',s:0};const B=A.slice(-700),c=B.map(k=>k.c),E=[20,50,200].map(n=>IDC.ema(c,n).slice(-220));try{return MCC.situ(B.slice(-220),E,null,w=>rgFind(w,Q15,RGSC[1]))||{k:'calme',s:0}}catch(e){return {k:'calme',s:0}}}
 /* un marché, maintenant : ce que disent les calques, et tout ce qu'il faut pour en tirer un sens */
-export function instant(E,q,X,T){const A=X.b,e=A.length-1;if(e<220)return null;const f_=A[e],C=X.cur||{t:f_.t+Q15,o:f_.c,h:f_.c,l:f_.c,c:f_.c,v:0};if(!(C.c>0))return null;let s=0;for(let i=e-19;i<=e;i++)s+=Math.max(A[i].h-A[i].l,Math.abs(A[i].h-A[i-1].c),Math.abs(A[i].l-A[i-1].c));const at=s/20,p=C.c;if(!(at>0)||at/p<2e-4)return null;
+export function instant(E,q,X,T){const B_=en15(X),A=B_.b,e=A.length-1;if(e<220)return null;const f_=A[e],C=B_.cur||{t:f_.t+Q15,o:f_.c,h:f_.c,l:f_.c,c:f_.c,v:0};if(!(C.c>0))return null;let s=0;for(let i=e-19;i<=e;i++)s+=Math.max(A[i].h-A[i].l,Math.abs(A[i].h-A[i-1].c),Math.abs(A[i].l-A[i-1].c));const at=s/20,p=C.c;if(!(at>0)||at/p<2e-4)return null;
   const v=avis(A.slice(-500).concat([C]),p,null,{L:A.concat([C]),pl:E.pl?E.pl[q]:undefined,f:4}),r=situation(A),b=Math.floor(T/Q15)*Q15,am=E.amb[b]||E.amb[b-Q15],a4=E.amb[b-4*Q15]||E.amb[b-5*Q15],pc=z=>z&&z[0]+z[1]>9?100*z[0]/(z[0]+z[1]):null,F=X.F,y=(l,t)=>l.v+l.m*(t-l.t);let fg=null;if(F){const U=y(F.u,T),D=y(F.d,T);if(U>D)fg=1-2*(p-D)/(U-D)}
   const m=pc(am),n=pc(a4),o={am:m,da:m!=null&&n!=null?m-n:null,rs:v.rs,m1:(p-A[Math.max(0,e-3)].c)/at,m4:(p-A[Math.max(0,e-15)].c)/at,fg};return {V:v.V,r:{k:r.k,s:r.s},o,p,at}}
 
@@ -44,7 +44,7 @@ export const neufO=()=>({v:1,n:0,A:null,B:null,h:0,t:0,m:null,R:Array.from({leng
 /* l'aide des calques pour deviner la première ligne : zéro tant qu'ils n'ont rien prouvé. Les marchés bougent ensemble : mille réponses d'une même matinée n'en valent que quelques-unes, d'où ce gros frein */const pente=O=>O.g?Math.max(-.35,Math.min(.35,O.g[0]/(O.g[1]+3000))):0,FAMO={tri:'tri',bis:'bis',drp:'drp',canal:'can',can:'can',ran:'range',sym:'tri'};
 /* à chaque passage : une question par marché, avec la réponse d'OPT à ce moment-là */
 export function demande(E,T,now=Date.now,limite=60e3){const O=E.opt=E.opt||neufO(),h=Math.floor(T/(H1/2));if(O.h===h)return 0;O.h=h;const t0=now();let n=0;for(const q in E.A){if(now()-t0>limite)break;const X=E.A[q];if(X.dort||X.pl>60)continue;let z=null;try{z=instant(E,q,X,T)}catch(e){continue}if(!z)continue;const x=OPTC.mesures(z.V,z.r,z.o,NB),d={t:T,p:z.p,h:HAUT*z.at,V:z.V,r:z.r,o:Object.fromEntries(Object.entries(z.o).map(([k,v])=>[k,v==null?null:Math.round(v*100)/100]))};if(O.m){d.s=OPTC.score(O.m.w,x);d.c=OPTC.chance(O.m,d.s);d.b=OPTC.tranche(O.m.q,d.s)}
-    /* et la ligne touchée en premier */try{const L=OPTC.bornes(X.b,X.F,T,z.p,z.at),h=L.u[0]-L.d[0],zz=(z.p-L.d[0])/h,fx=O.m?OPTC.force(O.m,d.s):0;if(h>0&&zz>.01&&zz<.99)d.l={u:L.u,b:L.d,z:+zz.toFixed(4),x:+fx.toFixed(3),p:+OPTC.premier(zz,fx,pente(O)).toFixed(4),k:L.f&&X.F?FAMO[X.F.fam]||'fig':z.r.k}}catch(e){}
+    /* et la ligne touchée en premier */try{const L=OPTC.bornes(en15(X).b,X.F,T,z.p,z.at),h=L.u[0]-L.d[0],zz=(z.p-L.d[0])/h,fx=O.m?OPTC.force(O.m,d.s):0;if(h>0&&zz>.01&&zz<.99)d.l={u:L.u,b:L.d,z:+zz.toFixed(4),x:+fx.toFixed(3),p:+OPTC.premier(zz,fx,pente(O)).toFixed(4),k:L.f&&X.F?FAMO[X.F.fam]||'fig':z.r.k}}catch(e){}
     (X.op=X.op||[]).push(d);n++}return n}
 /* chaque minute : une borne est-elle touchée ? */
 export function avanceO(E,X,m){X.op=X.op.filter(d=>{if(m.t<d.t)return true;

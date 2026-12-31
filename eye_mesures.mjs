@@ -1,8 +1,8 @@
 // EYE : l'agenda, et les idées mesurées en direct (29 déc.).
 // Une idée est un pari sur le marché. EYE compte ce qui se passe vraiment, et à côté ce que donne le hasard. Tant que l'écart n'est pas net, l'idée ne sert à rien d'autre qu'à être mesurée.
 // Rien ici ne change un trade, sauf l'agenda : EYE n'entre pas juste avant la Fed, l'inflation US ou les résultats d'une entreprise.
-import fs from 'node:fs';
-const VUE=960,MIN=6e4,Q15=9e5,H1=36e5,JO=864e5,H6=6*H1,r1=x=>Math.round(x*10)/10,xyz=q=>q.includes(':')?1:0,mn=t=>Math.round(t/MIN);
+import {PRINC} from './eye_unite.mjs'; import fs from 'node:fs';
+const VUE=PRINC===5?864:960,MIN=6e4,Q15=PRINC*MIN/* la bougie d'EYE */,H1=36e5,JO=864e5,H6=6*H1,r1=x=>Math.round(x*10)/10,xyz=q=>q.includes(':')?1:0,mn=t=>Math.round(t/MIN);
 
 /* ---------- l'agenda ---------- fichiers du collecteur, déjà publics. Minutes sans aucune entrée, [avant, après] l'heure annoncée */
 export const PAUSE={fed:[30,45],cpi:[30,15],min:[15,15],parle:[15,45],av:[150,30],ap:[45,60]};
