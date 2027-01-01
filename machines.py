@@ -52,6 +52,19 @@ def depot(avant, now):
     return L
 
 
+def milieu(L):
+    L = sorted(L)
+    return L[len(L) // 2] if L else 0
+
+
+def lenteur(L):
+    # L : durées des passages réussis, du plus ancien au plus récent. Plus lente que d'habitude : les trois derniers passages durent presque deux fois plus que les précédents, et une minute de plus au moins
+    if len(L) < 13:
+        return None
+    avant, ici = milieu(L[:-3][-60:]), milieu(L[-3:])
+    return [round(ici), round(avant)] if ici > 1.7 * avant and ici - avant > 60 else None
+
+
 def resume(runs, now, seuil):
     fini = [r for r in runs if r["status"] == "completed" and r["conclusion"] in ("success", "failure", "timed_out", "startup_failure")]
     bons = [r for r in fini if r["conclusion"] == "success"]
@@ -66,7 +79,11 @@ def resume(runs, now, seuil):
             break
         suite += 1
     st = "arret" if ok and now - ok > seuil * 6e4 else "rate" if suite else "ok"
-    return {"ok": ok, "ko": ko, "d": round(durees[len(durees) // 2]) if durees else 0, "n": len(jour), "f": sum(1 for r in jour if r["conclusion"] != "success"), "s": suite, "st": st, "h": sorted(ms(r["created_at"]) for r in jour)[-3:]}
+    R = {"ok": ok, "ko": ko, "d": round(durees[len(durees) // 2]) if durees else 0, "n": len(jour), "f": sum(1 for r in jour if r["conclusion"] != "success"), "s": suite, "st": st, "h": sorted(ms(r["created_at"]) for r in jour)[-3:]}
+    le = lenteur([(ms(r["updated_at"]) - ms(r.get("run_started_at") or r["created_at"])) / 1000 for r in sorted(bons, key=lambda r: r["created_at"])])
+    if le:
+        R["le"] = le
+    return R
 
 
 def main(now=None, lecture=lire, sortie=SORTIE, ronde=veilleur, taille=depot):
@@ -86,6 +103,11 @@ def main(now=None, lecture=lire, sortie=SORTIE, ronde=veilleur, taille=depot):
         M[k] = resume(runs, now, seuil)
         if k == "col" and os.environ.get("T0", "").isdigit():  # la collecte attend la fin du quart d'heure : sa vraie durée est celle du travail
             M[k]["d"] = max(0, round(now / 1000 - int(os.environ["T0"])))
+            M[k]["hd"] = [x for x in (avant.get(k) or {}).get("hd") or [] if isinstance(x, (int, float))][-63:] + [M[k]["d"]]
+            le = lenteur(M[k]["hd"])
+            M[k].pop("le", None)
+            if le:
+                M[k]["le"] = le
     if not M:
         print("machines : illisibles")
         return 1
