@@ -8,9 +8,10 @@ import {lisB,guichet,VUE,UNITE} from './eye.mjs'; import {rotForme} from './eye_
 const MIN=6e4,MS=UNITE*MIN,JO=1440;
 /* ---------- la ronde ---------- */
 export function ronde(B,T,V=null){const L=[],K=[];let n=0,f=0;const t0=Date.now(),frais=Math.max(...Object.values(B).map(b=>b.length?b[b.length-1].t:0));
+  const ech={};for(const q in B)ech[q]=B[q].slice(-288).reduce((s,k)=>s+(k.v||0)*k.c,0);const tri=Object.values(ech).sort((a,b)=>a-b),milieu=tri[Math.floor(tri.length*.5)]||0;
   for(const q in B){const b=B[q];if(b.length<120)continue;n++;
     /* les bougies d'abord : dans l'ordre, sans trou ni doublon sur la partie affichée, et pas arrêtées */const A=b.slice(-VUE);let tr=0,db=0,fx=0;for(let i=0;i<A.length;i++){const k=A[i];if(!(k.h>=Math.max(k.o,k.c)*(1-1e-9)&&k.l<=Math.min(k.o,k.c)*(1+1e-9)&&k.l>0))fx++;if(i){const d=(k.t-A[i-1].t)/MS;if(d<=0)db++;else if(d>1)tr+=d-1}}
-    /* un marché où personne ne trade n'a pas de bougie à chaque fois : des trous et du retard ne comptent que pour un marché actif (presque toutes ses bougies sur la journée) */const ar=(frais-A[A.length-1].t)/MIN,J=A.filter(k=>k.t>A[A.length-1].t-288*MS).length,vif=J>280;if(fx||db)K.push([q,'f',fx+db]);else if(vif&&tr>A.length*.1)K.push([q,'t',tr]);else if(vif&&ar>45)K.push([q,'a',Math.round(ar)]);
+    /* un marché où personne ne trade n'a pas de bougie à chaque fois (jour férié, petit marché) : des trous et du retard ne comptent que pour la moitié la plus échangée, et seulement s'il avait presque toutes ses bougies sur la journée */const ar=(frais-A[A.length-1].t)/MIN,J=A.filter(k=>k.t>A[A.length-1].t-288*MS).length,vif=J>280&&ech[q]>=milieu;if(fx||db)K.push([q,'f',fx+db]);else if(vif&&tr>A.length*.1)K.push([q,'t',tr]);else if(vif&&ar>45)K.push([q,'a',Math.round(ar)]);
     let r=null;try{r=rotForme(A)}catch(e){L.push([q,'','x',0]);continue}for(const p of r.form){if(!DEUX[p.fam])continue;f++;const v=verifie(p,r.b);for(const e of v.R)L.push([q,p.key,e,v.n])}}
   return {t:T,n,f,L:L.slice(0,40),k:L.length,K:K.slice(0,40),kb:K.length,ms:Date.now()-t0}}
 /* ---------- les trades ---------- */
