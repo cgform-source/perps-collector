@@ -1,7 +1,7 @@
 # État des machines du dépôt, pour la salle des machines du tableau de bord (1er janv. 2027).
 # À chaque collecte : pour chaque tâche, le dernier passage réussi, le dernier raté, la durée habituelle, le nombre de passages en 24 h.
 # Écrit data/machines.json (1 Ko). Aucune donnée personnelle, aucun marché, aucun ordre.
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, time, urllib.request
 from datetime import datetime, timezone
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "cgform-source/perps-collector")
@@ -26,6 +26,32 @@ def lire(wf):
     return None
 
 
+def veilleur():
+    # le veilleur (Cloudflare) surveille la collecte ; la collecte surveille le veilleur, et recopie ici ce qu'il a vu
+    try:
+        q = urllib.request.Request("https://perps-veille.cryptoradar-pilot.workers.dev/etat", headers={"User-Agent": "perps-collector"})
+        with urllib.request.urlopen(q, timeout=15) as r:
+            d = json.loads(r.read() or b"{}")
+        if d.get("v") == 1 and d.get("t"):
+            return {"t": int(d["t"]), "m": d.get("m") or {}, "j": [x for x in (d.get("j") or []) if isinstance(x, list) and len(x) == 3][-60:], "exo": str(d.get("exo") or "")[:7]}
+    except Exception:
+        pass
+    return None
+
+
+def depot(avant, now):
+    # la taille du dépôt, un point par jour, pour savoir quand il sera plein
+    L = [x for x in (avant or []) if isinstance(x, list) and len(x) == 2][-60:]
+    try:
+        r = subprocess.run(["gh", "api", f"repos/{REPO}", "--jq", ".size"], capture_output=True, text=True, timeout=20)
+        ko, jour = int(r.stdout.strip()), int(now // 864e5)
+    except Exception:
+        return L
+    if ko > 0:
+        L = [x for x in L if x[0] != jour] + [[jour, ko]]
+    return L
+
+
 def resume(runs, now, seuil):
     fini = [r for r in runs if r["status"] == "completed" and r["conclusion"] in ("success", "failure", "timed_out", "startup_failure")]
     bons = [r for r in fini if r["conclusion"] == "success"]
@@ -43,12 +69,13 @@ def resume(runs, now, seuil):
     return {"ok": ok, "ko": ko, "d": round(durees[len(durees) // 2]) if durees else 0, "n": len(jour), "f": sum(1 for r in jour if r["conclusion"] != "success"), "s": suite, "st": st, "h": sorted(ms(r["created_at"]) for r in jour)[-3:]}
 
 
-def main(now=None, lecture=lire, sortie=SORTIE):
+def main(now=None, lecture=lire, sortie=SORTIE, ronde=veilleur, taille=depot):
     now = now or int(time.time() * 1000)
     try:
-        avant = json.load(open(sortie, encoding="utf-8")).get("m") or {}
+        vieux = json.load(open(sortie, encoding="utf-8"))
     except Exception:
-        avant = {}
+        vieux = {}
+    avant = vieux.get("m") or {}
     M = {}
     for wf, (k, seuil) in SUIVIES.items():
         runs = lecture(wf)
@@ -64,7 +91,11 @@ def main(now=None, lecture=lire, sortie=SORTIE):
         return 1
     os.makedirs(os.path.dirname(sortie) or ".", exist_ok=True)
     tmp = sortie + ".tmp"
-    json.dump({"v": 1, "at": now, "m": M}, open(tmp, "w", encoding="utf-8"), separators=(",", ":"))
+    D = {"v": 1, "at": now, "m": M, "g": taille(vieux.get("g"), now)}
+    ve = ronde() or vieux.get("ve")
+    if ve:
+        D["ve"] = ve
+    json.dump(D, open(tmp, "w", encoding="utf-8"), separators=(",", ":"))
     os.replace(tmp, sortie)
     print("machines :", ", ".join(f"{k} {v['st']} ({v['n']} passages, {v['f']} ratés)" for k, v in M.items()))
     return 0
