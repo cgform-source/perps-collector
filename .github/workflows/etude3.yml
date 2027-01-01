@@ -1,0 +1,93 @@
+name: Étude des figures sur trois ans (hors production)
+# Relit les figures sur trois ans de bougies publiques de 5 minutes et note ce que le prix a fait ensuite. Aucun compte, aucune clé, aucune règle choisie ici.
+on:
+  push:
+    branches: [main]
+    paths: ["etude3.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: etude3
+  cancel-in-progress: true
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.l.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            etude3.txt
+          sparse-checkout-cone-mode: false
+      - id: l
+        run: echo "m=$(grep -v '^#' etude3.txt | tr -d '\n ')" >> "$GITHUB_OUTPUT"
+  calcul:
+    needs: liste
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 14   # laisse de la place aux tâches de tous les jours
+      matrix:
+        t: ${{ fromJSON(needs.liste.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Bougies publiques
+        run: |
+          pip install -q --break-system-packages pandas pyarrow || pip install -q pandas pyarrow
+          git clone -q --filter=blob:none --no-checkout --depth 1 https://github.com/iterativv/NostalgiaForInfinityData /tmp/nfi
+          cd /tmp/nfi && git sparse-checkout init --no-cone
+          python3 -c "
+          import json
+          for c in json.load(open('$GITHUB_WORKSPACE/etude3_noms.json')).values():
+              for z in ('5m-futures', '1h-funding_rate', '8h-funding_rate'): print(f'/binance/futures/{c}_USDT_USDT-{z}.feather')
+          " > .git/info/sparse-checkout
+          git checkout -q main
+          cd $GITHUB_WORKSPACE && python3 etude3_conv.py /tmp/nfi/binance/futures /tmp/b ${{ matrix.t.a }}
+          df -h / | tail -1
+      - name: Relire les figures
+        run: |
+          i=0
+          for q in $(echo "${{ matrix.t.a }}" | tr ',' ' '); do
+            PILE=${{ matrix.t.p }} node --max-old-space-size=3600 etude3_figures.mjs ${{ matrix.t.u }} $q $q /tmp/b /tmp/sortie > /tmp/j$i.txt 2>&1 &
+            i=$((i+1)); if [ $((i % 4)) = 0 ]; then wait; fi
+          done
+          wait
+          tail -n 2 /tmp/j*.txt
+          ls -la /tmp/sortie
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e3-${{ strategy.job-index }}
+          path: /tmp/sortie/
+          retention-days: 30
+          if-no-files-found: error
+  publier:
+    needs: calcul
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            etude3.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/parts
+          merge-multiple: true
+      - name: Publier sur etude-data (jamais sur main) ; les triangles seulement, le reste attend dans les artefacts
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          git checkout -q -f --orphan etude-neuf
+          git rm -rfq --cached . || true
+          mkdir -p ev3
+          cp /tmp/parts/[vp]t_*.bin.gz ev3/
+          ls /tmp/parts | wc -l; du -sh ev3 /tmp/parts
+          git add -f ev3
+          git commit -qm "étude $(date -u +%F_%H%M)"
+          git push -q -f origin HEAD:etude-data
