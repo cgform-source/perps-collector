@@ -76,6 +76,13 @@ jobs:
           c=$(git commit-tree "$(git write-tree)" -m "eye $(date -u +%F_%H%M)")
           for k in 1 2 3 4; do git push -qf origin "$c:refs/heads/eye-data" && exit 0; sleep $((k*8)); done
           exit 1
+      # une copie par jour des résultats, les dix derniers jours gardés (branche eye-copies). Une panne ici n'arrête rien
+      - name: Garder une copie du jour
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash copie_jour.sh eye
       # 1er janv. 2027 : un autre programme relit derrière EYE, une fois ses résultats publiés (figures, trades, examen). Il ne touche à rien d'autre, et une panne ici n'arrête rien
       - name: Contrôler derrière EYE
         id: controle
