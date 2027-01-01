@@ -59,7 +59,7 @@ const F3={can:1,ran:1,sym:1},cleF=p=>p.fam==='ran'||p.fam==='sym'?p.fam:p.key,si
 /* 29 déc. : une seule lecture pour tout le monde. La détection rotative du graphique est la référence : tout le graphique d'abord (dix jours), les figures formées seulement. Rien que des figures « possibles » : pas de figure, on attend.
    L'ancienne recherche (trois jours d'abord, puis un canal plus souple quand il n'y avait rien) voyait autre chose que l'écran 6 fois sur 10 ; elle a disparu */
 /* 30 déc., 15 h 15 : les lignes passent par de vraies mèches. Un trade pris avant finit normalement, mais ne repart pas dans l'autre sens sur son ancienne figure */export const TRACE=Date.UTC(2026,11,30,14,15);
-export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=14;
+export const VUE={5:864,15:960,60:720,240:720}[UNITE]||960,LEC=15;
 export function figures(A){const r=rotForme(A.slice(-VUE)),L=[];for(const p of r.form){if(!APC.FAM[p.fam]||p.cq)continue;/* cassée, à confirmer : on attend */const F=APC.figure(p,r.b,MS,0);if(F){F.w=r.b.length;L.push(simple(F))}}return {L,P:r.P,b:r.b,V:r.V}}
 
 /* bougies de l'unité au-dessus : f bougies en font une, seulement les entières */
