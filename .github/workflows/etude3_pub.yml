@@ -19,6 +19,7 @@ jobs:
         run: |
           echo "run=$(sed -n 1p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
           echo "motif=$(sed -n 2p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
+          echo "types=$(sed -n 3p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           path: /tmp/parts
@@ -33,7 +34,9 @@ jobs:
           git rm -rfq --cached . || true
           git clean -fdxq
           mkdir -p ev3
-          for f in /tmp/parts/*.bin.gz; do case "$(basename $f)" in ${{ steps.q.outputs.motif }}) cp "$f" ev3/;; esac; done
+          git checkout -q origin/main -- etude3_garde.py && git rm -q --cached etude3_garde.py
+          pip install -q --break-system-packages numpy || pip install -q numpy
+          python3 etude3_garde.py /tmp/parts ev3 "${{ steps.q.outputs.types }}" "${{ steps.q.outputs.motif }}"
           ls /tmp/parts | wc -l; ls ev3 | wc -l; du -sh ev3 /tmp/parts
           git add -f ev3
           git commit -qm "étude $(date -u +%F_%H%M)"

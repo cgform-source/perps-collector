@@ -65,29 +65,3 @@ jobs:
           path: /tmp/sortie/
           retention-days: 30
           if-no-files-found: error
-  publier:
-    needs: calcul
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            etude3.txt
-          sparse-checkout-cone-mode: false
-      - uses: actions/download-artifact@v4
-        with:
-          path: /tmp/parts
-          merge-multiple: true
-      - name: Publier sur etude-data (jamais sur main) ; les triangles seulement, le reste attend dans les artefacts
-        run: |
-          git config user.name "collecteur"
-          git config user.email "collecteur@users.noreply.github.com"
-          git checkout -q -f --orphan etude-neuf
-          git rm -rfq --cached . || true
-          mkdir -p ev3
-          cp /tmp/parts/[vp]t_*.bin.gz ev3/
-          ls /tmp/parts | wc -l; du -sh ev3 /tmp/parts
-          git add --sparse -f ev3
-          git commit -qm "étude $(date -u +%F_%H%M)"
-          git push -q -f origin HEAD:etude-data
