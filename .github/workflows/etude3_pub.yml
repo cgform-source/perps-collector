@@ -1,0 +1,40 @@
+name: Publier une partie de l'étude (hors production)
+# Reprend les résultats d'un calcul déjà fait (numéro dans etude3_pub.txt) et en publie une partie sur la branche etude-data.
+on:
+  push:
+    branches: [main]
+    paths: ["etude3_pub.txt"]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: etude3-pub
+  cancel-in-progress: true
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: q
+        run: |
+          echo "run=$(sed -n 1p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
+          echo "motif=$(sed -n 2p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/parts
+          merge-multiple: true
+          run-id: ${{ steps.q.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Publier
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          git checkout -q -f --orphan etude-neuf
+          git rm -rfq --cached . || true
+          git clean -fdxq
+          mkdir -p ev3
+          for f in /tmp/parts/*.bin.gz; do case "$(basename $f)" in ${{ steps.q.outputs.motif }}) cp "$f" ev3/;; esac; done
+          ls /tmp/parts | wc -l; ls ev3 | wc -l; du -sh ev3 /tmp/parts
+          git add -f ev3
+          git commit -qm "étude $(date -u +%F_%H%M)"
+          git push -q -f origin HEAD:etude-data
