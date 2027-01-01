@@ -295,6 +295,12 @@ def main():
                                "body": "Dans moins d’une heure. Tu as des positions ouvertes : vérifie tes stops.", "tag": "macro", "url": "/"})
     except Exception as ex:
         print("notify: rappel macro ignoré", type(ex).__name__)
+    # 12) une machine du système ne donne plus rien depuis plus de deux heures (machines.py) ; respecte les heures calmes
+    try:
+        import machines
+        events += machines.alertes(json.load(open("data/machines.json", encoding="utf-8")))
+    except Exception as ex:
+        print("notify: état des machines ignoré", type(ex).__name__)
     for e in events:  # anti-spoil : aucun prix ni pourcentage dans le texte d'une notification
         e["title"], e["body"] = nonum(e["title"]), nonum(e["body"])
     new = [e for e in events if e["k"] not in sent]
@@ -315,7 +321,7 @@ def main():
         mine += [e for e in new if e["type"] == "dossier" and p.get("dossier", True) and e.get("asset") in held]  # majeur sur un actif détenu : même la nuit
         mine += [e for e in new if e["type"] == "macroh" and p.get("macro", True) and held and not quiet(p, h)]
         if not quiet(p, h):
-            mine += [e for e in new if (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "sig" and p.get("sig", True)) or (e["type"] == "macro" and p.get("macro", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
+            mine += [e for e in new if (e["type"] == "mach" and p.get("mach", True)) or (e["type"] == "radar" and p.get("radar", True)) or (e["type"] == "sig" and p.get("sig", True)) or (e["type"] == "macro" and p.get("macro", True)) or (e["type"] == "trig" and p.get("trig", True)) or (e["type"] == "vip" and p.get("vip", True)) or
                      (e["type"] == "heat" and p.get("heat", True) and e["n"] >= int(p.get("heatMin", 3)))]
         # pour un même token qui chauffe, une seule notification (le palier le plus haut)
         best = {}
@@ -355,7 +361,7 @@ def main():
         mine += [e for e in new if e["type"] == "dossier" and p.get("dossier", True) and e.get("asset") in held]  # majeur sur un actif détenu : même la nuit
         mine += [e for e in new if e["type"] == "macroh" and p.get("macro", True) and held and not quiet(p, h)]
         if not quiet(p, h):
-            mine += [e for e in new if e["type"] in ("radar", "sig", "trig", "vip", "macro") and p.get(e["type"], True)]
+            mine += [e for e in new if e["type"] in ("radar", "sig", "trig", "vip", "macro", "mach") and p.get(e["type"], True)]
         masked = {str(x).upper() for x in (p.get("mask") or [])}
         for e in mine[:MAXN]:
             title, body = e["title"], e["body"]
