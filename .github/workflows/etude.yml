@@ -1,0 +1,70 @@
+name: Étude des figures (vieilles bougies, hors production)
+# Relit les figures sur les bougies archivées et note ce que le prix a fait ensuite. Données de marché publiques, aucun compte, aucune clé.
+on:
+  push:
+    branches: [main]
+    paths: ["etude.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: etude
+  cancel-in-progress: true
+jobs:
+  calcul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 14   # laisse de la place à EYE et à la collecte
+      matrix:
+        u: [5, 15, 60, 240]
+        k: [0, 1, 2, 3]
+        pile: [0, 1]
+        exclude:
+          - {pile: 1, k: 2}
+          - {pile: 1, k: 3}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Bougies archivées
+        run: |
+          git fetch -q --depth=1 origin archive
+          mkdir -p /tmp/donnees
+          git archive FETCH_HEAD m1 f long | tar -x -C /tmp/donnees
+          ls /tmp/donnees/long | head -40
+      - name: Relire les figures
+        run: |
+          for p in 0 1 2 3; do
+            PILE=${{ matrix.pile }} node --max-old-space-size=3600 etude_figures.mjs ${{ matrix.u }} $(( ${{ matrix.k }} * 4 + p )) 16 /tmp/donnees /tmp/sortie > /tmp/j$p.txt 2>&1 &
+          done
+          wait
+          tail -n 3 /tmp/j*.txt
+          ls -la /tmp/sortie
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ev-${{ matrix.u }}-${{ matrix.k }}-${{ matrix.pile }}
+          path: /tmp/sortie/
+          retention-days: 3
+          if-no-files-found: error
+  publier:
+    needs: calcul
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/parts
+          merge-multiple: true
+      - name: Publier sur etude-data (jamais sur main)
+        run: |
+          git config user.name "collecteur"
+          git config user.email "collecteur@users.noreply.github.com"
+          if git fetch -q --depth=1 origin etude-data; then git checkout -q -f -B etude-data FETCH_HEAD; else git checkout -q -f --orphan etude-data; git rm -rfq --cached . ; git clean -fdxq; fi
+          mkdir -p ev
+          cp /tmp/parts/*.bin.gz ev/
+          git add -A ev
+          git commit -qm "étude $(date -u +%F_%H%M)"
+          git push -q origin etude-data
