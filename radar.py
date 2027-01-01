@@ -98,12 +98,44 @@ def hh(h):
 
 
 # ---------------------------------------------------------------- données externes (avec cache)
+RESF = os.environ.get("RADAR_RES", "data/resultats.json")
+
+
+def cotees():
+    """Toutes les actions cotées chez Hyperliquid (marché « xyz »), pour le fichier des jours de résultats. Vide si le service ne répond pas."""
+    if OFFLINE:
+        return set()
+    try:
+        q = urllib.request.Request("https://api.hyperliquid.xyz/info", data=b'{"type":"meta","dex":"xyz"}', headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(q, timeout=15) as r:
+            j = json.loads(r.read())
+        return {sym(u["name"]).upper() for u in j.get("universe") or [] if not u.get("isDelisted")} - NOT_STOCK
+    except Exception as e:
+        ERR["cotées"] = type(e).__name__
+        return set()
+
+
+def resultats(jours, ok):
+    """data/resultats.json : {SYMBOLE: [jours de résultats]}, date de New York. Un jour passé reste trois jours ; une date à venir suit le calendrier, même si elle change."""
+    if ok < 8:  # calendrier incomplet : l'ancien fichier reste
+        return
+    auj = dt.datetime.now(NY).date().isoformat()
+    vieux = dt.date.fromisoformat(auj) - dt.timedelta(days=3)
+    R = {k: set(v) for k, v in jours.items()}
+    for k, v in ((jload(RESF, {}) or {}).get("R") or {}).items():
+        for x in v:
+            if vieux.isoformat() <= x < auj:
+                R.setdefault(k, set()).add(x)
+    jsave(RESF, {"v": 1, "at": NOW, "R": {k: sorted(v) for k, v in sorted(R.items()) if v}})
+
+
 def earnings(stocks, cache):
     """Calendrier Nasdaq des 45 prochains jours (≈ 32 jours ouvrés), rafraîchi toutes les 12 h (onglet Agenda)."""
     old = cache.get("earn") or {}
-    if old.get("at") and NOW - old["at"] < 12 * 3600e3:
+    if old.get("at") and NOW - old["at"] < 12 * 3600e3 and (OFFLINE or os.path.exists(RESF)):
         return old.get("by") or {}
     by, ok = {}, 0
+    cot, jours = cotees(), {}
     d = paris().date()
     for k in range(45):
         day = d + dt.timedelta(days=k)
@@ -115,6 +147,8 @@ def earnings(stocks, cache):
             ok += 1
             for r in rows:
                 s = str(r.get("symbol") or "").upper()
+                if s in cot:
+                    jours.setdefault(s, set()).add(day.isoformat())
                 if s not in stocks or s in by:
                     continue
                 w = str(r.get("time") or "")
@@ -128,6 +162,8 @@ def earnings(stocks, cache):
         cache["earn"] = {"at": NOW - 10 * 3600e3, "by": old.get("by") or {}}
         return old.get("by") or {}
     cache["earn"] = {"at": NOW, "by": by}
+    if cot:
+        resultats(jours, ok)
     return by
 
 
