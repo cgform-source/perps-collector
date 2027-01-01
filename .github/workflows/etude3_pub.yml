@@ -20,12 +20,13 @@ jobs:
           echo "run=$(sed -n 1p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
           echo "motif=$(sed -n 2p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
           echo "types=$(sed -n 3p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
-        with:
-          path: /tmp/parts
-          merge-multiple: true
-          run-id: ${{ steps.q.outputs.run }}
-          github-token: ${{ github.token }}
+          echo "filtre=$(sed -n 4p etude3_pub.txt)" >> "$GITHUB_OUTPUT"
+      - name: Récupérer les résultats des calculs demandés
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/parts
+          for r in ${{ steps.q.outputs.run }}; do gh run download "$r" -R "$GITHUB_REPOSITORY" -D "/tmp/parts/$r"; done
       - name: Publier
         run: |
           git config user.name "collecteur"
@@ -36,7 +37,7 @@ jobs:
           mkdir -p ev3
           git checkout -q origin/main -- etude3_garde.py && git rm -q --cached etude3_garde.py
           pip install -q --break-system-packages numpy || pip install -q numpy
-          python3 etude3_garde.py /tmp/parts ev3 "${{ steps.q.outputs.types }}" "${{ steps.q.outputs.motif }}"
+          python3 etude3_garde.py /tmp/parts ev3 "${{ steps.q.outputs.types }}" "${{ steps.q.outputs.motif }}" "${{ steps.q.outputs.filtre }}"
           ls /tmp/parts | wc -l; ls ev3 | wc -l; du -sh ev3 /tmp/parts
           git add -f ev3
           git commit -qm "étude $(date -u +%F_%H%M)"
