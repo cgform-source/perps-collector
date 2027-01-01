@@ -5,6 +5,7 @@ Données de marché publiques uniquement : aucun compte, aucune clé, rien de pe
 Modes (argument) :
   jour   (par défaut) les derniers jours UTC complets (ARCH_DAYS, 2 par défaut) : bougies 1 min + funding
   fund   rattrapage du funding horaire sur ARCH_DAYS jours (230 par défaut)
+  long   les 5 000 dernières bougies de chaque grande unité (5 min, 15 min, 1 h, 4 h), pour les études sur plusieurs mois : dossier « long »
 Parts en parallèle : RSHARD / RNSHARDS (les actifs sont répartis entre les parts). Écrit arch/part_<n>.json.gz ;
 l'étape « publier » du workflow les fusionne en fichiers par jour sur la branche « archive » (merge_parts)."""
 import gzip, json, os, sys, time, urllib.request, datetime as dt
@@ -109,6 +110,45 @@ def day_of(ms):
     return dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime("%Y-%m-%d")
 
 
+def longues():
+    """Les 5 000 dernières bougies finies en 5 min (17 jours), 15 min (52 jours), 1 h (7 mois) et 4 h (plus de 2 ans)."""
+    coins, now = universe()[SH::NSH], int(time.time() * 1000)
+    os.makedirs("arch", exist_ok=True)
+    err, n = {}, 0
+    for iv, mn in (("5m", 5), ("15m", 15), ("1h", 60), ("4h", 240)):
+        K = {}
+        for i, c in enumerate(coins):
+            try:
+                rows = hl({"type": "candleSnapshot", "req": {"coin": c, "interval": iv, "startTime": now - 5000 * mn * 60000, "endTime": now}}, 20 + 5000 // 60 + 1)
+                e = enc([r for r in rows or [] if int(r["t"]) + mn * 60000 <= now])
+                if e:
+                    K[c] = e
+                    n += len(e["t"])
+            except Exception as x:
+                err[c + " " + iv] = f"{type(x).__name__}: {x}"[:160]
+            if i % 20 == 0:
+                print(iv, i, "/", len(coins), round(time.time() - T0), "s", flush=True)
+        with gzip.GzipFile(f"arch/long_{iv}_{SH}.json.gz", "wb", mtime=0) as f:
+            f.write(json.dumps(K, separators=(",", ":"), sort_keys=True).encode())
+    print(n, "bougies en", round(time.time() - T0), "s ;", len(err), "échec(s)", list(err.items())[:5], flush=True)
+
+
+def pose_longues(parts_dir, repo_dir):
+    """Range les grandes unités telles quelles (long/<unité>_<part>.json.gz) ; une nouvelle récolte remplace l'ancienne."""
+    L = [os.path.join(r, f) for r, _, fs in os.walk(parts_dir) for f in fs if f.startswith("long_") and f.endswith(".json.gz")]
+    if not L:
+        return 0
+    D = os.path.join(repo_dir, "long")
+    os.makedirs(D, exist_ok=True)
+    for f in os.listdir(D):
+        os.remove(os.path.join(D, f))
+    for f in L:
+        with open(f, "rb") as a, open(os.path.join(D, os.path.basename(f)[5:]), "wb") as b:
+            b.write(a.read())
+    print(len(L), "fichier(s) de grandes unités")
+    return len(L)
+
+
 def run():
     coins = universe()[SH::NSH]
     today = dt.datetime.now(dt.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -159,7 +199,7 @@ def merge_parts(parts_dir, repo_dir):
     M, Fd = {}, {}
     for root, _, files in os.walk(parts_dir):
         for fn in files:
-            if not fn.endswith(".json.gz"):
+            if not fn.endswith(".json.gz") or fn.startswith("long_"):
                 continue
             P = json.load(gzip.open(os.path.join(root, fn), "rt"))
             for d, cs in (P.get("m") or {}).items():
@@ -192,6 +232,9 @@ def merge_parts(parts_dir, repo_dir):
 
 if __name__ == "__main__":
     if MODE == "publier":
+        pose_longues(sys.argv[2], sys.argv[3])
         merge_parts(sys.argv[2], sys.argv[3])
+    elif MODE == "long":
+        longues()
     else:
         run()

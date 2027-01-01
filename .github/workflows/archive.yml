@@ -2,6 +2,9 @@ name: Archive des bougies 1 min et du funding (labo historique)
 on:
   schedule:
     - cron: "43 0 * * *"   # chaque nuit (UTC) : les 2 derniers jours complets, bougies 1 min + funding
+  push:   # les grandes unités sur plusieurs mois : une récolte à chaque changement de ce petit fichier
+    branches: [main]
+    paths: ["archive_long.txt"]
   workflow_dispatch:
     inputs:
       mode:
@@ -31,7 +34,7 @@ jobs:
     steps:
       - id: m
         env:
-          N: ${{ inputs.shards || '3' }}
+          N: ${{ inputs.shards || (github.event_name == 'push' && '6') || '3' }}
         run: python3 -c "import json,os;n=max(1,min(6,int(os.environ.get('N') or 3)));print('m='+json.dumps(list(range(n))))" >> "$GITHUB_OUTPUT"
   run:
     needs: plan
@@ -49,11 +52,11 @@ jobs:
       - name: Télécharger (données publiques Hyperliquid)
         env:
           RSHARD: ${{ matrix.shard }}
-          RNSHARDS: ${{ inputs.shards || '3' }}
+          RNSHARDS: ${{ inputs.shards || (github.event_name == 'push' && '6') || '3' }}
           ARCH_DAYS: ${{ inputs.days }}
-          MODE: ${{ inputs.mode || 'jour' }}
+          MODE: ${{ inputs.mode || (github.event_name == 'push' && 'long') || 'jour' }}
         run: |
-          case "$MODE" in jour|fund) ;; *) echo "mode refusé"; exit 1;; esac
+          case "$MODE" in jour|fund|long) ;; *) echo "mode refusé"; exit 1;; esac
           python archive.py "$MODE"
       - uses: actions/upload-artifact@v4
         with:
@@ -79,6 +82,7 @@ jobs:
           for i in 1 2 3 4; do
             if git fetch -q --depth=1 origin archive; then git checkout -q -f -B archive FETCH_HEAD; else git checkout -q -f --orphan archive; git rm -rfq --cached . ; git clean -fdxq; fi
             python3 /tmp/archive.py publier /tmp/parts .
+            [ -d long ] && git add -A long
             git add -A m1 f index.json 2>/dev/null || git add -A
             git commit -qm "archive $(date -u +%F_%H%M)" || exit 0
             git push -q origin archive && exit 0
