@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write   # pour relancer la collecte si elle s'est arrêtée
 concurrency:
   group: oi
   cancel-in-progress: false
@@ -14,6 +15,12 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      # 1er janv. 2027 : si la collecte s'est arrêtée, n'importe quelle tâche la fait repartir (voir veille.py)
+      - name: Relancer la collecte si elle s'est arrêtée
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: timeout 100 python3 veille.py
       - name: Relever et publier sur la branche archive (jamais sur main)
         run: |
           cp oi.py /tmp/oi.py

@@ -2,7 +2,8 @@ try:
     import jsonsain  # JSON sans demi-emoji : un texte coupé au milieu d'un emoji ne fait plus planter l'écriture
 except Exception:
     pass
-# GitHub ne déclenche jamais les tâches planifiées (cron) de ce dépôt.
+# GitHub ne déclenche les tâches planifiées (cron) de ce dépôt qu'au hasard : une toutes les 30 min environ, toutes tâches confondues.
+# (Celles-là servent de filet : chacune relance la collecte si elle s'est arrêtée, voir veille.py.)
 # À chaque collecte, ce script regarde quand chaque tâche a tourné pour la dernière fois
 # et la relance si elle est due. Aucune donnée personnelle, aucun ordre.
 import json, os, subprocess, time
