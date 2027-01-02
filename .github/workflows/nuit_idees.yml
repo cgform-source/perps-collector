@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q numpy tzdata
+      - run: pip install -q -c contraintes.txt numpy tzdata || pip install -q numpy tzdata
       - name: Reprendre les bougies des nuits d'avant
         uses: actions/cache@v4
         with:

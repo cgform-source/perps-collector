@@ -50,14 +50,16 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements-extras.txt
+          cache-dependency-path: |
+            requirements-extras.txt
+            contraintes.txt
       - run: |
           echo "outils Python X désactivés (lecture X par x_guest.mjs)"
       # 31 déc. : les bibliothèques des dernières étapes s'installent pendant la collecte principale, qui n'en a pas besoin
       - name: Bibliothèques des branchements (en arrière-plan)
         run: |
           rm -f /tmp/pip.fin
-          (timeout 300 pip install -q -r requirements-extras.txt pywebpush > /tmp/pip.log 2>&1; echo $? > /tmp/pip.fin) &
+          (timeout 300 pip install -q -c contraintes.txt -r requirements-extras.txt pywebpush > /tmp/pip.log 2>&1; echo $? > /tmp/pip.fin) &
       # Une panne de collect.py n'arrête plus le reste : les autres étapes tournent, les fichiers sont enregistrés,
       # et la tâche est quand même marquée en échec tout à la fin pour que ça se voie.
       - name: Collecte principale (feed.json)

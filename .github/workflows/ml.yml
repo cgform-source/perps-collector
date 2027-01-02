@@ -33,8 +33,8 @@ jobs:
           key: hf-models-v1
       - name: Installer les modèles (versions CPU, gratuites)
         run: |
-          timeout 600 pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          timeout 400 pip install -q transformers "chronos-forecasting>=1.4" -r requirements-extras.txt
+          timeout 600 pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu || timeout 600 pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          timeout 400 pip install -q -c contraintes.txt transformers chronos-forecasting -r requirements-extras.txt || timeout 400 pip install -q transformers "chronos-forecasting>=1.4" -r requirements-extras.txt
       - name: Calculer (ton des posts, changements de rythme, avis Chronos)
         run: FORCE_ML=1 timeout 900 python ml.py
       - name: Enregistrer le résultat (ml_keep.json seulement)

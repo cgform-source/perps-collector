@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pywebpush
+      - run: pip install -q -c contraintes.txt pywebpush || pip install -q pywebpush
       - name: Reprendre la mémoire du passage précédent
         run: |
           mkdir -p crise
