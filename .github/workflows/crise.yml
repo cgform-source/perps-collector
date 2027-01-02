@@ -32,7 +32,7 @@ jobs:
           mkdir -p crise
           if git fetch -q --depth 1 origin crise-data; then for f in crise.json etat.json satoshi.bin; do git show FETCH_HEAD:$f > crise/$f 2>/dev/null || rm -f crise/$f; done; fi
       - name: Contrôler les 24 dangers
-        run: timeout 660 python crise.py
+        run: timeout 660 python -u crise.py
         env:
           SEC_UA: ${{ secrets.SEC_UA }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}

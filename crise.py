@@ -2,7 +2,7 @@
 Tourne à part de la collecte (crise.yml), n'écrit que sur la branche crise-data : crise.json (lu par la page) et etat.json (mémoire du programme).
 Règles : sources publiques seulement ; une source muette laisse son écran « en attente », jamais « calme » ; un portefeuille est « attribué », jamais certain ;
 aucun détail sur les victimes d'enlèvement ; aucun prix dans une notification (anti-spoil)."""
-import csv, datetime as dt, hashlib, io, json, os, re, struct, sys, time, urllib.parse, urllib.request
+import csv, datetime as dt, hashlib, io, json, os, re, signal, struct, sys, time, urllib.parse, urllib.request
 
 UTC = dt.timezone.utc
 OUT = os.environ.get("CRISE_OUT", "crise")
@@ -13,7 +13,15 @@ now = lambda: int(time.time() * 1000)
 
 
 def lire(u, d=None, h=None, to=25, brut=False):
-    r = urllib.request.urlopen(urllib.request.Request(u, headers=dict({"User-Agent": UA}, **(h or {})), data=d), timeout=to).read()
+    fin = time.monotonic() + to + 35; L = []   # « to » ne compte que le silence : une réponse au compte-gouttes est arrêtée ici, et la source de secours peut servir
+    with urllib.request.urlopen(urllib.request.Request(u, headers=dict({"User-Agent": UA}, **(h or {})), data=d), timeout=to) as q:
+        while True:
+            b = q.read1(1 << 16)
+            if not b: break
+            L.append(b)
+            if time.monotonic() > fin: raise TimeoutError("réponse trop lente")
+        if getattr(q, "length", None): raise OSError("réponse coupée")
+    r = b"".join(L)
     return r if brut else r.decode("utf-8", "replace")
 
 
@@ -533,6 +541,12 @@ def notifie(R, E):
             if muet: break
 
 
+# 2 janv. 2027 : un passage sur vingt restait bloqué onze minutes, puis était abandonné : une source envoyait sa réponse au compte-gouttes, et la limite de « urlopen » ne compte que le silence.
+# Chaque source a maintenant une durée totale ; passé ce délai, elle est notée en panne et le passage continue.
+LIM, TOUT = int(os.environ.get("CRISE_LIM", "150")), int(os.environ.get("CRISE_TOUT", "480"))
+def trop_long(*_): raise TimeoutError("trop lent")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True); p = lambda f: os.path.join(OUT, f); lit = lambda f: json.load(open(p(f), encoding="utf-8")) if os.path.exists(p(f)) else {}
     try: E, V = lit("etat.json"), (lit("crise.json").get("by") or {})
@@ -543,13 +557,20 @@ def main():
     eth = 0
     try: eth = nb(hl({"type": "allMids"}).get("ETH"))
     except Exception: pass
+    debut = time.monotonic(); signal.signal(signal.SIGALRM, trop_long)
     for nom, f in (("hl", lambda: hyper(E, R)), *((i, (lambda i=i: krach(i, E, R))) for i in KR), ("satoshi", lambda: bitcoin(E, R)), ("etats", lambda: etats(E, R)), ("trump", lambda: portefeuilles("trump", R, eth)), ("ethf", lambda: portefeuilles("ethf", R, eth)), ("saylor", lambda: saylor(E, R)), ("etf", lambda: etf(E, R)), ("cex", lambda: cex(E, R)),
                    ("winter", lambda: wintermute(E, R)), ("quant", lambda: quantique(E, R)), ("hack", lambda: piratages(E, R)), ("stable", lambda: stables(E, R)), ("reseau", lambda: reseau(E, R)), ("monde", lambda: monde(E, R, F)), ("faillite", lambda: faillites(E, R, F)), ("net", lambda: internet(E, R))):
         if E.setdefault("att", {}).get(nom, 0) > now(): err[nom] = "site qui refuse, nouvel essai plus tard"; continue
-        try: f(); E["att"].pop(nom, None)
+        if time.monotonic() - debut > TOUT: err[nom] = "pas eu le temps, au prochain passage"; print("pas eu le temps :", nom); continue
+        t1 = time.monotonic()
+        try:
+            signal.setitimer(signal.ITIMER_REAL, LIM, 5)   # puis toutes les 5 s : une partie qui avale l'erreur est arrêtée à l'attente suivante
+            f(); signal.setitimer(signal.ITIMER_REAL, 0); E["att"].pop(nom, None)
         except Exception as e:
-            err[nom] = f"{type(e).__name__} {str(e)[:80]}"; print("en panne :", nom, err[nom])
+            signal.setitimer(signal.ITIMER_REAL, 0); err[nom] = f"{type(e).__name__} {str(e)[:80]}"; print("en panne :", nom, err[nom])
             if "403" in err[nom]: E["att"][nom] = now() + 6 * 60 * MIN   # un site qui refuse nos passages n'est pas relancé tous les quarts d'heure
+        finally: signal.setitimer(signal.ITIMER_REAL, 0)
+        if time.monotonic() - t1 > 20: print("lent :", nom, round(time.monotonic() - t1), "s")
     t = now(); by = {i: x for i, x in V.items() if t - x.get("at", 0) < 7 * J}   # une source muette garde sa dernière date : la page la dira « pas vérifiée »
     for i, r in R.items(): by[i] = {"at": r.get("at", t), "n": r.get("n", 0), **{k: r[k] for k in ("c", "vu", "a", "ti") if r.get(k)}}
     try: notifie(R, E)
